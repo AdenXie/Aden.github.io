@@ -61,7 +61,7 @@
     return card;
   }
 
-  // Phones show the rates and freshness; the notice opens on demand. Desktop always shows it.
+  // Phones show the rates and freshness; the trend and notice open on demand. Desktop always shows them.
   function setDetails(card, expanded) {
     const toggle = card.querySelector(".aden-widget-toggle");
     card.classList.toggle("is-expanded", expanded);
