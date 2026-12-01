@@ -7,9 +7,10 @@
 #world-time .wt-intro { margin: 0 0 1.5rem; color: var(--second-text-color); font-size: .95rem; }
 #world-time .wt-map-frame {
   overflow: hidden;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border: 1px solid var(--aden-surface-border, var(--border-color));
+  border-radius: 16px;
   background: var(--background-color);
+  box-shadow: var(--aden-surface-highlight, none), var(--aden-surface-shadow, none);
 }
 #world-time .wt-map-caption {
   display: flex;
@@ -44,13 +45,14 @@ html.light #world-time .wt-globe-label.is-selected { color: #f2e94e; }
   min-height: 44px;
   min-width: 7.25rem;
   padding-inline: 1rem;
-  border-color: var(--border-color);
+  border: 1px solid var(--aden-surface-border, var(--border-color));
   border-radius: 999px;
   background: var(--second-background-color);
+  box-shadow: var(--aden-surface-highlight, none);
   color: var(--first-text-color);
   font: 500 .8rem var(--aden-interface-font);
   white-space: nowrap;
-  transition: background-color 140ms ease, transform 120ms ease;
+  transition: background-color 140ms var(--aden-ease-out, ease), color 140ms var(--aden-ease-out, ease), transform 110ms var(--aden-ease-out, ease);
 }
 #world-time .wt-globe-toolbar button:hover:not(:disabled) { background: var(--third-background-color); }
 #world-time .wt-globe-toolbar button[aria-pressed="true"] { color: var(--aden-signal); }
@@ -64,7 +66,7 @@ html.light #world-time .wt-globe-toolbar button[aria-pressed="true"]:hover:not(:
 #world-time .wt-zoom { display: none; align-items: center; gap: .5rem; color: var(--second-text-color); font: 500 .8rem var(--aden-interface-font); }
 #world-time.wt-globe-on .wt-zoom { display: flex; }
 #world-time .wt-zoom input {
-  --wt-zoom-track: linear-gradient(to right, var(--aden-cyan) var(--wt-zoom-progress, 40%), var(--third-background-color) 0);
+  --wt-zoom-track: linear-gradient(to right, var(--aden-cyan) var(--wt-zoom-progress, 40%), color-mix(in srgb, var(--first-text-color) 14%, transparent) 0);
   appearance: none;
   flex: 1;
   min-width: 0;
@@ -75,10 +77,14 @@ html.light #world-time .wt-globe-toolbar button[aria-pressed="true"]:hover:not(:
   background: transparent;
   cursor: pointer;
 }
-#world-time .wt-zoom input::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--wt-zoom-track); }
-#world-time .wt-zoom input::-moz-range-track { height: 6px; border-radius: 999px; background: var(--wt-zoom-track); }
-#world-time .wt-zoom input::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 18px; height: 18px; margin-top: -6px; border: 1px solid var(--background-color); border-radius: 50%; background: var(--first-text-color); }
-#world-time .wt-zoom input::-moz-range-thumb { box-sizing: border-box; width: 18px; height: 18px; border: 1px solid var(--background-color); border-radius: 50%; background: var(--first-text-color); }
+#world-time .wt-zoom input::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: var(--wt-zoom-track); }
+#world-time .wt-zoom input::-moz-range-track { height: 4px; border-radius: 999px; background: var(--wt-zoom-track); }
+#world-time .wt-zoom input::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 20px; height: 20px; margin-top: -8px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 38%), 0 0 0 0.5px rgb(0 0 0 / 12%); transition: transform 120ms var(--aden-ease-out, ease-out); }
+#world-time .wt-zoom input::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 38%), 0 0 0 0.5px rgb(0 0 0 / 12%); transition: transform 120ms var(--aden-ease-out, ease-out); }
+#world-time .wt-zoom input:hover::-webkit-slider-thumb,
+#world-time .wt-zoom input:active::-webkit-slider-thumb { transform: scale(1.12); }
+#world-time .wt-zoom input:hover::-moz-range-thumb,
+#world-time .wt-zoom input:active::-moz-range-thumb { transform: scale(1.12); }
 #world-time .wt-zoom input:focus-visible { outline: 2px solid var(--aden-cyan); outline-offset: 2px; }
 #world-time .wt-zoom input:disabled { opacity: .5; cursor: wait; }
 #world-time .wt-zoom-value { min-width: 5ch; text-align: end; color: var(--second-text-color); font: 500 .75rem var(--aden-data-font); font-variant-numeric: tabular-nums; }
@@ -100,7 +106,8 @@ html.light #world-time .wt-globe-toolbar button[aria-pressed="true"]:hover:not(:
   background: var(--second-background-color);
 }
 html.light #world-time .wt-views { --wt-segment-selected: var(--background-color); }
-#world-time .wt-views button { position: relative; min-height: 36px; min-width: 3.25rem; padding: .25rem .65rem; border-radius: 9px; font: 550 .82rem var(--aden-interface-font); white-space: nowrap; }
+#world-time .wt-views button { position: relative; min-height: 36px; min-width: 3.25rem; padding: .25rem .65rem; border-radius: 9px; font: 550 .82rem var(--aden-interface-font); white-space: nowrap; transition: color 140ms var(--aden-ease-out, ease-out), transform 100ms var(--aden-ease-out, ease-out); }
+#world-time .wt-views button:active { transform: scale(.96); }
 #world-time .wt-views button:hover { color: var(--first-text-color); background: transparent; }
 #world-time .wt-views button[aria-pressed="true"] { color: var(--aden-signal); border-color: transparent; background: var(--wt-segment-selected); }
 #world-time .wt-views button:focus-visible { outline-offset: -2px; }
@@ -112,10 +119,10 @@ html.light #world-time .wt-views { --wt-segment-selected: var(--background-color
     width: calc(50% - var(--wt-segment-inset));
     border-radius: 9px;
     background: var(--wt-segment-selected);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
+    box-shadow: var(--aden-surface-highlight, none), 0 1px 3px rgb(0 0 0 / 18%);
     pointer-events: none;
     transform: translateX(100%);
-    transition: transform 180ms cubic-bezier(.2, .75, .25, 1);
+    transition: transform 260ms var(--aden-ease-drawer, cubic-bezier(.32, .72, 0, 1));
   }
   #world-time .wt-views:has([data-view="globe"][aria-pressed="true"])::before { transform: translateX(0); }
   #world-time .wt-views button[aria-pressed="true"] { background: transparent; }
@@ -157,9 +164,10 @@ html.light #world-time .wt-views { --wt-segment-selected: var(--background-color
 #world-time .wt-city-group { display: flex; gap: .8rem; margin-top: .55rem; align-items: flex-start; }
 #world-time .wt-group-label { flex: 0 0 3rem; padding-top: .65rem; color: var(--third-text-color); font-size: .77rem; }
 #world-time .wt-city-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
-#world-time button { min-height: 40px; padding: .45rem .8rem; margin: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--second-text-color); font: .8rem var(--aden-body-font); cursor: pointer; }
-#world-time button:hover { background: var(--second-background-color); }
-#world-time button[aria-pressed="true"] { color: var(--aden-signal); border-color: var(--aden-signal); background: var(--second-background-color); }
+#world-time .wt-city-buttons button { min-height: 38px; padding: .4rem .85rem; margin: 0; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--second-text-color); font: .8rem var(--aden-body-font); cursor: pointer; transition: background-color 160ms var(--aden-ease-out, ease-out), border-color 160ms var(--aden-ease-out, ease-out), color 160ms var(--aden-ease-out, ease-out), transform 100ms var(--aden-ease-out, ease-out); }
+#world-time .wt-city-buttons button:hover { background: var(--second-background-color); color: var(--first-text-color); }
+#world-time .wt-city-buttons button:active { transform: scale(.95); }
+#world-time .wt-city-buttons button[aria-pressed="true"] { color: var(--aden-signal); border-color: color-mix(in srgb, var(--aden-signal) 45%, transparent); background: color-mix(in srgb, var(--aden-signal) 16%, var(--second-background-color)); font-weight: 560; box-shadow: var(--aden-surface-highlight, none); }
 #world-time button:focus-visible { outline: 2px solid var(--aden-signal); outline-offset: 2px; }
 #world-time .wt-note, #world-time .wt-credit { color: var(--third-text-color); font-size: .77rem; line-height: 1.7; margin: 1.3rem 0 0; }
 #world-time .wt-credit { margin-top: .25rem; font-size: .77rem; }

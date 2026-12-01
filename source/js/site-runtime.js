@@ -156,7 +156,10 @@
     swup.hooks.on('page:view', visit => {
       mountAll();
       const change = briefSwitches.get(visit);
-      if (!change) return;
+      if (!change) {
+        if (!location.hash && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+      }
       if (change.focus) document.querySelector('.aden-daily-views [aria-current="page"]')?.focus({ preventScroll: true });
       slideBrief(24 * change.direction, true);
     });
@@ -362,11 +365,82 @@
     sync();
     return () => observer.disconnect();
   });
+  let lastNavPill = null;
+  register('nav-pill', '.navbar-container .right .desktop .navbar-list', (list, scope) => {
+    let pill = list.querySelector('.aden-nav-pill');
+    if (!pill && typeof document.createElement === 'function') {
+      pill = document.createElement('span');
+      pill.className = 'aden-nav-pill';
+      pill.setAttribute('aria-hidden', 'true');
+      list.prepend(pill);
+    }
+    if (!pill) return;
+    let cancelPill = null;
+    const findActive = () => {
+      const explicit = list.querySelector('.navbar-item > a.active');
+      if (explicit) return explicit;
+      const path = location.pathname.replace(/\/+$/, '') || '/';
+      return [...list.querySelectorAll('.navbar-item > a')].find(a => {
+        try {
+          const href = new URL(a.href, location.origin).pathname.replace(/\/+$/, '') || '/';
+          return href === path || (href !== '/' && href !== '/en' && path.startsWith(href + '/'));
+        } catch { return false; }
+      });
+    };
+    const updatePill = (animate = true) => {
+      const active = findActive();
+      if (!active || !active.offsetWidth) {
+        pill.style.opacity = '0';
+        return;
+      }
+      const li = active.closest('.navbar-item');
+      const target = { left: (li ? li.offsetLeft : 0) + active.offsetLeft, width: active.offsetWidth };
+      if (!animate || !lastNavPill) {
+        cancelPill?.();
+        pill.style.transform = `translate3d(${target.left}px, -50%, 0)`;
+        pill.style.width = `${target.width}px`;
+        pill.style.opacity = '1';
+        lastNavPill = target;
+        return;
+      }
+      if (Math.abs(lastNavPill.left - target.left) < 0.5 && Math.abs(lastNavPill.width - target.width) < 0.5) return;
+      cancelPill?.();
+      const from = { ...lastNavPill };
+      cancelPill = springAnimate({
+        from: 0, to: 1, response: 0.34, damping: 0.82,
+        onUpdate(p) {
+          const left = from.left + (target.left - from.left) * p;
+          const width = from.width + (target.width - from.width) * p;
+          lastNavPill = { left, width };
+          pill.style.transform = `translate3d(${left.toFixed(2)}px, -50%, 0)`;
+          pill.style.width = `${width.toFixed(2)}px`;
+          pill.style.opacity = '1';
+        },
+        onDone() { lastNavPill = target; }
+      });
+    };
+    const observer = new MutationObserver(() => updatePill(true));
+    observer.observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', () => updatePill(false), { signal: scope.signal });
+    document.fonts?.ready?.then(() => { if (!scope.signal.aborted) updatePill(false); });
+    updatePill(Boolean(lastNavPill));
+    return () => { observer.disconnect(); cancelPill?.(); };
+  });
   // Bottom dock (lib/styles/dock.css). The theme's tool items are <li role="button">: Enter and Space click
   // them. The menu button opens the header drawer through the theme's own toggle. The settings toggle
   // reports the popover state. The dock stays in place on every screen; only the home banner hides it.
   register('dock', '.right-side-tools-container', (dock, scope) => {
     const signal = scope.signal;
+    if (typeof document.createElementNS === 'function' && !document.getElementById('aden-liquid-refraction')) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('width', '0');
+      svg.setAttribute('height', '0');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.style.cssText = 'position:absolute;pointer-events:none';
+      svg.innerHTML = '<filter id="aden-liquid-refraction" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="4" result="noise"/><feGaussianBlur in="noise" stdDeviation="2" result="soft"/><feDisplacementMap in="SourceGraphic" in2="soft" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>';
+      document.body?.append(svg);
+    }
+    dock.classList.toggle('hide', Boolean(document.querySelector('.home-banner-container')) && window.scrollY <= 100);
     const settings = dock.querySelector('.toggle-tools-list'), popover = dock.querySelector('.hidden-tools-list');
     dock.addEventListener('keydown', event => {
       const item = event.target.closest?.('li[role="button"]');
@@ -377,10 +451,17 @@
     dock.querySelector('.aden-dock-menu')?.addEventListener('click', () => document.querySelector('.navbar-container .navbar-bar')?.click(), { signal });
     let popoverObserver;
     if (settings && popover) {
-      const syncSettings = () => settings.setAttribute('aria-expanded', String(popover.classList.contains('show')));
+      const syncSettings = () => {
+        const open = popover.classList.contains('show');
+        settings.setAttribute('aria-expanded', String(open));
+        if (open) dock.querySelector('.aden-ask-input')?.blur();
+      };
       popoverObserver = new MutationObserver(syncSettings);
       popoverObserver.observe(popover, { attributes: true, attributeFilter: ['class'] });
       syncSettings();
+      dock.querySelector('.aden-ask-input')?.addEventListener('focus', () => {
+        if (popover.classList.contains('show')) settings.click();
+      }, { signal });
       document.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || !popover.classList.contains('show')) return;
         settings.click();

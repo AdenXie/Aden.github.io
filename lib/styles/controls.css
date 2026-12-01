@@ -60,25 +60,67 @@
 }
 
 .aden-daily-views {
+  --seg-inset: 3px;
+  position: relative;
+  isolation: isolate;
   display: inline-grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--border-color);
+  padding: var(--seg-inset);
+  border: 1px solid var(--aden-surface-border);
   border-radius: 12px;
-  background-color: var(--second-background-color);
+  background: color-mix(in srgb, var(--first-text-color) 7%, transparent);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 12%);
 }
 
 .aden-daily-views a {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   gap: .4rem;
-  padding-inline: .75rem;
+  min-height: 38px;
+  padding-inline: .9rem;
+  border: 0;
+  border-radius: 9px;
+  color: var(--second-text-color);
 }
 
 .aden-daily-views a[aria-current="page"] {
-  border-color: var(--border-color);
-  background-color: var(--background-color);
+  background: var(--third-background-color);
   color: var(--aden-signal);
+  box-shadow: var(--aden-surface-highlight), 0 1px 4px rgb(0 0 0 / 22%);
+}
+
+html.light .aden-daily-views a[aria-current="page"] {
+  background: var(--background-color);
+}
+
+@supports selector(:has(*)) {
+  .aden-daily-views::before {
+    content: "";
+    position: absolute;
+    inset: var(--seg-inset) auto var(--seg-inset) var(--seg-inset);
+    width: calc(50% - var(--seg-inset) - 1px);
+    border-radius: 9px;
+    background: var(--third-background-color);
+    box-shadow: var(--aden-surface-highlight), 0 1px 4px rgb(0 0 0 / 22%);
+    pointer-events: none;
+    transform: translateX(0);
+    transition: transform 260ms var(--aden-ease-drawer);
+  }
+
+  html.light .aden-daily-views::before {
+    background: var(--background-color);
+  }
+
+  .aden-daily-views:has(> a:last-child[aria-current="page"])::before {
+    transform: translateX(calc(100% + 2px));
+  }
+
+  .aden-daily-views a[aria-current="page"] {
+    background: transparent;
+    box-shadow: none;
+  }
 }
 
 .aden-archive-back a {
@@ -102,7 +144,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.paginator a, .aden-daily-views a, .aden-archive-back a, .aden-widget-toggle) { transition: none; }
+  :is(.paginator a, .aden-daily-views a, .aden-archive-back a, .aden-widget-toggle),
+  .aden-daily-views::before { transition: none; }
 }
 
 @media (forced-colors: active) {

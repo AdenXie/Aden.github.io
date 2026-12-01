@@ -1,4 +1,59 @@
 /* Site navigation and search. The theme keeps routing, breakpoints and drawer positioning. */
+html.swup-enabled .transition-fade,
+html.swup-enabled .transition-fade-up,
+html.swup-enabled .transition-fade-down {
+  transition: transform 180ms var(--aden-ease-out), opacity 160ms var(--aden-ease-out);
+}
+
+html.swup-enabled.is-animating .transition-fade-up {
+  transform: translateY(8px);
+  opacity: 0;
+}
+
+html.swup-enabled.is-animating .transition-fade-down {
+  transform: translateY(-8px);
+  opacity: 0;
+}
+
+.navbar-container .right .desktop .navbar-list {
+  position: relative;
+}
+
+.aden-nav-pill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 0;
+  display: block;
+  height: 36px;
+  border: 1px solid var(--aden-surface-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--first-text-color) 9%, transparent);
+  box-shadow: var(--aden-surface-highlight), 0 2px 8px rgb(0 0 0 / 14%);
+  pointer-events: none;
+  transform: translate3d(0, -50%, 0);
+  opacity: 0;
+  transition: opacity 160ms var(--aden-ease-out);
+}
+
+.navbar-list > .navbar-item {
+  position: relative;
+  z-index: 1;
+}
+
+html .navbar-container .navbar-list > .navbar-item > a::after {
+  display: none;
+}
+
+html .navbar-container .navbar-list > .navbar-item > a {
+  border-bottom-color: transparent !important;
+  transition: color 140ms var(--aden-ease-out), background-color 140ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
+}
+
+html .navbar-container .navbar-list > .navbar-item > a:active {
+  transform: scale(0.97);
+}
+
 .navbar-list > .navbar-item > a,
 .aden-drawer-link {
   border-radius: var(--aden-control-radius);
@@ -6,7 +61,7 @@
 
 .navbar-list > .navbar-item > a:hover,
 .aden-drawer-link:hover {
-  background-color: var(--third-background-color);
+  background-color: color-mix(in srgb, var(--first-text-color) 6%, transparent);
 }
 
 .aden-drawer-link {
@@ -22,20 +77,45 @@
 }
 
 .aden-language-switch {
-  padding: 2px;
-  border-radius: var(--aden-control-radius);
-  background: var(--second-background-color);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--aden-surface-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--first-text-color) 7%, transparent);
+}
+
+.aden-language-switch > span {
+  display: none;
 }
 
 .aden-language-switch a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding-inline: .3rem;
-  border-radius: 6px;
+  min-height: 30px;
+  padding-inline: .55rem;
+  border-radius: 7px;
+  color: var(--second-text-color);
+  text-decoration: none;
+  transition: color 140ms var(--aden-ease-out), background-color 140ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
 }
 
-.aden-language-switch a[aria-current="page"] { background: var(--background-color); }
+.aden-language-switch a:active {
+  transform: scale(0.96);
+}
+
+.aden-language-switch a[aria-current="page"] {
+  background: var(--third-background-color);
+  color: var(--first-text-color);
+  font-weight: 550;
+  text-decoration: none;
+  box-shadow: var(--aden-surface-highlight), 0 1px 3px rgb(0 0 0 / 20%);
+}
+
+html.light .aden-language-switch a[aria-current="page"] {
+  background: var(--background-color);
+}
 
 /* The links now have their own hit area rather than overlapping pseudo-elements. */
 html .navbar-container .aden-language-switch a::after { content: none; }
@@ -90,11 +170,13 @@ html .navbar-container .aden-language-switch a::after { content: none; }
   align-items: flex-start;
   box-sizing: border-box;
   padding: min(10dvh, 6rem) .7rem .7rem;
-  background: rgb(0 0 0 / 48%);
+  background: rgb(4 8 14 / 58%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 160ms ease, visibility 0s linear 160ms;
+  transition: opacity 180ms var(--aden-ease-out), visibility 0s linear 180ms;
 }
 
 .search-pop-overlay.active {
@@ -141,9 +223,13 @@ html .navbar-container .aden-language-switch a::after { content: none; }
   border: 1px solid var(--border-color);
   border-radius: 11px;
   background: var(--second-background-color);
+  transition: border-color 150ms var(--aden-ease-out), box-shadow 150ms var(--aden-ease-out);
 }
 
-.search-header:focus-within { border-color: var(--aden-cyan); }
+.search-header:focus-within {
+  border-color: var(--aden-cyan);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aden-cyan) 18%, transparent);
+}
 .aden-search-icon { color: var(--third-text-color); }
 .search-input-container { flex: 1; min-width: 0; }
 .search-input {
@@ -158,7 +244,7 @@ html .navbar-container .aden-language-switch a::after { content: none; }
 
 .search-input::placeholder { color: var(--third-text-color); opacity: 1; }
 .search-input::-webkit-search-cancel-button { display: none; }
-.search-input:focus-visible { outline: 2px solid var(--aden-cyan); outline-offset: -2px; border-radius: 6px; }
+.search-input:focus-visible { outline: none; }
 
 .search-popup :is(.popup-btn-close, .search-input-field-pre) {
   display: inline-grid;
