@@ -1,9 +1,10 @@
 .cyber-weather-card,
 .cyber-exchange-card {
   margin-bottom: 1.15rem;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--aden-surface-border);
   border-radius: 16px;
   background: var(--second-background-color);
+  box-shadow: var(--aden-surface-highlight), var(--aden-surface-shadow);
   color: var(--second-text-color);
   font-family: var(--aden-interface-font);
 }
@@ -465,8 +466,10 @@
   font: 550 0.74rem/1 var(--aden-interface-font);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  transition: background-color 160ms var(--aden-ease-out), color 160ms var(--aden-ease-out), box-shadow 160ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
 }
+
+.fx-trend-ranges button:active { transform: scale(0.96); }
 
 .fx-trend-ranges[hidden],
 .fx-trend-ranges button[hidden] { display: none; }
@@ -625,8 +628,7 @@
 }
 
 
-/* Latest daily brief, above the article list (tools/lib/brief-strip.cjs). A full hairline frame
-   with the same 3px top bar as the widget cards, instead of a one-sided stripe on a rounded box. */
+/* Latest daily brief, above the article list (tools/lib/brief-strip.cjs). */
 .aden-brief-strip {
   position: relative;
   display: flex;
@@ -636,21 +638,12 @@
   margin-bottom: 1.15rem;
   padding: 0.7rem 1rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--aden-cyan) 35%, var(--border-color));
-  border-radius: 12px;
-  background: linear-gradient(100deg, color-mix(in srgb, var(--aden-cyan) 9%, var(--second-background-color)), var(--second-background-color) 55%);
+  border: 1px solid var(--aden-surface-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--aden-cyan) 6%, var(--second-background-color));
+  box-shadow: var(--aden-surface-highlight), var(--aden-surface-shadow);
   color: var(--second-text-color);
   font-size: 0.86rem;
-}
-
-.aden-brief-strip::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 3px;
-  content: "";
-  background: linear-gradient(90deg, var(--aden-cyan) 0 62%, var(--aden-signal) 62% 72%, transparent 72%);
 }
 
 .aden-brief-tag {
@@ -677,6 +670,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .aden-brief-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+  }
 }
 
 .aden-brief-latest:hover .aden-brief-title {

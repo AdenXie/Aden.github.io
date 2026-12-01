@@ -18,13 +18,14 @@
   border-radius: 20px;
   background: color-mix(in srgb, var(--background-color) 90%, transparent);
   box-shadow: var(--aden-glass-shadow, 0 24px 64px rgb(0 0 0 / 38%)), var(--aden-glass-highlight, none);
-  -webkit-backdrop-filter: var(--aden-glass-blur, none);
-  backdrop-filter: var(--aden-glass-blur, none);
+  -webkit-backdrop-filter: var(--aden-glass-blur-thick, var(--aden-glass-blur, none));
+  backdrop-filter: var(--aden-glass-blur-thick, var(--aden-glass-blur, none));
   color: var(--default-text-color);
   font-family: var(--aden-body-font);
   line-height: 1.65;
   transform: translateX(-50%);
-  animation: aden-chat-in .22s cubic-bezier(.2, .8, .2, 1);
+  transform-origin: bottom center;
+  animation: aden-chat-in .26s var(--aden-ease-drawer, cubic-bezier(.32, .72, 0, 1));
 }
 
 #aden-chat[hidden] { display: none; }
@@ -37,8 +38,9 @@
 #aden-chat h2 { margin: 0; padding: 0; border: 0; color: var(--first-text-color); font: 520 1.05rem/1.3 var(--aden-interface-font); }
 #aden-chat .chat-model { overflow: hidden; color: var(--third-text-color); font: .72rem var(--aden-data-font); text-overflow: ellipsis; white-space: nowrap; }
 #aden-chat .chat-heading-actions { display: flex; gap: .4rem; margin-left: auto; }
-#aden-chat button { min-height: 36px; padding: .3rem .7rem; border: 1px solid var(--aden-glass-border, var(--border-color)); border-radius: var(--aden-control-radius); background: transparent; color: var(--first-text-color); font: 500 .8rem var(--aden-interface-font); cursor: pointer; white-space: nowrap; }
+#aden-chat button { min-height: 36px; padding: .3rem .7rem; border: 1px solid var(--aden-glass-border, var(--border-color)); border-radius: var(--aden-control-radius); background: transparent; color: var(--first-text-color); font: 500 .8rem var(--aden-interface-font); cursor: pointer; white-space: nowrap; transition: background-color 140ms var(--aden-ease-out, ease-out), color 140ms var(--aden-ease-out, ease-out), transform 100ms var(--aden-ease-out, ease-out); }
 #aden-chat button:hover { background: var(--aden-glass-hover, var(--third-background-color)); color: var(--aden-signal); }
+#aden-chat button:active { transform: scale(.96); }
 #aden-chat [data-chat="close"] { min-width: 36px; }
 #aden-chat :is(button, input, .chat-transcript):focus-visible { outline: 2px solid var(--aden-signal); outline-offset: 2px; }
 
@@ -104,7 +106,7 @@ html.aden-ask-has-context { --aden-context-space: 30px; }
   filter: blur(3px);
   transform: translateY(14px) scale(.94);
   transform-origin: 24px 100%;
-  transition: opacity .16s ease-in, filter .16s ease-in, transform .2s cubic-bezier(.4, 0, 1, 1), visibility 0s linear .2s;
+  transition: opacity .16s var(--aden-ease-out, ease-out), filter .16s var(--aden-ease-out, ease-out), transform .2s var(--aden-ease-out, ease-out), visibility 0s linear .2s;
   pointer-events: none;
 }
 
@@ -151,7 +153,7 @@ html.aden-chat-open .aden-ask-context {
   filter: blur(4px);
   transform: translate(-50%, 18px) scale(.92);
   transform-origin: 50% 100%;
-  transition: opacity .18s ease-in, filter .18s ease-in, transform .2s cubic-bezier(.4, 0, 1, 1);
+  transition: opacity .16s var(--aden-ease-out, ease-out), filter .16s var(--aden-ease-out, ease-out), transform .18s var(--aden-ease-out, ease-out);
 }
 
 .aden-ask-toast.is-shown {

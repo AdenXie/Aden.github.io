@@ -4,17 +4,18 @@
    replaced by this file (tools/prepare-site.cjs); tools/optimize-site.cjs moves the launcher and adds the
    menu button inside the tools container; source/js/site-runtime.js runs the dock (keys, menu, autohide). */
 :root {
-  --aden-glass-bg: color-mix(in srgb, var(--background-color) 72%, transparent);
+  --aden-glass-bg: color-mix(in srgb, var(--background-color) 68%, transparent);
   /* Popovers sit over running text, so they keep more of the page colour. */
-  --aden-glass-popover: color-mix(in srgb, var(--background-color) 88%, transparent);
+  --aden-glass-popover: color-mix(in srgb, var(--background-color) 84%, transparent);
   --aden-glass-solid: var(--background-color);
   --aden-glass-border: rgb(255 255 255 / 14%);
   --aden-glass-divider: rgb(255 255 255 / 16%);
-  --aden-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 10%);
-  --aden-glass-shadow: 0 10px 30px rgb(0 0 0 / 28%);
+  --aden-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 0 0 0.5px rgb(255 255 255 / 7%);
+  --aden-glass-shadow: 0 0 0 0.5px rgb(0 0 0 / 45%), 0 14px 36px rgb(0 0 0 / 38%);
   --aden-glass-hover: color-mix(in srgb, var(--aden-signal) 16%, transparent);
   --aden-glass-field: rgb(255 255 255 / 6%);
-  --aden-glass-blur: blur(18px) saturate(1.6);
+  --aden-glass-blur: blur(22px) saturate(185%);
+  --aden-glass-blur-thick: blur(28px) saturate(185%);
   --aden-dock-gap: calc(14px + env(safe-area-inset-bottom, 0px));
   --aden-dock-item: 48px;
   --aden-dock-radius: 15px;
@@ -24,8 +25,8 @@
 html.light {
   --aden-glass-border: rgb(0 0 0 / 10%);
   --aden-glass-divider: rgb(0 0 0 / 12%);
-  --aden-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 60%);
-  --aden-glass-shadow: 0 10px 30px rgb(0 0 0 / 12%);
+  --aden-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 75%), inset 0 0 0 0.5px rgb(255 255 255 / 30%);
+  --aden-glass-shadow: 0 0 0 0.5px rgb(0 0 0 / 8%), 0 12px 32px rgb(0 0 0 / 12%);
   --aden-glass-hover: color-mix(in srgb, var(--aden-signal) 14%, transparent);
   --aden-glass-field: rgb(0 0 0 / 5%);
 }
@@ -55,6 +56,14 @@ html .page-container .right-side-tools-container,
   }
 }
 
+@media (prefers-contrast: more) {
+  html .page-container .right-side-tools-container,
+  .side-tools-container .hidden-tools-list,
+  .aden-toc-sheet {
+    border-color: var(--first-text-color);
+  }
+}
+
 /* The dock: centred above the bottom edge (and the phone's home indicator). The theme fades it out
    over the home banner (.hide); everywhere else it stays in place. */
 html .page-container .right-side-tools-container {
@@ -69,7 +78,13 @@ html .page-container .right-side-tools-container {
   padding: 4px;
   border-radius: calc(var(--aden-dock-radius) + 5px);
   transform: translateX(-50%);
-  transition: opacity .2s ease, transform .28s cubic-bezier(.2, .8, .2, 1);
+  transition: opacity 220ms var(--aden-ease-out), transform 300ms var(--aden-ease-drawer);
+}
+
+html .page-container .right-side-tools-container.hide {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px) scale(0.96);
 }
 
 
@@ -152,6 +167,7 @@ html .page-container .right-side-tools-container {
 /* Settings open a small popover above the gear: the theme toggles .show on the hidden list. */
 .side-tools-container .hidden-tools-list {
   --aden-glass-bg: var(--aden-glass-popover);
+  --aden-glass-blur: var(--aden-glass-blur-thick);
   position: absolute;
   bottom: calc(100% + 14px);
   left: -4px;
@@ -161,14 +177,14 @@ html .page-container .right-side-tools-container {
   visibility: hidden;
   transform: translateY(8px) scale(.96);
   transform-origin: bottom left;
-  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  transition: opacity 180ms var(--aden-ease-out), transform 220ms var(--aden-ease-drawer), visibility 0s linear 220ms;
 }
 
 .side-tools-container .hidden-tools-list.show {
   opacity: 1;
   visibility: visible;
   transform: none;
-  transition: opacity .18s ease, transform .18s ease, visibility 0s;
+  transition: opacity 180ms var(--aden-ease-out), transform 220ms var(--aden-ease-drawer), visibility 0s;
 }
 
 /* Scroll progress: hidden at the top of the page, the percentage at rest, the arrow on hover. */
@@ -312,7 +328,10 @@ html .page-container .right-side-tools-container {
   font: 560 .85rem var(--aden-interface-font);
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--aden-control-duration) var(--aden-ease-out), color var(--aden-control-duration) var(--aden-ease-out), transform 110ms var(--aden-ease-out);
 }
+
+.right-side-tools-container .aden-ask-open:active { transform: scale(.94); }
 
 .right-side-tools-container .aden-ask-open > span[aria-hidden] { color: var(--aden-signal); }
 .right-side-tools-container .aden-ask-open:hover { background: var(--aden-glass-hover); color: var(--aden-signal); }
@@ -407,8 +426,10 @@ html body.navbar-drawer-show .page-container .right-side-tools-container { z-ind
   color: var(--default-text-color);
   font-size: var(--aden-dock-icon);
   cursor: pointer;
-  transition: background-color var(--aden-control-duration) ease, color var(--aden-control-duration) ease;
+  transition: background-color var(--aden-control-duration) var(--aden-ease-out), color var(--aden-control-duration) var(--aden-ease-out), transform 110ms var(--aden-ease-out);
 }
+
+.right-side-tools-container .aden-dock-toc:active { transform: scale(.94); }
 
 .right-side-tools-container > .aden-dock-toc::before {
   position: absolute;
@@ -452,17 +473,16 @@ html body.navbar-drawer-show .page-container .right-side-tools-container { z-ind
   border-radius: 18px;
   background: var(--aden-glass-popover);
   box-shadow: var(--aden-glass-shadow), var(--aden-glass-highlight);
-  -webkit-backdrop-filter: var(--aden-glass-blur);
-  backdrop-filter: var(--aden-glass-blur);
+  -webkit-backdrop-filter: var(--aden-glass-blur-thick);
+  backdrop-filter: var(--aden-glass-blur-thick);
   transform: translateX(-50%);
-  animation: aden-sheet-in .22s cubic-bezier(.2, .8, .2, 1);
+  transform-origin: bottom center;
 }
-
-@keyframes aden-sheet-in { from { opacity: 0; transform: translate(-50%, 12px); } }
 
 .aden-toc-sheet header { display: flex; align-items: center; justify-content: space-between; padding-bottom: .45rem; margin-bottom: .35rem; border-bottom: 1px solid var(--aden-glass-divider); }
 .aden-toc-sheet h2 { margin: 0; padding: 0; border: 0; color: var(--first-text-color); font: 520 1.05rem/1.3 var(--aden-interface-font); }
-.aden-toc-close { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--default-text-color); font-size: 1.05rem; cursor: pointer; }
+.aden-toc-close { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--default-text-color); font-size: 1.05rem; cursor: pointer; transition: background-color 140ms var(--aden-ease-out), color 140ms var(--aden-ease-out), transform 110ms var(--aden-ease-out); }
+.aden-toc-close:active { transform: scale(.94); }
 .aden-toc-close:hover { background: var(--aden-glass-hover); color: var(--aden-signal); }
 .aden-toc-sheet nav { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .aden-toc-sheet :is(ol, li) { margin: 0; padding: 0; list-style: none; }

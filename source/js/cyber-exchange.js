@@ -67,6 +67,32 @@
     card.classList.toggle("is-expanded", expanded);
     toggle.setAttribute("aria-expanded", String(expanded));
     toggle.textContent = pick(expanded ? "收起详情" : "展开详情", expanded ? "Hide details" : "Show details");
+    if (expanded) {
+      const trend = card.querySelector(".fx-trend");
+      if (trend) {
+        if (trend.classList.contains("is-drawing") && !trend.classList.contains("is-drawn")) {
+          requestAnimationFrame(() => trend.classList.add("is-drawn"));
+        }
+        if (window.AdenSite?.spring && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+          trend.style.opacity = "0";
+          trend.style.transform = "translateY(8px)";
+          window.AdenSite.spring({
+            from: 0,
+            to: 1,
+            response: 0.34,
+            damping: 0.92,
+            onUpdate(p) {
+              trend.style.opacity = String(Math.max(0, Math.min(1, p)));
+              trend.style.transform = `translateY(${((1 - p) * 8).toFixed(2)}px)`;
+            },
+            onDone() {
+              trend.style.opacity = "";
+              trend.style.transform = "";
+            }
+          });
+        }
+      }
+    }
   }
 
   function formatRate(value) {
@@ -472,7 +498,7 @@
         if (!entries.some(entry => entry.isIntersecting)) return;
         observer.disconnect();
         trend.classList.add("is-drawn");
-      }, { threshold: 0.4 });
+      }, { threshold: 0.15 });
       observer.observe(plot);
       signal.addEventListener("abort", () => observer.disconnect(), { once: true });
     }

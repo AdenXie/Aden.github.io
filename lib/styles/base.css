@@ -18,6 +18,12 @@
   --aden-data-font: var(--aden-sans-stack);
   /* Code: the visitor's system monospace font, nothing downloaded. */
   --aden-code-font: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, "Roboto Mono", monospace;
+  --aden-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --aden-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --aden-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --aden-surface-border: rgb(255 255 255 / 9%);
+  --aden-surface-highlight: inset 0 1px 0 rgb(255 255 255 / 8%);
+  --aden-surface-shadow: 0 1px 2px rgb(0 0 0 / 28%), 0 10px 28px -14px rgb(0 0 0 / 48%);
 }
 
 html.light {
@@ -43,6 +49,9 @@ html.light {
   --scrollbar-color: #a79f31;
   --scrollbar-color-hover: #756f18;
   --scroll-bar-bg-color: #dedfd5;
+  --aden-surface-border: rgb(7 10 15 / 10%);
+  --aden-surface-highlight: inset 0 1px 0 rgb(255 255 255 / 72%);
+  --aden-surface-shadow: 0 1px 2px rgb(7 10 15 / 5%), 0 10px 26px -14px rgb(7 10 15 / 12%);
   color-scheme: light;
 }
 
@@ -130,6 +139,10 @@ html .navbar-container .aden-language-switch a::after {
 /* Redefine collapses the menu only at 768px, but logo + menu + language switch need
    ~1070px in Chinese and ~1170px in English (content is capped at 1080px). Labels never
    wrap; mid widths drop the menu icons, and narrower windows use the theme's drawer. */
+html .navbar-container .navbar-content {
+  gap: 1.5rem;
+}
+
 html .navbar-container .left {
   flex-shrink: 0;
 }
@@ -140,6 +153,10 @@ html .navbar-container .right .desktop .navbar-item > a {
 }
 
 @media (max-width: 1279px) {
+  html .navbar-container .navbar-content {
+    gap: 1rem;
+  }
+
   html .navbar-container .right .desktop .navbar-list {
     gap: 16px;
   }
@@ -329,10 +346,27 @@ body.navbar-drawer-show .navbar-drawer {
 
 .home-banner-container .social-contacts,
 .home-banner-container .aden-read-route {
-  border-color: color-mix(in srgb, var(--aden-signal) 42%, transparent) !important;
-  border-radius: 8px !important;
-  background: rgb(7 10 15 / 68%) !important;
-  box-shadow: 0 0 24px rgb(24 213 232 / 8%);
+  border-color: rgb(255 255 255 / 18%) !important;
+  border-radius: 14px !important;
+  background: rgb(12 18 26 / 58%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 8px 24px rgb(0 0 0 / 28%);
+  transition: border-color 160ms var(--aden-ease-out), background-color 160ms var(--aden-ease-out), transform 140ms var(--aden-ease-out);
+}
+
+.home-banner-container .aden-read-route:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .home-banner-container .social-contacts,
+  .home-banner-container .aden-read-route,
+  .home-banner-actions .home-project-link {
+    background: rgb(12 18 26 / 92%) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .home-banner-container .social-contact-item a,
@@ -377,16 +411,22 @@ html[lang^="en"] .home-banner-container .aden-read-route {
   align-items: center;
   gap: 0.65rem;
   padding: 0.5rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--aden-signal) 42%, transparent);
-  border-radius: 8px;
-  background: rgb(7 10 15 / 68%);
-  box-shadow: 0 0 24px rgb(24 213 232 / 8%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 14px;
+  background: rgb(12 18 26 / 58%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 8px 24px rgb(0 0 0 / 28%);
   color: #e8edf2;
   font-family: var(--aden-body-font);
   font-size: 0.9rem;
   font-weight: 520;
   white-space: nowrap;
-  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  transition: border-color 160ms var(--aden-ease-out), background-color 160ms var(--aden-ease-out), transform 160ms var(--aden-ease-out);
+}
+
+.home-banner-actions .home-project-link:active {
+  transform: scale(0.97);
 }
 
 .home-banner-actions .home-project-link img {
@@ -414,35 +454,25 @@ html[lang^="en"] .home-banner-actions .home-project-link span {
 .home-content-container .home-article-list .home-article-item {
   position: relative;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--aden-signal) 25%, var(--border-color));
-  background: linear-gradient(145deg, color-mix(in srgb, var(--second-background-color) 94%, var(--aden-cyan)), var(--second-background-color) 36%);
+  border: 1px solid var(--aden-surface-border);
+  border-radius: 16px;
+  background: var(--second-background-color);
+  box-shadow: var(--aden-surface-highlight), var(--aden-surface-shadow);
+  transition: transform 220ms var(--aden-ease-out), border-color 180ms var(--aden-ease-out), box-shadow 220ms var(--aden-ease-out);
 }
 
-html.dark .home-content-container .home-article-list .home-article-item {
-  background: linear-gradient(145deg, rgb(16 24 33 / 98%), rgb(7 10 15 / 98%));
-}
-
-html.light .home-content-container .home-article-list .home-article-item {
-  background: linear-gradient(145deg, #f8f7ed, #e9eadf);
-}
-
-.home-content-container .home-article-list .home-article-item::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 3;
-  height: 3px;
-  content: "";
-  background: linear-gradient(90deg, var(--aden-signal) 0 24%, transparent 24% 27%, var(--aden-cyan) 27% 34%, transparent 34%);
-}
-
-/* Pointer devices only: lift the post card slightly. The theme already animates
-   transform and brightens the edge with its own hover shadow. */
+/* Pointer devices only: lift the post card slightly. */
 @media (hover: hover) and (pointer: fine) {
   .home-content-container .home-article-list .home-article-item:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--aden-signal) 30%, var(--aden-surface-border));
   }
+}
+
+.home-content-container .home-article-content blockquote {
+  border-left: 2px solid color-mix(in srgb, var(--aden-signal) 50%, transparent);
+  background: color-mix(in srgb, var(--first-text-color) 3%, transparent);
+  box-shadow: none;
 }
 
 /* Lazy images fade in once loaded (class set by site-runtime.js). */
@@ -498,6 +528,7 @@ html .home-content-container .aden-home-list .home-article-content h4 {
 
 .home-sidebar-container .sidebar-content,
 .home-sidebar-container .sidebar-links {
-  border-left: 3px solid var(--aden-signal);
+  border: 1px solid var(--aden-surface-border);
+  box-shadow: var(--aden-surface-highlight), var(--aden-surface-shadow);
 }
 

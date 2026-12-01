@@ -83,7 +83,42 @@
     const img = event.target;
     if (img instanceof HTMLImageElement && img.dataset.src && img.src === new URL(img.dataset.src, location.href).href) img.classList.add('aden-image-in');
   }, true);
-  window.AdenSite = { register, loadScript, delay };
+  function springAnimate({ from = 0, to = 1, velocity = 0, response = 0.32, damping = 0.88, onUpdate, onDone } = {}) {
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || typeof requestAnimationFrame !== 'function') {
+      onUpdate?.(to, 0);
+      onDone?.();
+      return () => {};
+    }
+    const omega = (2 * Math.PI) / response;
+    const stiffness = omega * omega;
+    const damp = 2 * damping * omega;
+    const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    let x = from, v = velocity, last = nowMs(), raf = 0, stopped = false;
+    const step = now => {
+      if (stopped) return;
+      const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      const accel = -stiffness * (x - to) - damp * v;
+      v += accel * dt;
+      x += v * dt;
+      if (Math.abs(to - x) < 0.002 && Math.abs(v) < 0.005) {
+        onUpdate?.(to, 0);
+        stopped = true;
+        onDone?.();
+        return;
+      }
+      onUpdate?.(x, v);
+      raf = requestAnimationFrame(step);
+    };
+    onUpdate?.(x, v);
+    raf = requestAnimationFrame(step);
+    return () => {
+      stopped = true;
+      if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+    };
+  }
+  window.AdenSite = { register, loadScript, delay, spring: springAnimate };
   document.addEventListener('DOMContentLoaded', mountAll, { once: true });
   window.addEventListener('pageshow', mountAll);
   window.addEventListener('pagehide', () => widgets.forEach(destroy));
@@ -377,56 +412,84 @@
     // article's headings. It marks the section being read, scrolls to a picked heading and closes; Escape,
     // the close button or a tap on the backdrop closes it and returns focus to the dock button.
     const tocButton = dock.querySelector('.aden-dock-toc'), toc = document.querySelector('.post-toc ol.nav');
-    let sheet, backdrop;
+    let sheet, backdrop, isOpen = false, progress = 0, springVel = 0, cancelSpring;
+    const applySheetProgress = p => {
+      if (!sheet || !backdrop) return;
+      const clamped = Math.max(0, Math.min(1, p));
+      const y = (1 - p) * 20;
+      const scale = 0.94 + 0.06 * p;
+      sheet.style.opacity = String(clamped);
+      sheet.style.transform = `translate(-50%, ${y.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+      backdrop.style.opacity = String(clamped);
+    };
+    const cleanupSheet = () => {
+      cancelSpring?.(); cancelSpring = null;
+      sheet?.remove(); backdrop?.remove(); sheet = backdrop = null;
+      isOpen = false; progress = 0; springVel = 0;
+    };
     const closeSheet = (returnFocus = true) => {
-      if (!sheet) return;
-      sheet.remove(); backdrop.remove(); sheet = backdrop = null;
+      if (!sheet || !isOpen) return;
+      isOpen = false;
       tocButton.setAttribute('aria-expanded', 'false');
       if (returnFocus) tocButton.focus({ preventScroll: true });
+      cancelSpring?.();
+      cancelSpring = springAnimate({
+        from: progress, to: 0, velocity: springVel, response: 0.26, damping: 0.95,
+        onUpdate(p, v) { progress = p; springVel = v; applySheetProgress(p); },
+        onDone() { if (!isOpen) cleanupSheet(); }
+      });
     };
     if (tocButton && toc) {
       const english = document.documentElement.lang.startsWith('en');
       const headingOf = link => document.getElementById(decodeURIComponent((link.getAttribute('href') || '').slice(1)));
       tocButton.addEventListener('click', () => {
-        if (sheet) { closeSheet(); return; }
-        backdrop = document.createElement('div'); backdrop.className = 'aden-toc-backdrop';
-        sheet = document.createElement('section');
-        sheet.className = 'aden-toc-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'aden-toc-title');
-        sheet.innerHTML = `<header><h2 id="aden-toc-title">${english ? 'Contents' : '目录'}</h2><button type="button" class="aden-toc-close" aria-label="${english ? 'Close contents' : '关闭目录'}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header><nav></nav>`;
-        const list = toc.cloneNode(true);
-        sheet.querySelector('nav').append(list);
-        const links = [...list.querySelectorAll('a.nav-link')];
-        // The section being read: the last heading above the upper third of the window.
-        const current = links.filter(link => (headingOf(link)?.getBoundingClientRect().top ?? Infinity) < window.innerHeight / 3).pop() || links[0];
-        current?.setAttribute('aria-current', 'location');
-        list.addEventListener('click', event => {
-          const link = event.target.closest('a.nav-link');
-          if (!link) return;
-          event.preventDefault();
-          const heading = headingOf(link);
-          closeSheet(false);
-          if (!heading) return;
-          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          window.scrollTo({ top: heading.getBoundingClientRect().top + window.scrollY - 76, behavior: reduce ? 'auto' : 'smooth' });
-          heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true });
-        });
-        sheet.querySelector('.aden-toc-close').addEventListener('click', () => closeSheet());
-        backdrop.addEventListener('click', () => closeSheet());
-        sheet.addEventListener('keydown', event => {
-          if (event.key === 'Escape') { event.stopPropagation(); closeSheet(); return; }
-          if (event.key !== 'Tab') return;
-          // Keep Tab inside the sheet while it is open.
-          const items = [...sheet.querySelectorAll('button, a')], first = items[0], last = items.at(-1);
-          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-        });
-        document.body.append(backdrop, sheet);
+        if (isOpen) { closeSheet(); return; }
+        if (!sheet) {
+          backdrop = document.createElement('div'); backdrop.className = 'aden-toc-backdrop';
+          sheet = document.createElement('section');
+          sheet.className = 'aden-toc-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'aden-toc-title');
+          sheet.innerHTML = `<header><h2 id="aden-toc-title">${english ? 'Contents' : '目录'}</h2><button type="button" class="aden-toc-close" aria-label="${english ? 'Close contents' : '关闭目录'}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header><nav></nav>`;
+          const list = toc.cloneNode(true);
+          sheet.querySelector('nav').append(list);
+          const links = [...list.querySelectorAll('a.nav-link')];
+          // The section being read: the last heading above the upper third of the window.
+          const current = links.filter(link => (headingOf(link)?.getBoundingClientRect().top ?? Infinity) < window.innerHeight / 3).pop() || links[0];
+          current?.setAttribute('aria-current', 'location');
+          list.addEventListener('click', event => {
+            const link = event.target.closest('a.nav-link');
+            if (!link) return;
+            event.preventDefault();
+            const heading = headingOf(link);
+            closeSheet(false);
+            if (!heading) return;
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: heading.getBoundingClientRect().top + window.scrollY - 76, behavior: reduce ? 'auto' : 'smooth' });
+            heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true });
+          });
+          sheet.querySelector('.aden-toc-close').addEventListener('click', () => closeSheet());
+          backdrop.addEventListener('click', () => closeSheet());
+          sheet.addEventListener('keydown', event => {
+            if (event.key === 'Escape') { event.stopPropagation(); closeSheet(); return; }
+            if (event.key !== 'Tab') return;
+            // Keep Tab inside the sheet while it is open.
+            const items = [...sheet.querySelectorAll('button, a')], first = items[0], last = items.at(-1);
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+          });
+          document.body.append(backdrop, sheet);
+          (current || sheet.querySelector('.aden-toc-close')).focus({ preventScroll: true });
+          current?.scrollIntoView({ block: 'center' });
+        }
+        isOpen = true;
         tocButton.setAttribute('aria-expanded', 'true');
-        (current || sheet.querySelector('.aden-toc-close')).focus({ preventScroll: true });
-        current?.scrollIntoView({ block: 'center' });
+        cancelSpring?.();
+        cancelSpring = springAnimate({
+          from: progress, to: 1, velocity: springVel, response: 0.3, damping: 0.84,
+          onUpdate(p, v) { progress = p; springVel = v; applySheetProgress(p); }
+        });
       }, { signal });
     }
-    return () => { popoverObserver?.disconnect(); musicObserver?.disconnect(); closeSheet(false); };
+    return () => { popoverObserver?.disconnect(); musicObserver?.disconnect(); cleanupSheet(); };
   });
   // APlayer draws its icon-only buttons without names. Name them in the page language; the play
   // button says "Pause" while playing (APlayer marks the container with aplayer-play / aplayer-pause).
