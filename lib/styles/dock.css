@@ -6,7 +6,7 @@
 :root {
   --aden-glass-bg: rgb(16 22 32 / 38%);
   /* Popovers sit over running text, so they keep more of the page colour. */
-  --aden-glass-popover: rgb(14 20 29 / 68%);
+  --aden-glass-popover: rgb(14 20 29 / 76%);
   --aden-glass-solid: var(--background-color);
   --aden-glass-border: rgb(255 255 255 / 18%);
   --aden-glass-divider: rgb(255 255 255 / 18%);
@@ -18,13 +18,13 @@
   --aden-glass-blur-thick: blur(26px) saturate(210%);
   --aden-dock-gap: calc(14px + env(safe-area-inset-bottom, 0px));
   --aden-dock-item: 48px;
-  --aden-dock-radius: 15px;
+  --aden-dock-radius: 12px;
   --aden-dock-icon: 1.25rem;
 }
 
 html.light {
   --aden-glass-bg: rgb(255 255 255 / 48%);
-  --aden-glass-popover: rgb(250 250 245 / 76%);
+  --aden-glass-popover: rgb(250 250 245 / 82%);
   --aden-glass-border: rgb(0 0 0 / 10%);
   --aden-glass-divider: rgb(0 0 0 / 12%);
   --aden-glass-highlight: inset 0 1px 0.5px rgb(255 255 255 / 88%), inset 0 -1px 1px rgb(255 255 255 / 35%), inset 0 0 0 0.5px rgb(255 255 255 / 45%);
@@ -33,8 +33,18 @@ html.light {
   --aden-glass-field: rgb(0 0 0 / 5%);
 }
 
-/* Glass surfaces: the dock itself and the settings popover above it. */
-html .page-container .right-side-tools-container,
+/* Glass surfaces: paint the dock's glass on ::before so .right-side-tools-container itself creates
+   no Backdrop Root, allowing its child settings popover to blur page content outside the dock bounds. */
+html .page-container .right-side-tools-container::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+html .page-container .right-side-tools-container::before,
 .side-tools-container .hidden-tools-list {
   border: 1px solid var(--aden-glass-border);
   background: var(--aden-glass-bg);
@@ -43,24 +53,24 @@ html .page-container .right-side-tools-container,
   backdrop-filter: var(--aden-glass-blur);
 }
 
-html .page-container .right-side-tools-container {
+html .page-container .right-side-tools-container::before {
   backdrop-filter: var(--aden-glass-blur) url(#aden-liquid-refraction);
 }
 
 @supports not (backdrop-filter: url(#aden-liquid-refraction)) {
-  html .page-container .right-side-tools-container {
+  html .page-container .right-side-tools-container::before {
     backdrop-filter: var(--aden-glass-blur);
   }
 }
 
 /* Without backdrop blur, or when the visitor asks for less transparency, the glass is solid. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html .page-container .right-side-tools-container,
+  html .page-container .right-side-tools-container::before,
   .side-tools-container .hidden-tools-list { background: var(--aden-glass-solid); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  html .page-container .right-side-tools-container,
+  html .page-container .right-side-tools-container::before,
   .side-tools-container .hidden-tools-list {
     background: var(--aden-glass-solid);
     -webkit-backdrop-filter: none;
@@ -69,34 +79,36 @@ html .page-container .right-side-tools-container {
 }
 
 @media (prefers-contrast: more) {
-  html .page-container .right-side-tools-container,
+  html .page-container .right-side-tools-container::before,
   .side-tools-container .hidden-tools-list,
   .aden-toc-sheet {
     border-color: var(--first-text-color);
   }
 }
 
-/* The dock: centred above the bottom edge (and the phone's home indicator). The theme fades it out
-   over the home banner (.hide); everywhere else it stays in place. */
+/* The dock: centred above the bottom edge without transform at rest so it creates no Backdrop Root.
+   The theme fades it out over the home banner (.hide); everywhere else it stays in place. */
 html .page-container .right-side-tools-container {
-  right: auto;
+  right: 0;
   /* --aden-keyboard: on-screen keyboard height while the Ask AI field is focused (site-runtime.js). */
   bottom: calc(var(--aden-dock-gap) + var(--aden-keyboard, 0px));
-  left: 50%;
+  left: 0;
   z-index: 1000;
   display: flex;
   align-items: center;
   gap: 4px;
+  width: fit-content;
+  margin-inline: auto;
   padding: 4px;
-  border-radius: calc(var(--aden-dock-radius) + 5px);
-  transform: translateX(-50%);
+  border-radius: calc(var(--aden-dock-radius) + 4px);
+  transform: none;
   transition: opacity 220ms var(--aden-ease-out), transform 300ms var(--aden-ease-drawer);
 }
 
 html .page-container .right-side-tools-container.hide {
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 16px) scale(0.96);
+  transform: translateY(16px) scale(0.96);
 }
 
 
@@ -184,7 +196,10 @@ html .page-container .right-side-tools-container.hide {
   bottom: calc(100% + 14px);
   left: -4px;
   padding: 4px;
-  border-radius: 18px;
+  border-radius: calc(var(--aden-dock-radius) + 4px);
+  background: var(--aden-glass-popover);
+  -webkit-backdrop-filter: var(--aden-glass-blur-thick);
+  backdrop-filter: var(--aden-glass-blur-thick);
   opacity: 0;
   visibility: hidden;
   transform: translateY(8px) scale(.96);
@@ -293,7 +308,7 @@ html .page-container .right-side-tools-container.hide {
   height: calc(var(--aden-dock-item) - 10px);
   padding: 0;
   border: 0;
-  border-radius: calc(var(--aden-dock-radius) - 4px);
+  border-radius: calc(var(--aden-dock-radius) - 3px);
   background: var(--aden-signal);
   color: var(--aden-on-signal);
   font-size: .85rem;
@@ -382,7 +397,7 @@ html body.navbar-drawer-show .page-container .right-side-tools-container { z-ind
 .aden-dock-menu[aria-expanded="true"] .aden-dock-bars::after { top: 0; transform: rotate(-45deg); }
 
 @media (max-width: 768px) {
-  :root { --aden-dock-item: 40px; --aden-dock-radius: 13px; --aden-dock-icon: 1.1rem; }
+  :root { --aden-dock-item: 40px; --aden-dock-radius: 10px; --aden-dock-icon: 1.1rem; }
 
   .right-side-tools-container .aden-dock-menu { display: flex; }
   .navbar-container .right .mobile button.navbar-bar { display: none; }

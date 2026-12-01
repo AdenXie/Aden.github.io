@@ -3,11 +3,15 @@
   'use strict';
   if (window.AdenSite) return;
   const widgets = new Map(), scripts = new Map();
+  let tabSlideDone = Promise.resolve();
   function afterPaint(callback, signal) {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (signal.aborted) return;
-      if (window.requestIdleCallback) requestIdleCallback(() => { if (!signal.aborted) callback(); }, { timeout: 1200 });
-      else setTimeout(() => { if (!signal.aborted) callback(); }, 0);
+      tabSlideDone.then(() => {
+        if (signal.aborted) return;
+        if (window.requestIdleCallback) requestIdleCallback(() => { if (!signal.aborted) callback(); }, { timeout: 1200 });
+        else setTimeout(() => { if (!signal.aborted) callback(); }, 0);
+      });
     }));
   }
   function destroy(widget) {
@@ -136,28 +140,156 @@
     });
     return animation.finished.catch(() => {}).finally(() => daily.classList.remove('aden-daily-sliding'));
   };
+  let animateNavPillTo = null;
+  let cancelTabEnter = null;
+  const normalizeTabPath = url => {
+    let p = new URL(url, location.href).pathname.replace(/\/index\.html$/, '/').replace(/^\/en(?=\/|$)/, '') || '/';
+    p = p.replace(/^\/daily\/list\/?$/, '/daily/');
+    return p.endsWith('/') ? p : `${p}/`;
+  };
+  const findTab = url => {
+    const path = normalizeTabPath(url);
+    const links = document.querySelectorAll('.navbar-container .right .desktop .navbar-list > .navbar-item > a[href]');
+    for (let i = 0; i < links.length; i += 1) {
+      const raw = links[i].getAttribute('href');
+      if (!raw || raw.startsWith('#') || raw.startsWith('javascript:')) continue;
+      if (normalizeTabPath(raw) === path) return { index: i, link: links[i] };
+    }
+    return { index: -1, link: null };
+  };
+  const slideTabPage = (offset, entering) => {
+    const root = document.documentElement;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('aden-tab-sliding');
+      return Promise.resolve();
+    }
+    cancelTabEnter?.();
+    cancelTabEnter = null;
+    const targets = [document.querySelector('.main-content-body'), document.querySelector('.home-banner-container')].filter(Boolean);
+    if (!targets.length) {
+      if (entering) root.classList.remove('aden-tab-sliding');
+      return Promise.resolve();
+    }
+    if (!entering) {
+      const animatable = targets.filter(el => typeof el.animate === 'function');
+      if (!animatable.length) return Promise.resolve();
+      root.classList.add('aden-tab-sliding');
+      for (const el of animatable) el.style.willChange = 'transform, opacity';
+      const animations = animatable.map(el => el.animate(
+        [{ transform: 'translate3d(0, 0, 0)', opacity: 1 }, { transform: `translate3d(${offset}px, 0, 0)`, opacity: 0 }],
+        { duration: 130, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' }
+      ));
+      return Promise.all(animations.map(a => a.finished.catch(() => {})));
+    }
+    if (typeof requestAnimationFrame !== 'function') {
+      root.classList.remove('aden-tab-sliding');
+      return Promise.resolve();
+    }
+    root.classList.add('aden-tab-sliding');
+    const clearStyles = () => {
+      for (const el of targets) {
+        el.style.transform = '';
+        el.style.opacity = '';
+        el.style.willChange = '';
+      }
+      root.classList.remove('aden-tab-sliding');
+    };
+    for (const el of targets) {
+      el.style.opacity = '0';
+      el.style.transform = `translate3d(${offset}px, 0, 0) scale(0.992)`;
+      el.style.willChange = 'transform, opacity';
+    }
+    let cancelled = false;
+    let raf1 = 0;
+    let raf2 = 0;
+    let stopSpring = null;
+    let resolveEnter = null;
+    cancelTabEnter = () => {
+      cancelled = true;
+      if (raf1 && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf1);
+      if (raf2 && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf2);
+      stopSpring?.();
+      clearStyles();
+      cancelTabEnter = null;
+      tabSlideDone = Promise.resolve();
+      resolveEnter?.();
+    };
+    return new Promise(resolve => {
+      resolveEnter = resolve;
+      const finish = () => {
+        if (!cancelled) clearStyles();
+        cancelTabEnter = null;
+        tabSlideDone = Promise.resolve();
+        resolve();
+      };
+      raf1 = requestAnimationFrame(() => {
+        if (cancelled) return resolve();
+        raf2 = requestAnimationFrame(() => {
+          if (cancelled) return resolve();
+          stopSpring = springAnimate({
+            from: 0,
+            to: 1,
+            response: 0.32,
+            damping: 0.86,
+            onUpdate(p) {
+              const x = offset * (1 - p);
+              const s = 0.992 + 0.008 * p;
+              const opacity = Math.min(1, Math.max(0, p * 1.8));
+              const tf = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${s.toFixed(4)})`;
+              const op = opacity.toFixed(3);
+              for (const el of targets) {
+                el.style.transform = tf;
+                el.style.opacity = op;
+              }
+            },
+            onDone: finish
+          });
+        });
+      });
+    });
+  };
   let bound;
   const bind = swup => {
     if (!swup?.hooks || bound === swup) return;
     bound = swup;
     const briefSwitches = new WeakMap();
+    const tabSwitches = new WeakMap();
     swup.hooks.before('visit:start', visit => {
       const from = briefView(visit.from.url), to = briefView(visit.to.url);
-      if (!from || !to || from[1] !== to[1] || from[2] === to[2]) return;
-      visit.animation.animate = false;
-      visit.scroll.reset = false;
-      briefSwitches.set(visit, { direction: to[2] ? 1 : -1, focus: !!visit.trigger.el?.closest('.aden-daily-views') });
+      if (from && to && from[1] === to[1] && from[2] !== to[2]) {
+        visit.animation.animate = false;
+        visit.scroll.reset = false;
+        briefSwitches.set(visit, { direction: to[2] ? 1 : -1, focus: !!visit.trigger.el?.closest('.aden-daily-views') });
+        return;
+      }
+      const fromTab = findTab(visit.from.url), toTab = findTab(visit.to.url);
+      if (fromTab.index >= 0 && toTab.index >= 0 && fromTab.index !== toTab.index) {
+        const direction = toTab.index > fromTab.index ? 1 : -1;
+        visit.animation.animate = false;
+        animateNavPillTo?.(toTab.link);
+        tabSwitches.set(visit, { direction, exitPromise: slideTabPage(-36 * direction, false) });
+      }
     });
     swup.hooks.before('content:replace', async visit => {
       const change = briefSwitches.get(visit);
+      const tab = tabSwitches.get(visit);
       if (change) await slideBrief(-24 * change.direction, false);
+      else if (tab) await tab.exitPromise;
       widgets.forEach(destroy);
     });
+    swup.hooks.on('visit:end', () => {
+      if (!cancelTabEnter) document.documentElement.classList.remove('aden-tab-sliding');
+    });
     swup.hooks.on('page:view', visit => {
-      mountAll();
       const change = briefSwitches.get(visit);
-      if (!change) {
+      const tab = tabSwitches.get(visit);
+      if (!change && tab) {
         if (!location.hash && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+        tabSlideDone = slideTabPage(44 * tab.direction, true);
+      }
+      mountAll();
+      if (!change) {
+        if (!tab && !location.hash && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
       if (change.focus) document.querySelector('.aden-daily-views [aria-current="page"]')?.focus({ preventScroll: true });
@@ -387,8 +519,8 @@
         } catch { return false; }
       });
     };
-    const updatePill = (animate = true) => {
-      const active = findActive();
+    const updatePill = (animate = true, overrideActive = null) => {
+      const active = overrideActive || findActive();
       if (!active || !active.offsetWidth) {
         pill.style.opacity = '0';
         return;
@@ -403,28 +535,44 @@
         lastNavPill = target;
         return;
       }
-      if (Math.abs(lastNavPill.left - target.left) < 0.5 && Math.abs(lastNavPill.width - target.width) < 0.5) return;
+      if (Math.abs(lastNavPill.left - target.left) < 0.5 && Math.abs(lastNavPill.width - target.width) < 0.5) {
+        pill.style.transform = `translate3d(${target.left}px, -50%, 0)`;
+        pill.style.width = `${target.width}px`;
+        pill.style.opacity = '1';
+        return;
+      }
       cancelPill?.();
       const from = { ...lastNavPill };
       cancelPill = springAnimate({
-        from: 0, to: 1, response: 0.34, damping: 0.82,
-        onUpdate(p) {
+        from: 0, to: 1, response: 0.28, damping: 0.78,
+        onUpdate(p, v) {
           const left = from.left + (target.left - from.left) * p;
           const width = from.width + (target.width - from.width) * p;
+          const stretchY = Math.max(0.92, 1 - Math.abs(v) * 0.015);
           lastNavPill = { left, width };
-          pill.style.transform = `translate3d(${left.toFixed(2)}px, -50%, 0)`;
+          pill.style.transform = `translate3d(${left.toFixed(2)}px, -50%, 0) scaleY(${stretchY.toFixed(3)})`;
           pill.style.width = `${width.toFixed(2)}px`;
           pill.style.opacity = '1';
         },
-        onDone() { lastNavPill = target; }
+        onDone() {
+          lastNavPill = target;
+          pill.style.transform = `translate3d(${target.left}px, -50%, 0)`;
+          pill.style.width = `${target.width}px`;
+        }
       });
     };
+    const triggerPill = targetEl => updatePill(true, targetEl);
+    animateNavPillTo = triggerPill;
     const observer = new MutationObserver(() => updatePill(true));
     observer.observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('resize', () => updatePill(false), { signal: scope.signal });
     document.fonts?.ready?.then(() => { if (!scope.signal.aborted) updatePill(false); });
     updatePill(Boolean(lastNavPill));
-    return () => { observer.disconnect(); cancelPill?.(); };
+    return () => {
+      if (animateNavPillTo === triggerPill) animateNavPillTo = null;
+      observer.disconnect();
+      cancelPill?.();
+    };
   });
   // Bottom dock (lib/styles/dock.css). The theme's tool items are <li role="button">: Enter and Space click
   // them. The menu button opens the header drawer through the theme's own toggle. The settings toggle
