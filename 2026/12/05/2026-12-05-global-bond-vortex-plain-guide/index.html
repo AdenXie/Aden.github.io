@@ -1,0 +1,1370 @@
+<!DOCTYPE html><html lang="zh-CN"><head><script src="/js/language-preference.js?v=29a144036da1" data-english-home="/en/"></script><script src="/js/site-runtime.js?v=a6dadda3bc27" defer=""></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="科技,数码,设备体验,系统教程,AdenXie">
+    
+    
+    <meta name="author" content="AdenXie">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://blog.adenxie.com.cn/2026/12/05/2026-12-05-global-bond-vortex-plain-guide/">
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="Aden 的个人科技博客，记录设备体验、系统折腾与技术观察。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="全球大国集体陷入国债漩涡：利率飙升背后的账本与白话拆解">
+<meta property="og:url" content="https://blog.adenxie.com.cn/2026/12/05/2026-12-05-global-bond-vortex-plain-guide/index.html">
+<meta property="og:site_name" content="Aden's Space">
+<meta property="og:description" content="Aden 的个人科技博客，记录设备体验、系统折腾与技术观察。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://blog.adenxie.com.cn/images/wallhaven-wqery6-light.webp">
+<meta property="article:published_time" content="2026-12-05T01:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-05T01:00:00.000Z">
+<meta property="article:author" content="AdenXie">
+<meta property="article:tag" content="汇率">
+<meta property="article:tag" content="美联储">
+<meta property="article:tag" content="宏观经济">
+<meta property="article:tag" content="美国经济">
+<meta property="article:tag" content="欧洲经济">
+<meta property="article:tag" content="国债">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://blog.adenxie.com.cn/images/wallhaven-wqery6-light.webp">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/images/avatar-favicon.png?v=fa6db12e9674" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/avatar-favicon.png?v=fa6db12e9674">
+    <meta name="theme-color" content="#F2E94E">
+    <link rel="shortcut icon" href="/images/avatar-favicon.png?v=fa6db12e9674">
+    <!--- Page Info-->
+    
+    <title>
+        
+            全球大国集体陷入国债漩涡：利率飙升背后的账本与白话拆解 | Aden's Space
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/css/site-eba7acf51fa9.css?v=eba7acf51fa9">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    
+                
+    
+            
+                
+                    <script data-swup-reload-script="" src="/js/theme-default.js?v=258b1afa4680"></script>
+                
+    
+            
+                
+                    
+                
+    
+
+    
+
+
+
+    
+        
+
+
+    
+
+
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"blog.adenxie.com.cn","root":"/","language":"zh-CN","path":"search.xml"};
+    window.theme = {"articles":{"style":{"font_size":"18px","line_height":1.8,"image_border_radius":"10px","image_alignment":"center","image_caption":true,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.5rem","h3":"2rem","h4":"1.7rem","h5":"1.5rem","h6":"1.35rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"simple","highlight_theme":{"light":"github","dark":"github-dark"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":true,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#F2E94E","secondary":"#18D5E8","default_mode":"dark"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1080px","sidebar_width":"230px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":false,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/wallhaven-wqery6-light.webp","description":"Aden 的个人科技博客，记录设备体验、系统折腾与技术观察。"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/hero-1280.webp","dark":"/images/hero-1280.webp"},"title":"Aden's Space","subtitle":{"text":["科技、体验与个人判断","写下真实体验，也保留观点的棱角"],"hitokoto":{"enable":true,"show_author":true,"api":"https://v1.hitokoto.cn"},"typing_speed":85,"backing_speed":45,"starting_delay":350,"backing_delay":2200,"loop":true,"smart_backspace":true},"text_color":{"light":"#FFFFFF","dark":"#FFFFFF"},"text_style":{"title_size":"3.4rem","subtitle_size":"1.15rem","line_height":1.35},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/AdenXie","name":"GitHub"},{"icon":"fa-brands fa-youtube","url":"https://www.youtube.com/@adenxie2847","name":"YouTube"},{"icon":"fa-brands fa-twitter","url":"https://x.com/aden_xie","name":"X"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":false},"aplayer":{"enable":true,"type":"fixed","audios":[{"name":"Die For You","artist":"VALORANT / Grabbitz","url":"https://api.injahow.cn/meting/?type=url&id=1974630461","cover":"https://p2.music.126.net/7L4ROhfRFkJxroC3zbqPqw==/109951171796456806.jpg","lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#070A0F","right":"#111923","transparency":8},"width":{"home":"1240px","pages":"1080px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"每日简报":{"path":"/daily/","icon":"fa-regular fa-newspaper"},"归档":{"path":"/archives/","icon":"fa-regular fa-box-archive"},"分类":{"path":"/categories/","icon":"fa-regular fa-folder"},"标签":{"path":"/tags/","icon":"fa-regular fa-tags"},"世界时间":{"path":"/world-time/","icon":"fa-regular fa-clock"},"关于":{"path":"/about/","icon":"fa-regular fa-user"},"友链":{"path":"/link/","icon":"fa-regular fa-link"}},"search":{"enable":true,"preload":false}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"记录设备体验、系统折腾与技术观察。","show_on_mobile":false,"links":{"文章归档":{"path":"/archives/","icon":"fa-regular fa-box-archive"},"主题标签":{"path":"/tags/","icon":"fa-regular fa-tags"},"关于 Aden":{"path":"/about/","icon":"fa-regular fa-user"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":180,"categories":{"enable":false,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-bolt\" style=\"color: #F2E94E\"></i>","start":"2021/08/01 00:00:00","statistics":true,"customize":"写下真实体验，也保留观点的棱角。","icp":{"enable":false,"number":null,"url":null}},"footerStart":"2021/08/01 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+
+
+    
+
+
+    
+
+
+    
+
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 7.3.0"><style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style><link rel="alternate" hreflang="zh-CN" href="https://blog.adenxie.com.cn/2026/12/05/2026-12-05-global-bond-vortex-plain-guide/"><link rel="alternate" hreflang="en" href="https://blog.adenxie.com.cn/en/2026/12/05/2026-12-05-global-bond-vortex-plain-guide/"><link rel="preconnect" href="https://cdn-file.hyperos.mi.com" crossorigin="" data-aden-font-connect=""><script data-aden-analytics="">
+      if (location.hostname === 'blog.adenxie.com.cn' && !window.__adenAnalyticsLoaded) {
+        window.__adenAnalyticsLoaded = true;
+        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+        const script = document.createElement('script');
+        script.defer = true;
+        script.src = '/_vercel/insights/script.js';
+        document.head.append(script);
+      }
+    </script></head>
+
+
+<body data-terminal-script="/js/terminal.js?v=8215a8acc54e" data-terminal-style="/css/terminal.css?v=825fbc0b18ff">
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+            <a class="logo-title" href="/">
+                
+                Aden's Space
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/">
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/daily/">
+                                    <i class="fa-regular fa-newspaper fa-fw"></i>
+                                    每日简报
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/archives/">
+                                    <i class="fa-regular fa-box-archive fa-fw"></i>
+                                    归档
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/categories/">
+                                    <i class="fa-regular fa-folder fa-fw"></i>
+                                    分类
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/tags/">
+                                    <i class="fa-regular fa-tags fa-fw"></i>
+                                    标签
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/world-time/">
+                                    <i class="fa-regular fa-clock fa-fw"></i>
+                                    世界时间
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/about/">
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/link/">
+                                    <i class="fa-regular fa-link fa-fw"></i>
+                                    友链
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search">
+                            <button type="button" class="search-popup-trigger" aria-label="搜索" aria-haspopup="dialog" aria-controls="aden-search-dialog" aria-expanded="false"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <button type="button" class="icon-item search search-popup-trigger" aria-label="搜索" aria-haspopup="dialog" aria-controls="aden-search-dialog" aria-expanded="false"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+                
+                <button type="button" class="icon-item navbar-bar" aria-label="菜单" aria-controls="navbar-drawer" aria-expanded="false"><span class="navbar-bar-middle"></span></button>
+            </div>
+        </div>
+    <nav class="aden-language-switch" aria-label="Language"><a lang="zh-CN" href="/2026/12/05/2026-12-05-global-bond-vortex-plain-guide/" aria-current="page">中文</a><span> / </span><a lang="en" href="/en/2026/12/05/2026-12-05-global-bond-vortex-plain-guide/" aria-current="false" data-no-swup="">English</a></nav></div>
+
+    <!-- Mobile sheet -->
+    <div id="navbar-drawer" class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/">
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/daily/">
+                            <span>
+                                每日简报
+                            </span>
+                            
+                                <i class="fa-regular fa-newspaper fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/archives/">
+                            <span>
+                                归档
+                            </span>
+                            
+                                <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/categories/">
+                            <span>
+                                分类
+                            </span>
+                            
+                                <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/tags/">
+                            <span>
+                                标签
+                            </span>
+                            
+                                <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/world-time/">
+                            <span>
+                                世界时间
+                            </span>
+                            
+                                <i class="fa-regular fa-clock fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/about/">
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/link/">
+                            <span>
+                                友链
+                            </span>
+                            
+                                <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">78</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">7</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">139</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			
+			
+			<img src="https://images.pexels.com/photos/8181770/pexels-photo-8181770.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="全球大国集体陷入国债漩涡：利率飙升背后的账本与白话拆解" class="w-full h-60 sm:h-72 md:h-80 object-cover sm:rounded-t-large dark:brightness-75" decoding="async">
+			
+			<div class="w-full flex items-center absolute bottom-0 justify-start">
+				<h1 class="article-title-cover text-center mx-6 my-6 text-second-text-color bg-background-color-transparent px-4 py-3 text-3xl sm:text-4xl md:text-5xl font-semibold backdrop-blur-lg rounded-xl border border-border-color ">全球大国集体陷入国债漩涡：利率飙升背后的账本与白话拆解</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/images/avatar.jpg?v=93ba7ebfa2ff" decoding="async" width="460" height="460">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">AdenXie</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-12-05 09:00</span>
+        <span class="mobile">2026-12-05 09:00</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-12-05 09:00</span>
+            <span class="mobile">2026-12-05 09:00</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E7%BB%8F%E6%B5%8E%E8%A7%82%E5%AF%9F/">经济观察</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/%E6%B1%87%E7%8E%87/">汇率</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E7%BE%8E%E8%81%94%E5%82%A8/">美联储</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E5%AE%8F%E8%A7%82%E7%BB%8F%E6%B5%8E/">宏观经济</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E7%BE%8E%E5%9B%BD%E7%BB%8F%E6%B5%8E/">美国经济</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E6%AC%A7%E6%B4%B2%E7%BB%8F%E6%B5%8E/">欧洲经济</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E5%9B%BD%E5%80%BA/">国债</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>4.6k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>15 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<blockquote>
+<p><strong>导读</strong>：最近打开财经新闻，美国、法国、日本这些发达国家的“长期国债收益率”集体飙到了近二三十年来的最高点。普通人很容易觉得这是华尔街和财政部长的事，其实不然。国债利率是整个金融市场的“定价尺子”，你的房贷、车贷和物价都跟着它走。本文用大白话把这轮全球国债抛售潮的账本拆开，再顺便回答一个反直觉的问题：为什么西方利率都在涨，唯独中国是反着走的？</p>
+</blockquote>
+<span id="more"></span>
+
+<hr>
+<h2 id="〇、一场正在发生的“暗战”，为什么和你我的钱包息息相关？"><a href="#〇、一场正在发生的“暗战”，为什么和你我的钱包息息相关？" class="headerlink" title="〇、一场正在发生的“暗战”，为什么和你我的钱包息息相关？"></a>〇、一场正在发生的“暗战”，为什么和你我的钱包息息相关？</h2><p>先看几组最近同时发生的画面。</p>
+<p>法国街头因为教育预算不足爆发全国抗议，峰值时超过 6,500 人被捕。表面看是社会矛盾，翻开账本其实是政府没钱了——法国借债的成本，最近甚至反超了债务缠身十多年的意大利和希腊。</p>
+<p>日本也没好到哪去。7 月底为了稳住暴跌的日元，日本不得不拉上美国联合干预汇率，而日本 30 年期国债收益率已经一路冲破 4%，创下 1999 年有这项记录以来的新高。</p>
+<p>大洋彼岸的美国，国债总额正式突破 <strong>$40 万亿（$40T）</strong>。9 月初，美国财长贝森特在一次谈话中放狠话，说自己有信息优势，“我现在就是庄家了，想对赌就试试”。结果债券市场根本不买账，继续抛售美债，10 年期美债利率直接冲破 5%。摩根大通 CEO 戴蒙警告美国财政轨迹“不可持续”，桥水基金创始人达利欧更直言美国正走进“债务死亡螺旋”。</p>
+<p>你可能会问：政府借钱还不起，跟我每个月领工资、还房贷有什么关系？</p>
+<p>关系大了。<strong>国债收益率</strong>（大白话翻译：国家借钱要付的年利息率，因为国家信用通常最好，它就是全社会所有借钱利率的“基准尺子”）一旦往上跳，银行放出去的房贷利率、车贷利率、企业贷款成本，全都会水涨船高。国债市场一旦剧烈震动，账单最终会顺着这把尺子，传导到普通人的月供和日常物价上。</p>
+<p>接下来的问题就很有意思了：过去几十年各国政府都在借钱，为什么偏偏最近同时陷入“国债抛售漩涡”？又为什么全球都在涨利率，唯独<strong>中国是反着的</strong>？</p>
+<hr>
+<h2 id="一、破除常见误区：只是因为“打仗-→-通胀-→-加息”吗？"><a href="#一、破除常见误区：只是因为“打仗-→-通胀-→-加息”吗？" class="headerlink" title="一、破除常见误区：只是因为“打仗 → 通胀 → 加息”吗？"></a>一、破除常见误区：只是因为“打仗 → 通胀 → 加息”吗？</h2><p>很多人第一反应是教科书 1.0 版本：中东局势紧张、油价上涨 → 物价跟着涨（通胀升温）→ 央行为了压物价被迫加息 → 国债利率跟着飙升。</p>
+<p>听起来很顺，但两个硬数字直接把这个解释打脸了。</p>
+<p><strong>第一个反常点：通胀降了，长债利率反而更高。</strong> 2022 年美国通胀冲破 9%、欧洲冲破 10% 的时候，10 年期美债收益率最高也就在 4.25% 左右。而最近美欧通胀已经回落到 4% 以下，10 年期美债利率反而冲破了 5%。物价涨得慢了，借钱利息却更贵了，这显然不是单纯的通胀问题。</p>
+<p><strong>第二个反常点：央行管短期，市场抛长期。</strong> 这里需要一个一分钟的极简科普——利率不是一个数字，而是一条按时间长短排开的曲线（不同期限利率的差值，金融上叫<strong>期限利差</strong>，大白话翻译：借 30 年比借 1 天多出来的那部分风险补贴）。</p>
+<p>美联储、欧洲央行能直接控制的，只是隔夜到几个月的<strong>超短期利率</strong>；而 <strong>10 年、30 年的长期利率，是由市场上真金白银的买卖双方拼出来的</strong>。国债的价格和它的收益率，永远像一个“跷跷板”：</p>
+<ul>
+<li>买国债的人多 → 国债价格被抢高 → 对应的年化收益率就下降；</li>
+<li>投资人疯狂抛售国债 → 债券只能打折卖（价格下跌） → 对应的长期收益率就飙升，政府借新债的利息也跟着暴涨。</li>
+</ul>
+<p></p><figure class="image-caption"><img lazyload="" src="/images/loading.svg?v=b38695b265b7" data-src="https://files.seeusercontent.com/2026/12/04/zFt8/fig1-bond-seesaw.png" alt="国债市场的“跷跷板”原理示意图" decoding="async" loading="lazy" width="1000" height="500"><figcaption>国债市场的“跷跷板”原理示意图</figcaption></figure><p></p>
+<p class="aden-caption"><span class="aden-caption-label">图 1</span><span class="aden-caption-text">国债市场的“跷跷板”原理示意图。央行决定超短期利率，市场买卖决定长期利率；抛售越猛、价格越跌，政府和普通人未来的借钱成本就越高。</span></p>
+<p>过去三年，市场对未来十年的长期通胀预期其实变化不大，说明大家总体上还相信央行能把物价按住。既然不怕长期通胀，大家为什么还要死命抛售长期国债？答案不在物价里，在各国自己的财政账本里。</p>
+<hr>
+<h2 id="二、国别体检：美、法、日各自“难念的经”"><a href="#二、国别体检：美、法、日各自“难念的经”" class="headerlink" title="二、国别体检：美、法、日各自“难念的经”"></a>二、国别体检：美、法、日各自“难念的经”</h2><p>把美、法、日三个国家拉来做一次“财政体检”，你会发现三本账各有各的死穴。</p>
+<h3 id="1-法国：花钱刹不住车-议会撕裂的政治僵局"><a href="#1-法国：花钱刹不住车-议会撕裂的政治僵局" class="headerlink" title="1. 法国：花钱刹不住车 + 议会撕裂的政治僵局"></a>1. 法国：花钱刹不住车 + 议会撕裂的政治僵局</h3><p>法国的问题，一句话概括就是<strong>习惯了高福利，但政治上已经没有人能把刹车踩下去了</strong>。</p>
+<p>2024 年法国政府开支占 GDP 的比例高达 57%——也就是说，整个国家经济体里超过一半的钱是政府花出去的。更夸张的是，法国自 <strong>1974 年</strong>以来就没实现过年度预算平衡，年年入不敷出，总债务已经逼近 GDP 的 120%。</p>
+<p>政府不是没想过省钱。前几任内阁试图把退休年龄从 62 岁推迟到 64 岁、削减财政预算和部分假日补贴，但 2024 年马克龙解散国民议会提前选举后，议会彻底“三分天下”，谁也拿不到稳定多数。不到两年时间法国换了四任总理，基本是谁提省钱方案谁就下台。</p>
+<p>2026 年 9 月，高中生和教师因为 2027 年教育预算跑输通胀上街抗议，演变成全国冲突。一边是街头不许砍福利，一边是议会通过不了增税或节流法案，债券投资人干脆用脚投票——抛售法国国债，硬是把法国的借债成本推到了比信用评级低好几级的意大利还高出 <strong>30 个基点（0.3%）</strong> 的位置。</p>
+<p></p><figure class="image-caption"><img lazyload="" src="/images/loading.svg?v=b38695b265b7" data-src="https://files.seeusercontent.com/2026/12/04/buY6/fig2-europe-bond-yields.png" alt="欧债四强长期国债收益率相对走势示意图" decoding="async" loading="lazy" width="1000" height="500"><figcaption>欧债四强长期国债收益率相对走势示意图</figcaption></figure><p></p>
+<p class="aden-caption"><span class="aden-caption-label">图 2</span><span class="aden-caption-text">欧债四强长期国债收益率相对走势示意图（基于公开报道与机构分析区间绘制）。法国收益率一路攀升至 5.0%–5.5% 区间，历史性地反超意大利约 30 个基点。</span></p>
+<p><strong>不舒服的地方在于</strong>：法国的困局不是缺算账的聪明人，而是选票结构锁死了财政改革的空间。</p>
+<h3 id="2-日本：债台高筑却还要“大撒币”-最大买家撤退"><a href="#2-日本：债台高筑却还要“大撒币”-最大买家撤退" class="headerlink" title="2. 日本：债台高筑却还要“大撒币” + 最大买家撤退"></a>2. 日本：债台高筑却还要“大撒币” + 最大买家撤退</h3><p>日本政府总债务占 GDP 的比例一直排在发达国家第一。按常理，欠了这么多钱，最该做的是“开源节流”——少花钱、多还债。</p>
+<p>但高市早苗出任首相后，打出的却是“积极财政”旗号：一边要继续大规模花钱刺激经济，一边还主张减免食品消费税。在债市眼里，这几乎等于宣布“以后还要发更多新债”。</p>
+<p>更要命的是，过去十几年里买走日本一半以上国债的“最大金主”——<strong>日本央行</strong>，从 2024 年开始逐步缩减购债规模（并把政策利率逐步上调）。以前是不管政府发多少债，央行都在背后无脑兜底；现在大买家撤退了，新债又源源不断发出来，日本 10 年期、30 年期国债收益率自然像坐了火箭一样往上蹿，30 年期直接站上 4% 以上。</p>
+<p><strong>不舒服的地方在于</strong>：为了保汇率，日本央行不能一直压低利率；可一旦放开利率，政府几百万亿日元的存量债务再融资就会越来越贵。</p>
+<h3 id="3-美国：表面最稳，实则面临“三重暴击”"><a href="#3-美国：表面最稳，实则面临“三重暴击”" class="headerlink" title="3. 美国：表面最稳，实则面临“三重暴击”"></a>3. 美国：表面最稳，实则面临“三重暴击”</h3><p>很多人觉得美元是世界货币，美国国债怎么可能出事？但把美国 2026 年的账本摊开，它其实正在承受<strong>三重暴击</strong>。</p>
+<p><strong>暴击一：利息账单雪球越滚越大，负担远超日欧。</strong></p>
+<div class="aden-table-scroll" role="region" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>经济体</th>
+<th>政府利息支出占财政收入比例</th>
+<th>核心特征</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>美国</strong></td>
+<td><strong>约 20% 以上</strong></td>
+<td>年收入约 $5.4 万亿（$5.4T），净利息支出约 $1.14 万亿（$1.14T）</td>
+</tr>
+<tr>
+<td><strong>日本</strong></td>
+<td><strong>约 11%</strong></td>
+<td>总债务最高，但存量平均利率低于 1%</td>
+</tr>
+<tr>
+<td><strong>法国 / 欧洲主要国</strong></td>
+<td><strong>低于 10%</strong></td>
+<td>压力主要在福利刚性与议会僵局</td>
+</tr>
+</tbody></table></div>
+<p>别看日本欠的债最多，但因为过去长期零利率，日本政府平均借钱成本不到 1%，财政收入里只有约 11% 用来还利息；欧洲主要国家也大多在 10% 以下。而美国政府一年财政收入约 <strong>$5.4 万亿（$5.4T）</strong>，光付国债净利息就要花掉约 <strong>$1.14 万亿（$1.14T）</strong>（如果算上政府内部账户，总利息近 $1.4 万亿）。换句话说，<strong>美国政府每收 5 块钱税，就有超过 1 块钱直接拿去还利息了</strong>。而且以前借的 1%–2% 低息旧债陆续到期，只能换成 4%–5% 的高息新债来还，利息雪球只会越滚越大。</p>
+<p></p><figure class="image-caption"><img lazyload="" src="/images/loading.svg?v=b38695b265b7" data-src="https://files.seeusercontent.com/2026/12/04/u8Ea/fig3-interest-burden.png" alt="美、日、欧政府“还利息压力”对比图" decoding="async" loading="lazy" width="1000" height="500"><figcaption>美、日、欧政府“还利息压力”对比图</figcaption></figure><p></p>
+<p class="aden-caption"><span class="aden-caption-label">图 3</span><span class="aden-caption-text">美、日、欧政府“还利息压力”对比。美国净利息支出占财政收入比例已触及并突破 20% 警戒线，明显高于日本与欧洲主要国家。</span></p>
+<p><strong>暴击二：买美债的“金主换人了”——从稳重的央行变成敏感的对冲基金。</strong></p>
+<p>过去四十年（大致 1980 到 2018 年），全球处于“美元化时代”：各国央行卖掉黄金，赚了美元顺差就去买美债，买家极其稳重，买进去就不怎么动。</p>
+<p>但最近几年进入<strong>去美元化时代</strong>（大白话翻译：各国央行为了分散风险，不再把所有鸡蛋都放在美元和美债这一个篮子里，开始减持美债、转头买黄金）。中国的美债直接持仓降到了 <strong>$5,640 亿（$564B）</strong> 左右，不到 6,000 亿美元，创下 2008 年以来新低；日本为了救日元，在汇率干预期间几个月就抛售了超 $1,000 亿（$100B）美债；连美联储自己从 2022 年缩表（大白话翻译：央行不再把到期收回的钱继续买新债，等于自己从市场上往回抽水）以来，也减持了超过 $1.5 万亿（$1.5T）资产。</p>
+<p>那谁来接盘呢？除了养老金和保险公司，增长最快的是<strong>对冲基金</strong>。目前美国国债账面统计中，注册地是人口不到 10 万的加勒比避税天堂<strong>开曼群岛</strong>的资金成了超级大买家——那里扎堆了全球最激进的离岸对冲基金（账面直接持仓约 $4,800 亿–$5,000 亿，而美联储研究把杠杆和基差交易算进去后，实际美债敞口估算超过 <strong>$1.4 万亿（$1.4T）</strong>）。</p>
+<p>央行买美债是为了外汇安全，不在乎短期涨跌；对冲基金加杠杆炒美债纯为了赚差价，一有风吹草动跑得比兔子还快。之前特朗普抛出“对等关税”方案时，30 年期美债收益率几天内暴蹿近 50 个基点，硬是把白宫逼出了一句“暂缓 90 天”。难怪克林顿当年的顾问卡维尔说过一句名言：“如果真有下辈子，我不想当总统也不想当教皇，我想当<strong>债券市场</strong>——因为它可以吓唬所有人。”</p>
+<p></p><figure class="image-caption"><img lazyload="" src="/images/loading.svg?v=b38695b265b7" data-src="https://files.seeusercontent.com/2026/12/04/tq3C/fig4-reserves-reversal.png" alt="1980 至今全球央行外汇储备结构趋势对比示意图" decoding="async" loading="lazy" width="1000" height="500"><figcaption>1980 至今全球央行外汇储备结构趋势对比示意图</figcaption></figure><p></p>
+<p class="aden-caption"><span class="aden-caption-label">图 4</span><span class="aden-caption-text">1980 至今全球央行外汇储备结构趋势对比示意图。2018 年前后形成明显拐点，央行从“卖黄金买美债”转向“减美债增黄金”，美债边际买盘越来越多由敏感的对冲基金承接。</span></p>
+<p><strong>暴击三：AI 巨头的“资金虹吸效应”。</strong></p>
+<p>2026 年，美国科技巨头为了打 AI 军备竞赛（建数据中心、买芯片），光靠手里的现金流已经不够花了，开始疯狂发企业债。高盛和 LSEG 统计显示，2026 年全球 AI 相关发债规模已经接近甚至超过 <strong>$5,000 亿（$500B）</strong>（云计算巨头投资级发债就达到 $2,500 亿–$2,800 亿）：谷歌罕见地发行了 <strong>100 年期超长债券</strong>，亚马逊一口气发行了 <strong>$370 亿（$37B）</strong> 创纪录公司债。一边是 AI 巨头给高信用、高收益的企业债，一边是依然火热的美股牛市，这两台“抽水机”直接把原本打算买美国长期国债的机构资金抽走了大半。</p>
+<p></p><figure class="image-caption"><img lazyload="" src="/images/loading.svg?v=b38695b265b7" data-src="https://files.seeusercontent.com/2026/12/04/ef1Z/fig5-ai-siphon-2026.png" alt="2026 年美债资金的“双面抽水机”效应示意图" decoding="async" loading="lazy" width="1000" height="500"><figcaption>2026 年美债资金的“双面抽水机”效应示意图</figcaption></figure><p></p>
+<p class="aden-caption"><span class="aden-caption-label">图 5</span><span class="aden-caption-text">2026 年美债资金的“双面抽水机”效应示意图。AI 巨头天量发债与美股高收益吸金，持续分流原本流入长端美债的流动性。</span></p>
+<hr>
+<h2 id="三、终极追问：美法日的共同死穴，以及为什么中国是反的？"><a href="#三、终极追问：美法日的共同死穴，以及为什么中国是反的？" class="headerlink" title="三、终极追问：美法日的共同死穴，以及为什么中国是反的？"></a>三、终极追问：美法日的共同死穴，以及为什么中国是反的？</h2><p>把美、法、日放在一起看，它们掉进的其实是同一个“国债漩涡”：</p>
+<p><strong>历史债务包袱太重 + 福利或财政支出刚性砍不动 + 过去无脑兜底的稳定长债买家（本国央行和外国央行）撤退 → 市场恐慌或分流抛售长债 → 长期利率飙升 → 政府“借新还旧”的利息暴涨 → 债务滚得更快。</strong></p>
+<p>但偏偏在这个时候，<strong>中国国债的长期利率却是反着走的——持续走低</strong>。为什么？核心原因有两条：</p>
+<p>第一，<strong>经济周期完全错位</strong>。西方这两年面对的是“供给偏紧、物价有粘性、央行把基准利率维持在高位”；而中国当前处于<strong>国内消费与内需偏弱、但工业生产与供给能力极其旺盛</strong>的阶段。物价几乎不涨，央行不需要加息压通胀，反而持续维持宽松的货币环境，先把短端利率压得很低。</p>
+<p>第二，<strong>老百姓和银行的钱流向不同</strong>。过去大家手里有钱主要涌向房地产，这几年居民更倾向于把钱存进银行做<strong>预防性储蓄</strong>。商业银行吸纳了巨量存款，但在实体贷款需求偏弱的时候，银行为了给存款找安全去处，就会把很大一部分资金拿去买<strong>中国国债</strong>。买盘源源不断、几乎没人抛售，国债价格水涨船高，按前面的“跷跷板”原理，中国长期国债收益率自然就越压越低。</p>
+<p>债券市场就像经济体最诚实的“体温计”。它不听政客放什么狠话，也不看口号喊得多响，只认两件事：你每年的真实账本能不能平衡，以及到底还有谁愿意把钱借给你 30 年。普通人看懂国债利率这把尺子，也就看懂了未来几年全球房贷、资产定价和宏观冷暖的风向标。</p>
+<hr>
+<h2 id="四、几处口径与数据缺口"><a href="#四、几处口径与数据缺口" class="headerlink" title="四、几处口径与数据缺口"></a>四、几处口径与数据缺口</h2><ol>
+<li><strong>美国利息口径</strong>：文中 $1.14 万亿（$1.14T）为联邦净利息支出口径，占约 $5.4 万亿（$5.4T）财政收入的 21% 左右（CRFB/PGPF 统计约 19.5%–21%）；若计入政府内部信托基金账户，总利息成本接近 $1.4 万亿（$1.4T）。</li>
+<li><strong>开曼群岛持仓口径</strong>：美国财政部 TIC 报告记录的开曼群岛直接持仓约为 $4,800 亿–$5,000 亿（$480B–$500B），而计入离岸对冲基金杠杆与基差交易（basis trade）后的实际美债敞口估算超 $1.4 万亿（$1.4T），后者属于机构与美联储研究的推算口径，非交易所逐笔披露。</li>
+<li><strong>图表说明</strong>：图 2（欧债四强收益率走势）与图 4（1980 至今央行储备结构）为基于公开报道区间与长期趋势绘制的示意图，非逐日交易所精确收盘数据。</li>
+<li><strong>法国抗议数据</strong>：文中“超过 6,500 人被捕”援引 2026 年 9 月主流媒体报道区间（6,500–8,000 人），后续司法起诉与定罪比例不在本文追踪范围内。</li>
+</ol>
+<h3 id="主要信息来源与核验索引"><a href="#主要信息来源与核验索引" class="headerlink" title="主要信息来源与核验索引"></a>主要信息来源与核验索引</h3><ul>
+<li>美国联邦预算与净利息收入比数据：Committee for a Responsible Federal Budget (CRFB)、Peter G. Peterson Foundation (PGPF) 公开预算统计</li>
+<li>美国国债外国持仓与对冲基金杠杆分析：美国财政部 TIC 报告及美联储关于开曼群岛离岸对冲基金基差交易研究</li>
+<li>贝森特 2026-09-08 SMU 讲话及后续回应：Fortune、Morningstar / Axios 报道</li>
+<li>2026 年全球 AI 发债规模与谷歌、亚马逊发债记录：Goldman Sachs、LSEG、Fortune、Fixed Income News Australia、Channel NewsAsia 报道</li>
+<li>法国财政支出（57% GDP）、1974 年以来赤字与法意利差倒挂 30bp：Bruegel、Franklin Templeton、European Business Magazine 报道</li>
+<li>2026 年 9 月法国教育抗议与逮捕人数：The Week、The Educator Online、Fair Observer 报道</li>
+<li>日本 30 年期国债破 4%、高市早苗财政主张与美日汇率干预：Goldman Sachs、Finimize、FXNX、The Edge Malaysia 报道</li>
+</ul>
+<p><em>本文关于各国财政数据、国债收益率与市场事件的表述均限于截至 2026-12-05 的已公开报道与机构研究。文中机制拆解与类比仅作宏观科普，不构成任何投资或资产配置建议。</em></p>
+<p><em>封面图片：<a class="link" target="_blank" rel="noopener" href="https://www.pexels.com/photo/united-states-capitol-washington-d-c-united-states-8181770/">United States Capitol, Washington D.C., United States<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a> — Photo by Thuan Vo on Pexels（授权免费商业使用）</em></p>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题：</strong> 全球大国集体陷入国债漩涡：利率飙升背后的账本与白话拆解</li>
+        <li><strong>作者：</strong> AdenXie</li>
+        <li><strong>创建于：</strong> 2026-12-05 09:00:00</li>
+        
+            <li>
+                <strong>更新于：</strong> 2026-12-05 09:00:00
+            </li>
+        
+        <li>
+            <strong>链接：</strong> https://blog.adenxie.com.cn/2026/12/05/2026-12-05-global-bond-vortex-plain-guide/
+        </li>
+        <li data-aden-content-license=""><strong>版权声明：</strong> 除另有标注外，AdenXie 的原创文字与原创图片采用 <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a>，原创代码采用 <a href="https://github.com/AdenXie/Aden.github.io/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>。引用及第三方素材保留原有权利与许可。<a href="https://github.com/AdenXie/Aden.github.io/blob/main/LICENSE-CONTENT.md" target="_blank" rel="noopener">范围与例外</a>。</li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E6%B1%87%E7%8E%87/">#汇率</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E7%BE%8E%E8%81%94%E5%82%A8/">#美联储</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E5%AE%8F%E8%A7%82%E7%BB%8F%E6%B5%8E/">#宏观经济</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E7%BE%8E%E5%9B%BD%E7%BB%8F%E6%B5%8E/">#美国经济</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E6%AC%A7%E6%B4%B2%E7%BB%8F%E6%B5%8E/">#欧洲经济</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E5%9B%BD%E5%80%BA/">#国债</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+  <div class="recommended-article px-2 sm:px-6 md:px-8">
+   <div class="recommended-desktop">
+    <div class="recommended-article-header text-xl md:text-3xl font-bold mt-10">
+     <i aria-hidden="true"></i><span>推荐阅读</span>
+    </div>
+    <div class="recommended-article-group"><a class="recommended-article-item" href="/2026/11/21/2026-11-21-two-checkpoints-demand-alive-bill-arrives/" title="两个检验点的答案：需求活着，但账单也来了" rel="bookmark">
+  <img src="https://images.pexels.com/photos/590022/pexels-photo-590022.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="两个检验点的答案：需求活着，但账单也来了" class="!max-w-none" decoding="async">
+  <span class="title">两个检验点的答案：需求活着，但账单也来了</span>
+</a><a class="recommended-article-item" href="/2026/10/21/2026-10-21-fed-rate-hike-oil-stagflation/" title="美联储加息与油价：为什么这次“滞胀”让美联储骑虎难下" rel="bookmark">
+  <img src="https://images.pexels.com/photos/16862261/pexels-photo-16862261.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="美联储加息与油价：为什么这次“滞胀”让美联储骑虎难下" class="!max-w-none" decoding="async">
+  <span class="title">美联储加息与油价：为什么这次“滞胀”让美联储骑虎难下</span>
+</a><a class="recommended-article-item" href="/2026/11/13/2026-11-13-jensen-huang-resignation-political-guarantor/" title="黄仁勋辞职：英伟达失去的不是 CEO，是对华政策的政治担保人" rel="bookmark">
+  <img src="https://images.pexels.com/photos/4508751/pexels-photo-4508751.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="黄仁勋辞职：英伟达失去的不是 CEO，是对华政策的政治担保人" class="!max-w-none" decoding="async">
+  <span class="title">黄仁勋辞职：英伟达失去的不是 CEO，是对华政策的政治担保人</span>
+</a></div>
+   </div>
+   <div class="recommended-mobile">
+   <div class="recommended-article-header text-xl md:text-3xl font-bold mt-10">
+     <i aria-hidden="true"></i><span>推荐阅读</span>
+   </div>
+   <div class="recommended-article-group"><a class="recommended-article-item" href="/2026/11/21/2026-11-21-two-checkpoints-demand-alive-bill-arrives/" title="两个检验点的答案：需求活着，但账单也来了" rel="bookmark">
+  <img src="https://images.pexels.com/photos/590022/pexels-photo-590022.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="两个检验点的答案：需求活着，但账单也来了" class="!max-w-none" decoding="async">
+  <span class="title">两个检验点的答案：需求活着，但账单也来了</span>
+</a><a class="recommended-article-item" href="/2026/10/21/2026-10-21-fed-rate-hike-oil-stagflation/" title="美联储加息与油价：为什么这次“滞胀”让美联储骑虎难下" rel="bookmark">
+  <img src="https://images.pexels.com/photos/16862261/pexels-photo-16862261.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="美联储加息与油价：为什么这次“滞胀”让美联储骑虎难下" class="!max-w-none" decoding="async">
+  <span class="title">美联储加息与油价：为什么这次“滞胀”让美联储骑虎难下</span>
+</a></div>
+   </div>
+  </div>
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="prev" rel="prev" href="/2026/12/05/2026-12-05-daily-brief/">
+					<span class="left arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-left"></i>
+					</span>
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">每日简报｜2026-12-05：美国11月意外失业增加、Anthropic与OpenAI模型安全审查引关注，美股科技股延续跌势</span>
+						<span class="post-nav-item">上一篇</span>
+					</span>
+				</a>
+			</div>
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/12/04/2026-12-04-daily-brief/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">每日简报｜2026-12-04：黄仁勋参议院听证认芯片走私，比特币暴跌、黄金大涨</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        评论
+    </div>
+    
+
+        
+            
+<div class="twikoo-container">
+  <div id="twikoo-comment" style="min-height:220px" data-env="https://twikoo-six-weld.vercel.app" data-region=""></div>
+</div>
+
+
+        
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">全球大国集体陷入国债漩涡：利率飙升背后的账本与白话拆解</div>
+		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E3%80%87%E3%80%81%E4%B8%80%E5%9C%BA%E6%AD%A3%E5%9C%A8%E5%8F%91%E7%94%9F%E7%9A%84%E2%80%9C%E6%9A%97%E6%88%98%E2%80%9D%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E5%92%8C%E4%BD%A0%E6%88%91%E7%9A%84%E9%92%B1%E5%8C%85%E6%81%AF%E6%81%AF%E7%9B%B8%E5%85%B3%EF%BC%9F"><span class="nav-text">〇、一场正在发生的“暗战”，为什么和你我的钱包息息相关？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E7%A0%B4%E9%99%A4%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%EF%BC%9A%E5%8F%AA%E6%98%AF%E5%9B%A0%E4%B8%BA%E2%80%9C%E6%89%93%E4%BB%97-%E2%86%92-%E9%80%9A%E8%83%80-%E2%86%92-%E5%8A%A0%E6%81%AF%E2%80%9D%E5%90%97%EF%BC%9F"><span class="nav-text">一、破除常见误区：只是因为“打仗 → 通胀 → 加息”吗？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%9B%BD%E5%88%AB%E4%BD%93%E6%A3%80%EF%BC%9A%E7%BE%8E%E3%80%81%E6%B3%95%E3%80%81%E6%97%A5%E5%90%84%E8%87%AA%E2%80%9C%E9%9A%BE%E5%BF%B5%E7%9A%84%E7%BB%8F%E2%80%9D"><span class="nav-text">二、国别体检：美、法、日各自“难念的经”</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%B3%95%E5%9B%BD%EF%BC%9A%E8%8A%B1%E9%92%B1%E5%88%B9%E4%B8%8D%E4%BD%8F%E8%BD%A6-%E8%AE%AE%E4%BC%9A%E6%92%95%E8%A3%82%E7%9A%84%E6%94%BF%E6%B2%BB%E5%83%B5%E5%B1%80"><span class="nav-text">1. 法国：花钱刹不住车 + 议会撕裂的政治僵局</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E6%97%A5%E6%9C%AC%EF%BC%9A%E5%80%BA%E5%8F%B0%E9%AB%98%E7%AD%91%E5%8D%B4%E8%BF%98%E8%A6%81%E2%80%9C%E5%A4%A7%E6%92%92%E5%B8%81%E2%80%9D-%E6%9C%80%E5%A4%A7%E4%B9%B0%E5%AE%B6%E6%92%A4%E9%80%80"><span class="nav-text">2. 日本：债台高筑却还要“大撒币” + 最大买家撤退</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E7%BE%8E%E5%9B%BD%EF%BC%9A%E8%A1%A8%E9%9D%A2%E6%9C%80%E7%A8%B3%EF%BC%8C%E5%AE%9E%E5%88%99%E9%9D%A2%E4%B8%B4%E2%80%9C%E4%B8%89%E9%87%8D%E6%9A%B4%E5%87%BB%E2%80%9D"><span class="nav-text">3. 美国：表面最稳，实则面临“三重暴击”</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E7%BB%88%E6%9E%81%E8%BF%BD%E9%97%AE%EF%BC%9A%E7%BE%8E%E6%B3%95%E6%97%A5%E7%9A%84%E5%85%B1%E5%90%8C%E6%AD%BB%E7%A9%B4%EF%BC%8C%E4%BB%A5%E5%8F%8A%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%AD%E5%9B%BD%E6%98%AF%E5%8F%8D%E7%9A%84%EF%BC%9F"><span class="nav-text">三、终极追问：美法日的共同死穴，以及为什么中国是反的？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%87%A0%E5%A4%84%E5%8F%A3%E5%BE%84%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BC%BA%E5%8F%A3"><span class="nav-text">四、几处口径与数据缺口</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BB%E8%A6%81%E4%BF%A1%E6%81%AF%E6%9D%A5%E6%BA%90%E4%B8%8E%E6%A0%B8%E9%AA%8C%E7%B4%A2%E5%BC%95"><span class="nav-text">主要信息来源与核验索引</span></a></li></ol></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+            <div class="customize-info my-1">写下真实体验，也保留观点的棱角。</div><div class="customize-info my-1 aden-status-hint">页面打不开或功能出错？可在 <a href="https://status.adenxie.com.cn/" target="_blank" rel="noopener">status.adenxie.com.cn</a> 查看服务状态</div><div class="customize-info my-1 aden-terminal-hint"><button type="button" data-terminal-open="">按 <kbd>~</kbd> 打开终端</button></div>
+        
+        <div class="text-center">
+            ©
+            
+              <span>2021</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-bolt" style="color: #F2E94E"></i>&nbsp;&nbsp;<a href="/">AdenXie</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 139 篇文章
+                    </span>
+                    
+                        <span>
+                            共 428.7k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script="" src="https://cn.vercount.one/js" async=""></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <!--?xml version="1.0" encoding="utf-8"?--><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"></path></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days"></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script="">
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+                
+
+                    
+                        
+                    
+        
+                
+
+                    
+                        
+                    
+        
+                
+
+                    
+                        <script data-swup-reload-script="" src="/js/scene-loader.js?v=d4c6d7d950ec" defer=""></script>
+                    
+        
+        
+    <div class="aden-font-credit text-sm my-1">字体: <a href="https://hyperos.mi.com/font/zh/download/" target="_blank" rel="noopener">MiSans</a></div><div class="aden-license-notice text-sm my-1">原创文字与图片: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> · 代码: <a href="https://github.com/AdenXie/Aden.github.io/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a> · <a href="https://github.com/AdenXie/Aden.github.io/blob/main/LICENSE-CONTENT.md" target="_blank" rel="noopener">范围与例外</a></div></div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container" role="toolbar" aria-label="快捷工具">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center" role="button" tabindex="0" aria-label="放大字号">
+			<i class="fa-regular fa-magnifying-glass-plus" aria-hidden="true"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center" role="button" tabindex="0" aria-label="缩小字号">
+			<i class="fa-regular fa-magnifying-glass-minus" aria-hidden="true"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center" role="button" tabindex="0" aria-label="切换深浅色">
+			<i class="fa-regular fa-moon" aria-hidden="true"></i>
+		</li>
+
+		<!-- rss -->
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center" role="button" tabindex="0" aria-label="到页面底部">
+			<i class="fa-regular fa-arrow-down" aria-hidden="true"></i>
+		</li>
+	<li class="right-bottom-tools aden-dock-terminal" role="button" tabindex="0" data-terminal-open="" aria-label="打开终端"><i class="fa-solid fa-terminal" aria-hidden="true"></i></li><li class="right-bottom-tools aden-dock-music" role="button" tabindex="0" aria-pressed="false" aria-label="播放音乐"><i class="fa-solid fa-play" aria-hidden="true"></i></li></ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center" role="button" tabindex="0" aria-label="更多设置" aria-expanded="false" aria-haspopup="true">
+			<i class="fa-regular fa-cog " aria-hidden="true"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center" role="button" tabindex="0" aria-label="回到顶部">
+			<i class="arrow-up fas fa-arrow-up" aria-hidden="true"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	<form id="aden-ask" class="aden-ask" novalidate="" aria-label="问 AI" data-script="/js/chat.js?v=decea45cccf0" data-style="/css/chat.css?v=ecdc1c4714b3">
+  <span class="aden-ask-mark" aria-hidden="true">✳</span>
+  <label class="aden-sr-only" for="aden-ask-input">问 AI</label>
+  <input id="aden-ask-input" class="aden-ask-input" type="text" maxlength="4000" autocomplete="off" enterkeyhint="send" placeholder="问 AI…">
+  <span class="aden-ask-thinking" role="status" hidden=""><span class="aden-ask-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="aden-ask-thinking-label"></span></span>
+  <button type="submit" class="aden-ask-send" aria-label="发送" disabled=""><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+  <button type="button" class="aden-ask-stop" aria-label="停止生成" hidden=""><i class="fa-solid fa-stop" aria-hidden="true"></i></button>
+</form><button type="button" class="aden-ask-open" aria-controls="aden-ask" aria-expanded="false"><span aria-hidden="true">✳</span><span>问 AI</span></button><button type="button" class="aden-dock-toc" aria-haspopup="dialog" aria-expanded="false" aria-label="目录"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button><button type="button" class="aden-dock-menu" aria-controls="navbar-drawer" aria-expanded="false" aria-label="菜单"><span class="aden-dock-bars" aria-hidden="true"></span></button></div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="" decoding="async">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay" inert="">
+	<div class="popup search-popup" id="aden-search-dialog" role="dialog" aria-modal="true" aria-labelledby="aden-search-title">
+		<div class="aden-search-heading"><h2 id="aden-search-title">站内搜索</h2><button type="button" class="popup-btn-close" aria-label="关闭搜索"><i class="fa-solid fa-times" aria-hidden="true"></i></button></div><div class="search-header">
+			<i class="fa-solid fa-magnifying-glass aden-search-icon" aria-hidden="true"></i>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="搜索文章标题和正文" spellcheck="false" type="search" class="search-input" aria-label="站内搜索">
+			</div>
+			
+		<button type="button" class="search-input-field-pre" hidden="" aria-label="清空搜索"><i class="fa-solid fa-times" aria-hidden="true"></i></button></div>
+		<div id="search-result">
+			<div id="no-result" role="status">输入关键词，搜索文章标题和正文。</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js?v=509b91971bf2"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js?v=969d65618587"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js?v=193270b6fdb0"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js?v=647d2af612df"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js?v=c9d014a814b8"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js?v=792db0224d6b"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js?v=3691d7f361f1" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js?v=03c1e188b884"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css?v=77a3a9d5a3d0">
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+	<div id="aplayer"></div>
+
+<script src="/js/build/libs/APlayer.min.js?v=e98ec22436a5"></script>
+
+
+<script src="/js/build/plugins/aplayer.js?v=d6d3c64af35f"></script>
+
+
+	
+
+
+</body></html>

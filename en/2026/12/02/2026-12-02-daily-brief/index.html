@@ -1,0 +1,1253 @@
+<!DOCTYPE html><html lang="en"><head><script src="/js/language-preference.js?v=29a144036da1" data-english-home="/en/"></script><script src="/js/site-runtime.js?v=a6dadda3bc27" defer=""></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="科技,数码,设备体验,系统教程,AdenXie">
+    
+    
+    <meta name="author" content="AdenXie">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://blog.adenxie.com.cn/en/2026/12/02/2026-12-02-daily-brief/">
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="Aden's personal tech blog, documenting device experiences, system tinkering, and technical observations.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Daily Briefing | 2 December 2026: US shares get December off to a flying start; Jensen testifies behind closed doors for over three hours; oil prices surge by nearly 5 per cent; Cyber Monday hits a record high of US$15.6 billion; China’s November PMI remains in contractionary territory">
+<meta property="og:url" content="https://blog.adenxie.com.cn/en/2026/12/02/2026-12-02-daily-brief/">
+<meta property="og:site_name" content="Aden's Space">
+<meta property="og:description" content="Aden's personal tech blog, documenting device experiences, system tinkering, and technical observations.">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://blog.adenxie.com.cn/images/wallhaven-wqery6-light.webp">
+<meta property="article:published_time" content="2026-12-02T01:00:00.000Z">
+<meta property="article:author" content="AdenXie">
+<meta property="article:tag" content="新闻">
+<meta property="article:tag" content="市场观察">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://blog.adenxie.com.cn/images/wallhaven-wqery6-light.webp">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/images/avatar-favicon.png?v=fa6db12e9674" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/avatar-favicon.png?v=fa6db12e9674">
+    <meta name="theme-color" content="#F2E94E">
+    <link rel="shortcut icon" href="/images/avatar-favicon.png?v=fa6db12e9674">
+    <!--- Page Info-->
+    
+    <title>
+        
+            Daily Briefing | 2 December 2026: US stocks get December off to a flying start; Jensen testifies behind closed doors for over three hours; oil prices surge by nearly 5 per cent; Cyber Monday hits a record high of US$15.6 billion; China’s November PMI remains in contraction territory | Aden’s Space
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/css/site-eba7acf51fa9.css?v=eba7acf51fa9">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    
+                
+    
+            
+                
+                    <script data-swup-reload-script="" src="/js/theme-default.js?v=258b1afa4680"></script>
+                
+    
+            
+                
+                    
+                
+    
+
+    
+
+
+
+    
+        
+
+
+    
+
+
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"blog.adenxie.com.cn","root":"/","language":"en","path":"en/search.xml"};
+    window.theme = {"articles":{"style":{"font_size":"18px","line_height":1.8,"image_border_radius":"10px","image_alignment":"center","image_caption":true,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.5rem","h3":"2rem","h4":"1.7rem","h5":"1.5rem","h6":"1.35rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"simple","highlight_theme":{"light":"github","dark":"github-dark"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":true,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#F2E94E","secondary":"#18D5E8","default_mode":"dark"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1080px","sidebar_width":"230px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":false,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/wallhaven-wqery6-light.webp","description":"Aden 的个人科技博客，记录设备体验、系统折腾与技术观察。"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/hero-1280.webp","dark":"/images/hero-1280.webp"},"title":"Aden's Space","subtitle":{"text":["Technology, experience and independent thinking","Real experiences. A personal perspective."],"hitokoto":{"enable":false,"show_author":true,"api":"https://v1.hitokoto.cn"},"typing_speed":85,"backing_speed":45,"starting_delay":350,"backing_delay":2200,"loop":true,"smart_backspace":true},"text_color":{"light":"#FFFFFF","dark":"#FFFFFF"},"text_style":{"title_size":"3.4rem","subtitle_size":"1.15rem","line_height":1.35},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/AdenXie","name":"GitHub"},{"icon":"fa-brands fa-youtube","url":"https://www.youtube.com/@adenxie2847","name":"YouTube"},{"icon":"fa-brands fa-twitter","url":"https://x.com/aden_xie","name":"X"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":false},"aplayer":{"enable":true,"type":"fixed","audios":[{"name":"Die For You","artist":"VALORANT / Grabbitz","url":"https://api.injahow.cn/meting/?type=url&id=1974630461","cover":"https://p2.music.126.net/7L4ROhfRFkJxroC3zbqPqw==/109951171796456806.jpg","lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#070A0F","right":"#111923","transparency":8},"width":{"home":"1240px","pages":"1080px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"Daily Brief":{"path":"/daily/","icon":"fa-regular fa-newspaper"},"archives":{"path":"/archives/","icon":"fa-regular fa-box-archive"},"Categories":{"path":"/categories/","icon":"fa-regular fa-folder"},"tags":{"path":"/tags/","icon":"fa-regular fa-tags"},"World Time":{"path":"/world-time/","icon":"fa-regular fa-clock"},"about":{"path":"/about/","icon":"fa-regular fa-user"},"links":{"path":"/link/","icon":"fa-regular fa-link"}},"search":{"enable":true,"preload":false}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"记录设备体验、系统折腾与技术观察。","show_on_mobile":false,"links":{"文章归档":{"path":"/archives/","icon":"fa-regular fa-box-archive"},"主题标签":{"path":"/tags/","icon":"fa-regular fa-tags"},"关于 Aden":{"path":"/about/","icon":"fa-regular fa-user"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":180,"categories":{"enable":false,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-bolt\" style=\"color: #F2E94E\"></i>","start":"2021/08/01 00:00:00","statistics":true,"customize":"写下真实体验，也保留观点的棱角。","icp":{"enable":false,"number":null,"url":null}},"footerStart":"2021/08/01 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"};
+    window.i18n = {"search":"Search...","toc":"On this page","prev":"Prev","next":"Next","prev_posts":"Prev posts","next_posts":"Next posts","page":"Page %d","recent_posts":"Recent Posts","share":"Share","powered_by":"POWERED BY %s","theme":"THEME","rss_feed":"RSS Feed","category":"Category","categories":"Categories","tag":"Tag","tags":"Tags","post":"Post","posts":"Posts","tagcloud":"Tag Cloud","comment":"Comment","comments":"Comments","home":"Home","archive":"Archive","archives":"Archives","top":"TOP","sticky":"Sticky","go-back-home":"Go Back Home","masonry_loading":"Loading photos...","image_viewer":"Image viewer","close":"Close","exif":{"title":"EXIF","cards":{"camera":"Camera","lens":"Lens","exposure":"Exposure","other":"Other"},"fields":{"make":"Brand","model":"Model","date_taken":"Date taken","lens_model":"Lens","focal_length":"Focal length","focus_mode":"Focus mode","shutter":"Shutter","aperture":"Aperture","iso":"ISO","exposure_program":"Exposure program","exposure_compensation":"Exposure compensation","metering_mode":"Metering mode","flash":"Flash","white_balance":"White balance","latitude":"Latitude","longitude":"Longitude","altitude":"Altitude"},"status":{"loading":"Loading...","no_exif":"No EXIF available","library_missing":"EXIF library not loaded","image_source_missing":"Image source unavailable","unavailable":"EXIF unavailable (blocked by CORS or missing metadata)","flag_unavailable":"EXIF unavailable"}},"about":"About","changelog":"Changelog","links":"Links","link":"Link","friends":"Friends","friend":"Friend","timeline":"Timeline","shuoshuo":"Shuoshuo","bookmarks":"Bookmarks","site_uv":"VISITOR COUNT","site_pv":"TOTAL PAGE VIEWS","read_more":"Read more","wordcount":"Words","min2read":"Mins","status":"Status","runtime":"Blog up for","days":"days","hours":"hrs","minutes":"Min","seconds":"Sec","optimized_by":"and Optimized by Evan","rights":"All Rights Reserved","site_posts":"%s posts in total","site_wordcount":"%s words in total","copyright":{"author":"Author","title":"Title","link":"Link","create_time":"Created at","update_time":"Updated at","license_title":"License","license_content":"This work is licensed under %s.","all_rights_reserved":"All Rights Reserved &#169; %s","public_domain":"This work is in the public domain."},"ago":{"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"},"create_time":"Created","update_time":"Updated","expired":"This post is written %s days ago, and the content may not be up to date."};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+
+
+    
+
+
+    
+
+
+    
+
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 7.3.0"><style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style><link rel="alternate" hreflang="zh-CN" href="https://blog.adenxie.com.cn/2026/12/02/2026-12-02-daily-brief/"><link rel="alternate" hreflang="en" href="https://blog.adenxie.com.cn/en/2026/12/02/2026-12-02-daily-brief/"><link rel="preconnect" href="https://cdn-file.hyperos.mi.com" crossorigin="" data-aden-font-connect=""><script data-aden-analytics="">
+      if (location.hostname === 'blog.adenxie.com.cn' && !window.__adenAnalyticsLoaded) {
+        window.__adenAnalyticsLoaded = true;
+        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+        const script = document.createElement('script');
+        script.defer = true;
+        script.src = '/_vercel/insights/script.js';
+        document.head.append(script);
+      }
+    </script></head>
+
+
+<body data-terminal-script="/js/terminal.js?v=8215a8acc54e" data-terminal-style="/css/terminal.css?v=825fbc0b18ff">
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+            <a class="logo-title" href="/en/">
+                
+                Aden's Space
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/en/">
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    HOME
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/en/daily/">
+                                    <i class="fa-regular fa-newspaper fa-fw"></i>
+                                    DAILY BRIEF
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/en/archives/">
+                                    <i class="fa-regular fa-box-archive fa-fw"></i>
+                                    ARCHIVES
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/en/categories/">
+                                    <i class="fa-regular fa-folder fa-fw"></i>
+                                    CATEGORIES
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/en/tags/">
+                                    <i class="fa-regular fa-tags fa-fw"></i>
+                                    TAGS
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/en/world-time/">
+                                    <i class="fa-regular fa-clock fa-fw"></i>
+                                    WORLD TIME
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/en/about/">
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    ABOUT
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/en/link/">
+                                    <i class="fa-regular fa-link fa-fw"></i>
+                                    LINKS
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search">
+                            <button type="button" class="search-popup-trigger" aria-label="Search" aria-haspopup="dialog" aria-controls="aden-search-dialog" aria-expanded="false"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <button type="button" class="icon-item search search-popup-trigger" aria-label="Search" aria-haspopup="dialog" aria-controls="aden-search-dialog" aria-expanded="false"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+                
+                <button type="button" class="icon-item navbar-bar" aria-label="Menu" aria-controls="navbar-drawer" aria-expanded="false"><span class="navbar-bar-middle"></span></button>
+            </div>
+        </div>
+    <nav class="aden-language-switch" aria-label="Language"><a lang="zh-CN" href="/2026/12/02/2026-12-02-daily-brief/" aria-current="false" data-no-swup="">中文</a><span> / </span><a lang="en" href="/en/2026/12/02/2026-12-02-daily-brief/" aria-current="page" data-no-swup="">English</a></nav></div>
+
+    <!-- Mobile sheet -->
+    <div id="navbar-drawer" class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/en/">
+                            <span>
+                                HOME
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/en/daily/">
+                            <span>
+                                DAILY BRIEF
+                            </span>
+                            
+                                <i class="fa-regular fa-newspaper fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/en/archives/">
+                            <span>
+                                ARCHIVES
+                            </span>
+                            
+                                <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/en/categories/">
+                            <span>
+                                CATEGORIES
+                            </span>
+                            
+                                <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/en/tags/">
+                            <span>
+                                TAGS
+                            </span>
+                            
+                                <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/en/world-time/">
+                            <span>
+                                WORLD TIME
+                            </span>
+                            
+                                <i class="fa-regular fa-clock fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/en/about/">
+                            <span>
+                                ABOUT
+                            </span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="flex flex-row items-center justify-between gap-1 group w-full aden-drawer-link" href="/en/link/">
+                            <span>
+                                LINKS
+                            </span>
+                            
+                                <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/en/tags/">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">78</div>
+        <div class="label text-third-text-color text-sm">Tags</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/en/categories/">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">7</div>
+        <div class="label text-third-text-color text-sm">Categories</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/en/archives/">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">139</div>
+        <div class="label text-third-text-color text-sm">Posts</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			
+			
+			<img src="https://images.unsplash.com/photo-1768242079046-c9c633187db1?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="Daily Briefing | 2 December 2026: US shares get December off to a flying start; Jensen testifies behind closed doors for over three hours; oil prices surge by nearly 5 per cent; Cyber Monday hits a record high of US$15.6 billion; China’s November PMI remains in contractionary territory" class="w-full h-60 sm:h-72 md:h-80 object-cover sm:rounded-t-large dark:brightness-75" decoding="async">
+			
+			<div class="w-full flex items-center absolute bottom-0 justify-start">
+				<h1 class="article-title-cover text-center mx-6 my-6 text-second-text-color bg-background-color-transparent px-4 py-3 text-3xl sm:text-4xl md:text-5xl font-semibold backdrop-blur-lg rounded-xl border border-border-color ">Daily Briefing | 2 December 2026: US shares get December off to a flying start; Jensen testifies behind closed doors for over three hours; oil prices surge by nearly 5 per cent; Cyber Monday hits a record high of US$15.6 billion; China’s November PMI remains in contractionary territory</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/images/avatar.jpg?v=93ba7ebfa2ff" decoding="async" width="460" height="460">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">AdenXie</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-12-02 09:00</span>
+        <span class="mobile">2026-12-02 09:00</span>
+        <span class="hover-info">Created</span>
+    </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/en/daily/">Daily Briefing</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/en/tags/%E6%96%B0%E9%97%BB/">News</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/en/tags/%E5%B8%82%E5%9C%BA%E8%A7%82%E5%AF%9F/">Market Watch</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>2.8k Words</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>10 Mins</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8"><p class="aden-translation-notice">Automatically translated. <a href="/2026/12/02/2026-12-02-daily-brief/">Read the Chinese original</a>.</p>
+			<h2 id="今日主线"><a href="#今日主线" class="headerlink" title="Today's main theme"></a>Today's main theme</h2><p>This edition covers the main news from Tuesday, 1 December. On the first trading day of December, global markets opened with a rebound: all three major US stock indices closed higher, with AI and chip stocks leading the gains; the Nasdaq rose by 1.31 per cent, but the 10-year US Treasury yield climbed back above 5 per cent, reminding the market that interest rate pressures have not abated. In Washington, NVIDIA CEO Jensen Huang underwent more than three hours of closed-door questioning before two House committees; in a written statement, he denied breaching export controls whilst admitting to an extramarital affair; Thursday’s public Senate hearing will be the next major event. The energy market saw the most volatility: another oil tanker struck a mine in the Strait of Hormuz, whilst the Houthi rebels intensified their attacks on Saudi energy facilities, causing oil prices to surge by nearly 5 per cent in a single day, recouping part of the approximately 20 per cent decline seen in November. On the consumer front, Cyber Monday saw actual online spending reach a record high of US$15.6 billion, with AI-driven traffic surging by 91 per cent year-on-year. In China, the official manufacturing PMI for November stood at 49.4, remaining in contraction territory for the second consecutive month, though production returned to expansion and the high-tech manufacturing sector remained robust. In Australia, RBA Governor Block spoke on Tuesday evening, describing October’s inflation as “disturbingly high”, leaving the outcome of next Tuesday’s final monetary policy meeting of the year in suspense.</p>
+<span id="more"></span>
+
+<h2 id="重点新闻"><a href="#重点新闻" class="headerlink" title="Key News"></a>Key News</h2><h3 id="1-美股12月开门红：标普涨0-82-、纳指涨1-31-，芯片与AI领涨；10年期美债收益率重回5-上方"><a href="#1-美股12月开门红：标普涨0-82-、纳指涨1-31-，芯片与AI领涨；10年期美债收益率重回5-上方" class="headerlink" title="1. US shares got off to a flying start in December: the S&amp;P 500 rose by 0.82 per cent and the Nasdaq by 1.31 per cent, with chips and AI leading the gains; the yield on the 10-year US Treasury note returned to above 5 per cent"></a>1. US shares got off to a flying start in December: the S&amp;P 500 rose by 0.82 per cent and the Nasdaq by 1.31 per cent, with chips and AI leading the gains; the yield on the 10-year US Treasury note returned to above 5 per cent</h3><p>On 1 December, all three major US stock indices closed higher: the S&amp;P 500 rose by 0.82 per cent to close at 7,404.61 points, the Nasdaq Composite rose by 1.31 per cent to close at 24,800.05 points, and the Dow Jones Industrial Average rose by 0.22 per cent to close at 50,935.33 points. Chip and AI stocks continued to lead the gains: Nvidia rose by approximately 3 per cent, whilst Cerebras surged by around 23 per cent following the announcement of its partnership with Nvidia. AMD, Broadcom, Palantir, Meta and others were broadly higher, with the Philadelphia Semiconductor Index rising by approximately 4.7 per cent.</p>
+<p>Economic data also pointed to strength: US JOLTS job vacancies for October exceeded expectations, whilst the November ISM Manufacturing PMI stood at 55.4, indicating an acceleration in manufacturing expansion. However, warning signs emerged on the interest rate front: the yield on the 10-year US Treasury note returned above 5 per cent, standing at approximately 5.02 per cent, with gold prices falling by around 0.9 per cent, whilst Bitcoin climbed back above the US$60,000 mark to stand at approximately US$60,650. The market remains close to fully pricing in a 25-basis-point rate hike at the Federal Reserve’s monetary policy meeting on 8–9 December.</p>
+<p>This comes against the backdrop of a sharp correction in November: the S&amp;P 500 fell by around 3.1 per cent and the Nasdaq by around 3.8 per cent, marking their worst monthly performance since March. Key events to watch: the ADP employment data and earnings reports from Salesforce and Snowflake on 2 December; the US November non-farm payrolls report on 4 December (Friday); and the Federal Reserve’s monetary policy meeting and dot plot on 8–9 December.</p>
+<p>Source:<a class="link" target="_blank" rel="noopener" href="https://www.eoption.com/resources/daily-market-insights/">eOption Daily Market Report<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>、<a class="link" target="_blank" rel="noopener" href="https://jbiznews.com/nasdaq-composite-climbs-1-31-as-chip-stocks-soar-4-71-oil-jumps-4-68-dow-jones-industrial-average-up-0-22-to-50935-33/">JBizNews<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<h3 id="2-黄仁勋闭门作证超3小时：否认违反出口管制、承认婚外情，12月3日参议院公开听证"><a href="#2-黄仁勋闭门作证超3小时：否认违反出口管制、承认婚外情，12月3日参议院公开听证" class="headerlink" title="2. Huang Renxun gave evidence behind closed doors for over three hours: he denied breaching export controls and admitted to an extramarital affair; a public Senate hearing is scheduled for 3 December"></a>2. Huang Renxun gave evidence behind closed doors for over three hours: he denied breaching export controls and admitted to an extramarital affair; a public Senate hearing is scheduled for 3 December</h3><p>According to reports by NPR and Reuters on 1 December, NVIDIA CEO Jensen Huang appeared before the House Foreign Affairs Committee and the Special Committee on China for closed-door questioning from 9.00 am (Eastern Time) on Tuesday; the questioning lasted for over three hours. The House Intelligence Committee, which had originally been scheduled to participate, was excluded by its chairman on Monday, with the committee’s Democratic ranking member warning that this could slow down the investigation into the facts.</p>
+<p>In a written statement released in advance, Huang Renxun said that NVIDIA had complied with all applicable export control and national security laws, and had not sold restricted chips to customers it believed would tranship them to China; to the best of his knowledge, the Singaporean company Megaspeed had not transhipped the chips to China; nor had he provided Alice Huang with any sensitive or confidential information belonging to NVIDIA. At the same time, he admitted to having committed a “serious personal error” by being unfaithful to his wife. The core of the MPs’ questioning centred on how NVIDIA’s most advanced AI chips had found their way into China, what safeguards the company had put in place, and what Huang Shenxun himself had previously said on the matter.</p>
+<p>The background is as follows: Huang Reshuan resigned on 12 November, and the board reinstated him on 23 November; Bloomberg reported on 27 November that NVIDIA’s Blackwell chips had appeared in a data centre in Shanghai; and the California Attorney General has issued a subpoena regarding the chips’ distribution. Key developments to watch: On 2 December, NVIDIA’s General Counsel, Tim Tetter, will face closed-door questioning by the same committee; On 3 December (Thursday) at 10.00 am (Eastern Time), Jensen Huang will appear as the sole witness at a public hearing of the Senate Banking Committee on the topic of ‘Protecting America’s AI Advantage: Oversight of Export Controls’; Commerce Secretary Lutnick will also testify.</p>
+<p>Source:<a class="link" target="_blank" rel="noopener" href="https://www.knkx.org/2026-12-01/nvidia-ceo-jensen-huangs-week-on-capitol-hill-kicks-off-with-closed-door-hearing">KNKX（NPR）<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>、<a class="link" target="_blank" rel="noopener" href="https://wncy.com/2026/12/01/nvidias-huang-to-face-congress-after-spy-scandal-triggered-leadership-crisis/">Reuters (reprinted by WNCY)<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>、<a class="link" target="_blank" rel="noopener" href="https://casrai.org/news/huang-defends-nvidia-export-compliance-house-testimony-2026">CASRAI<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<h3 id="3-油价单日大涨近5-：WTI结算86-41美元、布伦特94-79美元，霍尔木兹再有油轮触雷"><a href="#3-油价单日大涨近5-：WTI结算86-41美元、布伦特94-79美元，霍尔木兹再有油轮触雷" class="headerlink" title="3. Oil prices surge by nearly 5 per cent in a single day: WTI settles at US$86.41, Brent at US$94.79; another oil tanker strikes a mine in the Strait of Hormuz"></a>3. Oil prices surge by nearly 5 per cent in a single day: WTI settles at US$86.41, Brent at US$94.79; another oil tanker strikes a mine in the Strait of Hormuz</h3><p>According to reports by Rigzone and Reuters on 1 December, oil prices rose sharply on Tuesday: The January WTI contract rose by 4.9 per cent to settle at $86.41 per barrel, whilst the February Brent contract rose by 4.8 per cent to settle at $94.79 per barrel; during the session, Brent rose by as much as 5.4 per cent.</p>
+<p>The security situation in the Strait of Hormuz remains a key factor: the Iranian Revolutionary Guard Corps Navy stated that on Tuesday, three more oil tankers struck mines and caught fire whilst attempting to leave the strait; on Sunday, two oil tankers had already struck mines, one of which was a very large crude carrier (VLCC) carrying over 2 million barrels of oil. Meanwhile, Yemen’s Houthi rebels have stepped up attacks on Saudi energy facilities, claiming to have struck the port of Jeddah, gas facilities in the Eastern Province and a gas facility in Hamis Mushait. Mr Trump stated that Iran had launched more drones and missiles in the past week than at any other time this year. None of these claims has been independently verified.</p>
+<p>It is worth noting that this rebound followed a sharp drop of around 20 per cent in oil prices in November—the worst monthly performance since March 2020—driven by market expectations of a supply surplus in 2027 (the International Energy Agency forecasts a surplus of approximately 3.8 million barrels per day in 2027). Geopolitical premiums are rebounding, but the fundamental assessment of a supply surplus remains unchanged. Key points to watch going forward include: whether there will be further attacks on the Strait of Hormuz; arrangements for the strait’s navigability and war risk insurance; and progress in OPEC+’s consultations on production capacity assessments.</p>
+<p>Source:<a class="link" target="_blank" rel="noopener" href="https://www.rigzone.com/news/wire/oil_surges_as_middle_east_risks_intensify-01-dec-2026-185213-article/">Rigzone<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>、<a class="link" target="_blank" rel="noopener" href="https://live.euronext.com/en/financial-news/oil-rises-nearly-3-mideast-disruptions-counter-supply-glut-concern">Reuters (reprinted by Euronext)<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<h3 id="4-网络星期一实际156亿美元创新高：同比涨9-5-，AI引流同比大增91"><a href="#4-网络星期一实际156亿美元创新高：同比涨9-5-，AI引流同比大增91" class="headerlink" title="4. Cyber Monday hits a record high of US$15.6 billion: up 9.5 per cent year-on-year, with AI-driven traffic surging by 91 per cent year-on-year"></a>4. Cyber Monday hits a record high of US$15.6 billion: up 9.5 per cent year-on-year, with AI-driven traffic surging by 91 per cent year-on-year</h3><p>According to final figures released by Adobe on 1 December, online spending in the US on Cyber Monday (30 November) reached US$15.6 billion, representing a year-on-year increase of 9.5 per cent. This exceeded Adobe’s previous forecast of US$15.1 billion and marked the first time in the history of US e-commerce that single-day spending had surpassed US$15 billion. Online spending during the five-day ‘Cyber Week’ period from Thanksgiving to Cyber Monday totalled US$48.6 billion, up 9.9 per cent year-on-year; of this, Black Friday accounted for US$13.1 billion (up 11.1 per cent year-on-year) and Thanksgiving for US$7.1 billion (up 10.4 per cent year-on-year).</p>
+<p>By product category, electronics totalled US$4.2 billion (up 13.5 per cent year-on-year), clothing US$2.9 billion (up 8.3 per cent year-on-year) and furniture US$1.9 billion (up 8.2 per cent year-on-year), with these three categories together accounting for over half of the day’s spending; During the peak period from 8 pm to 10 pm, spending amounted to approximately US$17.5 million per minute. AI is reshaping the way we shop: traffic driven by AI to US retail websites surged by 91 per cent year-on-year, and the conversion rate for AI-driven traffic was 72 per cent higher than for non-AI traffic. However, Adobe previously cautioned that around half of this year’s holiday season spending growth stemmed from price increases rather than higher sales volumes.</p>
+<p>Key points to watch: whether discount levels will narrow in December, the performance of retail shares, and whether Adobe’s forecast of US$275.1 billion in online spending during the November–December festive season (up 6.7 per cent year-on-year) will materialise.</p>
+<p>Source:<a class="link" target="_blank" rel="noopener" href="https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record.html">Adobe Press Release<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>、<a class="link" target="_blank" rel="noopener" href="https://www.retaildive.com/news/cyber-monday-sales-growth-electronics-purchases-shoppers/875993/">Retail Dive<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<h3 id="5-中国11月官方制造业PMI-49-4：连续第二个月收缩，生产重回扩张、高技术制造业保持强劲"><a href="#5-中国11月官方制造业PMI-49-4：连续第二个月收缩，生产重回扩张、高技术制造业保持强劲" class="headerlink" title="5. China’s official manufacturing PMI for November stood at 49.4: contraction for the second consecutive month, with production returning to expansion and the high-tech manufacturing sector remaining robust"></a>5. China’s official manufacturing PMI for November stood at 49.4: contraction for the second consecutive month, with production returning to expansion and the high-tech manufacturing sector remaining robust</h3><p>According to data released by the National Bureau of Statistics on 30 November, China’s official manufacturing PMI for November stood at 49.4, a slight increase of 0.1 percentage points from October’s figure of 49.3. This was in line with market expectations and marked the second consecutive month that the index remained below the 50-point threshold, indicating contraction.</p>
+<p>The structural picture was mixed: the Production Index rose by 0.7 percentage points to 50.5, returning to expansionary territory, and was the main driver behind the slight improvement in the headline figure; the New Orders Index remained unchanged at 49.4, whilst the New Export Orders Index rose marginally to 48.9, indicating that demand remains weak. The PMI for high-tech manufacturing stood at 50.9, remaining in expansionary territory for the 22nd consecutive month; that for the equipment manufacturing sector was 50.3. By enterprise size, large enterprises recorded 49.6 (down 0.6), medium-sized enterprises 49.8 (up 1.4) and small enterprises 47.8.</p>
+<p>Against this backdrop, A-shares surged last Friday following a statement from Central Huijin regarding its ‘quasi-stabilisation fund’; on 30 November, the Shanghai Composite Index rose a further 1.89 per cent, whilst the STAR Market Composite Index soared by 6.76 per cent. However, the PMI serves as a reminder that market fundamentals have yet to stabilise. Key developments to watch: the Caixin Manufacturing PMI due for release on 2 December; whether Central Huijin will actually inject real capital into the market; and the November CPI and PPI figures due on 9 December.</p>
+<p>Source:<a class="link" target="_blank" rel="noopener" href="http://en.people.cn/n3/2026/1130/c90000-20524387.html">Xinhua News Agency (People’s Daily Online – English Edition)<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>、<a class="link" target="_blank" rel="noopener" href="https://think.ing.com/downloads/pdf/snap/chinas-november-pmi-data-shows-sluggish-momentum">ING Think<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>、<a class="link" target="_blank" rel="noopener" href="https://www.morningstar.com/news/dow-jones/202611291286/chinas-economic-activity-remained-subdued-in-november-update">Morningstar (Dow Jones)<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<h2 id="市场关联与今日观察"><a href="#市场关联与今日观察" class="headerlink" title="Market Correlation and Today's Observation"></a>Market Correlation and Today's Observation</h2><p>The market narrative at the start of December was one of ‘a rebound, but with caution’. In the US equity market, chip and AI stocks led the gains for the third consecutive day, suggesting that the November sell-off was largely driven by sentiment and position-squaring; however, the return of the 10-year US Treasury yield to above 5 per cent suggests that rising interest rates continue to weigh on valuations; a Fed rate hike in December has almost entirely been priced in, and should the non-farm payrolls data on 4 December prove stronger than expected, it could reignite discussions of a 50-basis-point rate hike. As for oil prices, the nearly 5 per cent single-day rise indicates that the geopolitical premium has returned, but the backdrop of an approximately 20 per cent decline in November remains unchanged – the market still believes there will be a supply surplus in 2027, and oil prices will fluctuate in line with the situation in the Middle East rather than rising in a one-sided manner. In China, the PMI remains in contractionary territory, standing in contrast to the A-share market’s consecutive sharp rallies: statements pledging market support have fuelled the most oversold sectors, but demand and price signals (the Producer Price Index at 46.3) remain weak; whether the fundamentals can keep pace is the key question. In Australia, RBA Governor Block stated in a speech on Tuesday evening that October’s inflation was “disturbingly high” (4.9 per cent year-on-year), and that the cash rate of 4.85 per cent is already at an 18-year high; however, she also emphasised that policy is already restrictive and that growth is set to slow significantly, leaving the outcome of the final monetary policy meeting of the year on 8 December still in the balance; Australia’s third-quarter GDP figures are due to be released today at 11:30.</p>
+<p>Checklist:</p>
+<ul>
+<li>2 December: Australia’s third-quarter GDP (released at 11.30), Caixin Manufacturing PMI and ADP employment figures</li>
+<li>3 December: Public hearing with Jensen Huang before the Senate Banking Committee (10:00 Eastern Time), developments regarding chip export controls</li>
+<li>4 December: US November non-farm payrolls report; 8–9 December: Federal Reserve monetary policy meeting and dot plot</li>
+<li>On 8 December, the RBA held its final monetary policy meeting of the year, with the cash rate set at 4.85 per cent.</li>
+<li>Shipping safety in the Strait of Hormuz: can the claim that a vessel struck a mine be corroborated by a third party?</li>
+<li>Russia-Ukraine security guarantees talks: On Monday, Mr Zelenskyy discussed specific guarantee proposals with the Supreme Allied Commander Europe in Kyiv; European officials are due to travel to Washington for consultations</li>
+<li>Retail share performance following Cyber Monday: will December discounts be scaled back?</li>
+</ul>
+<p>Cover image:<a class="link" target="_blank" rel="noopener" href="https://unsplash.com/photos/fingers-interacting-with-a-stock-market-graph-on-a-tablet-lnuOh9vs8v0">Jakub Żerdzicki / Unsplash<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>Title:</strong> Daily Briefing | 2 December 2026: US shares get December off to a flying start; Jensen testifies behind closed doors for over three hours; oil prices surge by nearly 5 per cent; Cyber Monday hits a record high of US$15.6 billion; China’s November PMI remains in contractionary territory</li>
+        <li><strong>Author:</strong> AdenXie</li>
+        <li><strong>Created at:</strong> 2026-12-02 09:00:00</li>
+        
+        <li>
+            <strong>Link:</strong> https://blog.adenxie.com.cn/2026/12/02/2026-12-02-daily-brief/
+        </li>
+        <li data-aden-content-license=""><strong>License:</strong> Unless otherwise noted, original text and images by AdenXie: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a>; original code: <a href="https://github.com/AdenXie/Aden.github.io/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>. Third-party material retains its original rights and licenses. <a href="https://github.com/AdenXie/Aden.github.io/blob/main/LICENSE-CONTENT.md" target="_blank" rel="noopener">Scope &amp; exceptions</a>.</li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/en/tags/%E6%96%B0%E9%97%BB/">#News</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/en/tags/%E5%B8%82%E5%9C%BA%E8%A7%82%E5%AF%9F/">#MarketObservation</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+  <div class="recommended-article px-2 sm:px-6 md:px-8">
+   <div class="recommended-desktop">
+    <div class="recommended-article-header text-xl md:text-3xl font-bold mt-10">
+     <i aria-hidden="true"></i><span>Recommended reading</span>
+    </div>
+    <div class="recommended-article-group"><a class="recommended-article-item" href="/en/2026/11/30/2026-11-30-daily-brief/" title="Daily Briefing | 30 November 2026: OPEC+ has yet to finalise 2027 quotas; another oil tanker struck a mine in the Strait of Hormuz over the weekend; Cyber Monday kicks off today; the week begins with Jensen testifying before Congress; gold prices hold steady at US$3,660" rel="bookmark">
+  <img src="https://images.pexels.com/photos/16862261/pexels-photo-16862261.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" alt="Daily Briefing | 30 November 2026: OPEC+ has yet to finalise 2027 quotas; another oil tanker struck a mine in the Strait of Hormuz over the weekend; Cyber Monday kicks off today; the week begins with Jensen testifying before Congress; gold prices hold steady at US$3,660" class="!max-w-none" decoding="async">
+  <span class="title">Daily Briefing | 30 November 2026: OPEC+ has yet to finalise 2027 quotas; another oil tanker struck a mine in the Strait of Hormuz over the weekend; Cyber Monday kicks off today; the week begins with Jensen testifying before Congress; gold prices hold steady at US$3,660</span>
+</a><a class="recommended-article-item" href="/en/2026/12/01/2026-12-01-daily-brief/" title="Daily Briefing | 1 December 2026: US stocks end November on a high note, with memory chips leading the gains; Chinese shares rise again, with the STAR Market Composite Index up 6.8 per cent; Cyber Monday gets underway; Zelenskyy proposes a ceasefire along the line of contact" rel="bookmark">
+  <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="Daily Briefing | 1 December 2026: US stocks end November on a high note, with memory chips leading the gains; Chinese shares rise again, with the STAR Market Composite Index up 6.8 per cent; Cyber Monday gets underway; Zelenskyy proposes a ceasefire along the line of contact" class="!max-w-none" decoding="async">
+  <span class="title">Daily Briefing | 1 December 2026: US stocks end November on a high note, with memory chips leading the gains; Chinese shares rise again, with the STAR Market Composite Index up 6.8 per cent; Cyber Monday gets underway; Zelenskyy proposes a ceasefire along the line of contact</span>
+</a><a class="recommended-article-item" href="/en/2026/12/03/2026-12-03-daily-brief/" title="Daily Briefing | 3 December 2026: Mixed performance on US stock markets, escalating controversy surrounding Nvidia in Congress, oil prices approach US$96, and Australia’s third-quarter GDP falls short of expectations" rel="bookmark">
+  <img src="https://images.unsplash.com/photo-1597335586198-e31434d3a856?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="Daily Briefing | 3 December 2026: Mixed performance on US stock markets, escalating controversy surrounding Nvidia in Congress, oil prices approach US$96, and Australia’s third-quarter GDP falls short of expectations" class="!max-w-none" decoding="async">
+  <span class="title">Daily Briefing | 3 December 2026: Mixed performance on US stock markets, escalating controversy surrounding Nvidia in Congress, oil prices approach US$96, and Australia’s third-quarter GDP falls short of expectations</span>
+</a></div>
+   </div>
+   <div class="recommended-mobile">
+   <div class="recommended-article-header text-xl md:text-3xl font-bold mt-10">
+     <i aria-hidden="true"></i><span>Recommended reading</span>
+   </div>
+   <div class="recommended-article-group"><a class="recommended-article-item" href="/en/2026/11/30/2026-11-30-daily-brief/" title="Daily Briefing | 30 November 2026: OPEC+ has yet to finalise 2027 quotas; another oil tanker struck a mine in the Strait of Hormuz over the weekend; Cyber Monday kicks off today; the week begins with Jensen testifying before Congress; gold prices hold steady at US$3,660" rel="bookmark">
+  <img src="https://images.pexels.com/photos/16862261/pexels-photo-16862261.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" alt="Daily Briefing | 30 November 2026: OPEC+ has yet to finalise 2027 quotas; another oil tanker struck a mine in the Strait of Hormuz over the weekend; Cyber Monday kicks off today; the week begins with Jensen testifying before Congress; gold prices hold steady at US$3,660" class="!max-w-none" decoding="async">
+  <span class="title">Daily Briefing | 30 November 2026: OPEC+ has yet to finalise 2027 quotas; another oil tanker struck a mine in the Strait of Hormuz over the weekend; Cyber Monday kicks off today; the week begins with Jensen testifying before Congress; gold prices hold steady at US$3,660</span>
+</a><a class="recommended-article-item" href="/en/2026/12/01/2026-12-01-daily-brief/" title="Daily Briefing | 1 December 2026: US stocks end November on a high note, with memory chips leading the gains; Chinese shares rise again, with the STAR Market Composite Index up 6.8 per cent; Cyber Monday gets underway; Zelenskyy proposes a ceasefire along the line of contact" rel="bookmark">
+  <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="Daily Briefing | 1 December 2026: US stocks end November on a high note, with memory chips leading the gains; Chinese shares rise again, with the STAR Market Composite Index up 6.8 per cent; Cyber Monday gets underway; Zelenskyy proposes a ceasefire along the line of contact" class="!max-w-none" decoding="async">
+  <span class="title">Daily Briefing | 1 December 2026: US stocks end November on a high note, with memory chips leading the gains; Chinese shares rise again, with the STAR Market Composite Index up 6.8 per cent; Cyber Monday gets underway; Zelenskyy proposes a ceasefire along the line of contact</span>
+</a></div>
+   </div>
+  </div>
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="prev" rel="prev" href="/en/2026/12/03/2026-12-03-daily-brief/">
+					<span class="left arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-left"></i>
+					</span>
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">Daily Briefing | 3 December 2026: Mixed performance on US stock markets, escalating controversy surrounding Nvidia in Congress, oil prices approach US$96, and Australia’s third-quarter GDP falls short of expectations</span>
+						<span class="post-nav-item">Prev posts</span>
+					</span>
+				</a>
+			</div>
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/en/2026/12/01/2026-12-01-daily-brief/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">Daily Briefing | 1 December 2026: US stocks end November on a high note, with memory chips leading the gains; Chinese shares rise again, with the STAR Market Composite Index up 6.8 per cent; Cyber Monday gets underway; Zelenskyy proposes a ceasefire along the line of contact</span>
+						<span class="post-nav-item">Next posts</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+<div class="twikoo-container">
+  <div id="twikoo-comment" style="min-height:220px" data-env="https://twikoo-six-weld.vercel.app" data-region=""></div>
+</div>
+
+
+        
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">On this page</div>
+		<div class="page-title">Daily Briefing | 2 December 2026: US shares get December off to a flying start; Jensen testifies behind closed doors for over three hours; oil prices surge by nearly 5 per cent; Cyber Monday hits a record high of US$15.6 billion; China’s November PMI remains in contractionary territory</div>
+		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BB%8A%E6%97%A5%E4%B8%BB%E7%BA%BF"><span class="nav-text">Today's main theme</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%87%8D%E7%82%B9%E6%96%B0%E9%97%BB"><span class="nav-text">Key News</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E7%BE%8E%E8%82%A112%E6%9C%88%E5%BC%80%E9%97%A8%E7%BA%A2%EF%BC%9A%E6%A0%87%E6%99%AE%E6%B6%A80-82-%E3%80%81%E7%BA%B3%E6%8C%87%E6%B6%A81-31-%EF%BC%8C%E8%8A%AF%E7%89%87%E4%B8%8EAI%E9%A2%86%E6%B6%A8%EF%BC%9B10%E5%B9%B4%E6%9C%9F%E7%BE%8E%E5%80%BA%E6%94%B6%E7%9B%8A%E7%8E%87%E9%87%8D%E5%9B%9E5-%E4%B8%8A%E6%96%B9"><span class="nav-text">1. US shares got off to a flying start in December: the S&amp;P 500 rose by 0.82 per cent and the Nasdaq by 1.31 per cent, with chips and AI leading the gains; the yield on the 10-year US Treasury note returned to above 5 per cent</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E9%BB%84%E4%BB%81%E5%8B%8B%E9%97%AD%E9%97%A8%E4%BD%9C%E8%AF%81%E8%B6%853%E5%B0%8F%E6%97%B6%EF%BC%9A%E5%90%A6%E8%AE%A4%E8%BF%9D%E5%8F%8D%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6%E3%80%81%E6%89%BF%E8%AE%A4%E5%A9%9A%E5%A4%96%E6%83%85%EF%BC%8C12%E6%9C%883%E6%97%A5%E5%8F%82%E8%AE%AE%E9%99%A2%E5%85%AC%E5%BC%80%E5%90%AC%E8%AF%81"><span class="nav-text">2. Huang Renxun gave evidence behind closed doors for over three hours: he denied breaching export controls and admitted to an extramarital affair; a public Senate hearing is scheduled for 3 December</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E6%B2%B9%E4%BB%B7%E5%8D%95%E6%97%A5%E5%A4%A7%E6%B6%A8%E8%BF%915-%EF%BC%9AWTI%E7%BB%93%E7%AE%9786-41%E7%BE%8E%E5%85%83%E3%80%81%E5%B8%83%E4%BC%A6%E7%89%B994-79%E7%BE%8E%E5%85%83%EF%BC%8C%E9%9C%8D%E5%B0%94%E6%9C%A8%E5%85%B9%E5%86%8D%E6%9C%89%E6%B2%B9%E8%BD%AE%E8%A7%A6%E9%9B%B7"><span class="nav-text">3. Oil prices surge by nearly 5 per cent in a single day: WTI settles at US$86.41, Brent at US$94.79; another oil tanker strikes a mine in the Strait of Hormuz</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E7%BD%91%E7%BB%9C%E6%98%9F%E6%9C%9F%E4%B8%80%E5%AE%9E%E9%99%85156%E4%BA%BF%E7%BE%8E%E5%85%83%E5%88%9B%E6%96%B0%E9%AB%98%EF%BC%9A%E5%90%8C%E6%AF%94%E6%B6%A89-5-%EF%BC%8CAI%E5%BC%95%E6%B5%81%E5%90%8C%E6%AF%94%E5%A4%A7%E5%A2%9E91"><span class="nav-text">4. Cyber Monday hits a record high of US$15.6 billion: up 9.5 per cent year-on-year, with AI-driven traffic surging by 91 per cent year-on-year</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E4%B8%AD%E5%9B%BD11%E6%9C%88%E5%AE%98%E6%96%B9%E5%88%B6%E9%80%A0%E4%B8%9APMI-49-4%EF%BC%9A%E8%BF%9E%E7%BB%AD%E7%AC%AC%E4%BA%8C%E4%B8%AA%E6%9C%88%E6%94%B6%E7%BC%A9%EF%BC%8C%E7%94%9F%E4%BA%A7%E9%87%8D%E5%9B%9E%E6%89%A9%E5%BC%A0%E3%80%81%E9%AB%98%E6%8A%80%E6%9C%AF%E5%88%B6%E9%80%A0%E4%B8%9A%E4%BF%9D%E6%8C%81%E5%BC%BA%E5%8A%B2"><span class="nav-text">5. China’s official manufacturing PMI for November stood at 49.4: contraction for the second consecutive month, with production returning to expansion and the high-tech manufacturing sector remaining robust</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B8%82%E5%9C%BA%E5%85%B3%E8%81%94%E4%B8%8E%E4%BB%8A%E6%97%A5%E8%A7%82%E5%AF%9F"><span class="nav-text">Market Correlation and Today's Observation</span></a></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+            <div class="customize-info my-1">Write down your real experiences while retaining the edges of your viewpoints.</div><div class="customize-info my-1 aden-status-hint">Something not working? Check service status at <a href="https://status.adenxie.com.cn/" target="_blank" rel="noopener">status.adenxie.com.cn</a></div><div class="customize-info my-1 aden-terminal-hint"><button type="button" data-terminal-open="">Press <kbd>~</kbd> for the terminal</button></div>
+        
+        <div class="text-center">
+            ©
+            
+              <span>2021</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-bolt" style="color: #F2E94E"></i>&nbsp;&nbsp;<a href="/en/">AdenXie</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        139 posts in total
+                    </span>
+                    
+                        <span>
+                            428.7k words in total
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script="" src="https://cn.vercount.one/js" async=""></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">VISITOR COUNT</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">TOTAL PAGE VIEWS</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">POWERED BY <!--?xml version="1.0" encoding="utf-8"?--><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"></path></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a></span>
+            <span class="text-sm lg:block">THEME&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                Blog up for <span class="odometer" id="runtime_days"></span> days <span class="odometer" id="runtime_hours"></span> hrs <span class="odometer" id="runtime_minutes"></span> Min <span class="odometer" id="runtime_seconds"></span> Sec
+            </div>
+        
+        
+            <script data-swup-reload-script="">
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+                
+
+                    
+                        
+                    
+        
+                
+
+                    
+                        
+                    
+        
+                
+
+                    
+                        <script data-swup-reload-script="" src="/js/scene-loader.js?v=d4c6d7d950ec" defer=""></script>
+                    
+        
+        
+    <div class="aden-font-credit text-sm my-1">Typeface: <a href="https://hyperos.mi.com/font/zh/download/" target="_blank" rel="noopener">MiSans</a></div><div class="aden-license-notice text-sm my-1">Original text &amp; images: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> · Code: <a href="https://github.com/AdenXie/Aden.github.io/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a> · <a href="https://github.com/AdenXie/Aden.github.io/blob/main/LICENSE-CONTENT.md" target="_blank" rel="noopener">Scope &amp; exceptions</a></div></div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container" role="toolbar" aria-label="Quick tools">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center" role="button" tabindex="0" aria-label="Larger text">
+			<i class="fa-regular fa-magnifying-glass-plus" aria-hidden="true"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center" role="button" tabindex="0" aria-label="Smaller text">
+			<i class="fa-regular fa-magnifying-glass-minus" aria-hidden="true"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center" role="button" tabindex="0" aria-label="Toggle dark mode">
+			<i class="fa-regular fa-moon" aria-hidden="true"></i>
+		</li>
+
+		<!-- rss -->
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center" role="button" tabindex="0" aria-label="Go to bottom">
+			<i class="fa-regular fa-arrow-down" aria-hidden="true"></i>
+		</li>
+	<li class="right-bottom-tools aden-dock-terminal" role="button" tabindex="0" data-terminal-open="" aria-label="Open terminal"><i class="fa-solid fa-terminal" aria-hidden="true"></i></li><li class="right-bottom-tools aden-dock-music" role="button" tabindex="0" aria-pressed="false" aria-label="Play music"><i class="fa-solid fa-play" aria-hidden="true"></i></li></ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center" role="button" tabindex="0" aria-label="More settings" aria-expanded="false" aria-haspopup="true">
+			<i class="fa-regular fa-cog " aria-hidden="true"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center" role="button" tabindex="0" aria-label="Back to top">
+			<i class="arrow-up fas fa-arrow-up" aria-hidden="true"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	<form id="aden-ask" class="aden-ask" novalidate="" aria-label="Ask AI" data-script="/js/chat.js?v=decea45cccf0" data-style="/css/chat.css?v=ecdc1c4714b3">
+  <span class="aden-ask-mark" aria-hidden="true">✳</span>
+  <label class="aden-sr-only" for="aden-ask-input">Ask AI</label>
+  <input id="aden-ask-input" class="aden-ask-input" type="text" maxlength="4000" autocomplete="off" enterkeyhint="send" placeholder="Ask AI…">
+  <span class="aden-ask-thinking" role="status" hidden=""><span class="aden-ask-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="aden-ask-thinking-label"></span></span>
+  <button type="submit" class="aden-ask-send" aria-label="Send" disabled=""><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+  <button type="button" class="aden-ask-stop" aria-label="Stop" hidden=""><i class="fa-solid fa-stop" aria-hidden="true"></i></button>
+</form><button type="button" class="aden-ask-open" aria-controls="aden-ask" aria-expanded="false"><span aria-hidden="true">✳</span><span>Ask AI</span></button><button type="button" class="aden-dock-toc" aria-haspopup="dialog" aria-expanded="false" aria-label="Contents"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button><button type="button" class="aden-dock-menu" aria-controls="navbar-drawer" aria-expanded="false" aria-label="Menu"><span class="aden-dock-bars" aria-hidden="true"></span></button></div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="Image viewer">
+	<button class="image-viewer-close" type="button" aria-label="Close">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="Prev">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="" decoding="async">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="Close">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="Next">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay" inert="">
+	<div class="popup search-popup" id="aden-search-dialog" role="dialog" aria-modal="true" aria-labelledby="aden-search-title">
+		<div class="aden-search-heading"><h2 id="aden-search-title">Search the blog</h2><button type="button" class="popup-btn-close" aria-label="Close search"><i class="fa-solid fa-times" aria-hidden="true"></i></button></div><div class="search-header">
+			<i class="fa-solid fa-magnifying-glass aden-search-icon" aria-hidden="true"></i>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Search titles and text" spellcheck="false" type="search" class="search-input" aria-label="Search the blog">
+			</div>
+			
+		<button type="button" class="search-input-field-pre" hidden="" aria-label="Clear search"><i class="fa-solid fa-times" aria-hidden="true"></i></button></div>
+		<div id="search-result">
+			<div id="no-result" role="status">Search article titles and text.</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js?v=509b91971bf2"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js?v=969d65618587"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js?v=193270b6fdb0"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js?v=647d2af612df"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js?v=c9d014a814b8"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js?v=792db0224d6b"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js?v=3691d7f361f1" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js?v=03c1e188b884"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css?v=77a3a9d5a3d0">
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+	<div id="aplayer"></div>
+
+<script src="/js/build/libs/APlayer.min.js?v=e98ec22436a5"></script>
+
+
+<script src="/js/build/plugins/aplayer.js?v=d6d3c64af35f"></script>
+
+
+	
+
+
+</body></html>
