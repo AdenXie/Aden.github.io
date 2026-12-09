@@ -625,7 +625,6 @@
       const button = () => document.querySelector('#aplayer .aplayer-button');
       const syncMusic = () => {
         const playing = Boolean(button()?.classList.contains('aplayer-pause'));
-        music.setAttribute('aria-pressed', String(playing));
         music.setAttribute('aria-label', playing ? (english ? 'Pause music' : '暂停音乐') : (english ? 'Play music' : '播放音乐'));
         music.querySelector('i')?.classList.replace(playing ? 'fa-play' : 'fa-pause', playing ? 'fa-pause' : 'fa-play');
       };

@@ -46,18 +46,23 @@
   display: inline-flex;
   align-items: center;
   padding: 0.35rem 0.8rem;
-  border: 1px solid var(--aden-surface-border);
+  border: 1px solid var(--aden-btn-glass-border);
   border-radius: var(--aden-control-radius, 10px);
-  background: var(--second-background-color);
-  box-shadow: var(--aden-surface-highlight);
+  background: var(--aden-btn-glass-bg);
+  -webkit-backdrop-filter: var(--aden-btn-glass-blur);
+  backdrop-filter: var(--aden-btn-glass-blur);
+  box-shadow: var(--aden-btn-glass-shine);
   color: var(--first-text-color);
-  font: 500 0.92rem var(--aden-data-font);
+  font: 540 0.92rem var(--aden-data-font);
   text-decoration: none;
-  transition: border-color 150ms var(--aden-ease-out), color 150ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
+  text-shadow: var(--aden-btn-glass-text-shadow);
+  transition: background-color 150ms var(--aden-ease-out), border-color 150ms var(--aden-ease-out), box-shadow 150ms var(--aden-ease-out), color 150ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
 }
 
 .aden-archive-jump a:hover {
-  border-color: color-mix(in srgb, var(--aden-signal) 45%, var(--aden-surface-border));
+  border-color: color-mix(in srgb, var(--aden-signal) 48%, var(--aden-btn-glass-border-hover));
+  background: var(--aden-btn-glass-bg-hover);
+  box-shadow: var(--aden-btn-glass-shine-hover);
   color: var(--aden-signal);
 }
 
@@ -308,10 +313,32 @@
   letter-spacing: 0.06em;
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .aden-archive-jump a {
+    background: var(--second-background-color);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .aden-category-card {
+      animation: aden-card-reveal auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aden-category-body,
   .aden-archive-meta {
     transition: none;
+  }
+
+  .aden-archive-jump a:active {
+    transform: none;
   }
 
   .aden-category-card:hover .aden-category-body,

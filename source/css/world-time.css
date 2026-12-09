@@ -45,18 +45,26 @@ html.light #world-time .wt-globe-label.is-selected { color: #f2e94e; }
   min-height: 44px;
   min-width: 7.25rem;
   padding-inline: 1rem;
-  border: 1px solid var(--aden-surface-border, var(--border-color));
+  border: 1px solid var(--aden-btn-glass-border, var(--border-color));
   border-radius: var(--aden-control-radius, 10px);
-  background: var(--second-background-color);
-  box-shadow: var(--aden-surface-highlight, none);
+  background: var(--aden-btn-glass-bg, var(--second-background-color));
+  -webkit-backdrop-filter: var(--aden-btn-glass-blur, none);
+  backdrop-filter: var(--aden-btn-glass-blur, none);
+  box-shadow: var(--aden-btn-glass-shine, var(--aden-surface-highlight, none));
   color: var(--first-text-color);
-  font: 500 .8rem var(--aden-interface-font);
+  font: 540 .8rem var(--aden-interface-font);
+  text-shadow: var(--aden-btn-glass-text-shadow, none);
   white-space: nowrap;
-  transition: background-color 140ms var(--aden-ease-out, ease), color 140ms var(--aden-ease-out, ease), transform 110ms var(--aden-ease-out, ease);
+  transition: background-color 140ms var(--aden-ease-out, ease), border-color 140ms var(--aden-ease-out, ease), box-shadow 140ms var(--aden-ease-out, ease), color 140ms var(--aden-ease-out, ease), transform 110ms var(--aden-ease-out, ease);
 }
-#world-time .wt-globe-toolbar button:hover:not(:disabled) { background: var(--third-background-color); }
+#world-time .wt-globe-toolbar button:hover:not(:disabled) {
+  border-color: var(--aden-btn-glass-border-hover, var(--border-color));
+  background: var(--aden-btn-glass-bg-hover, var(--third-background-color));
+  box-shadow: var(--aden-btn-glass-shine-hover, none);
+  color: var(--aden-signal);
+}
 #world-time .wt-globe-toolbar button[aria-pressed="true"] { color: var(--aden-signal); }
-html.light #world-time .wt-globe-toolbar button[aria-pressed="true"]:hover:not(:disabled) { background: var(--background-color); }
+html.light #world-time .wt-globe-toolbar button[aria-pressed="true"]:hover:not(:disabled) { background: var(--aden-btn-glass-bg-active, var(--background-color)); }
 #world-time .wt-globe-toolbar button:active:not(:disabled) { transform: scale(.97); }
 #world-time .wt-globe-toolbar button:disabled { opacity: .5; cursor: wait; }
 #world-time .wt-globe-hint { display: none; padding: .2rem 1.1rem .9rem; margin: 0; color: var(--third-text-color); font-size: .77rem; }
@@ -93,7 +101,7 @@ html.light #world-time .wt-globe-toolbar button[aria-pressed="true"]:hover:not(:
 #world-time.wt-globe-on .wt-map { display: none; }
 #world-time .wt-views {
   --wt-segment-inset: 3px;
-  --wt-segment-selected: var(--third-background-color);
+  --wt-segment-selected: var(--aden-btn-glass-bg-active, var(--third-background-color));
   display: inline-grid;
   position: relative;
   isolation: isolate;
@@ -101,12 +109,14 @@ html.light #world-time .wt-globe-toolbar button[aria-pressed="true"]:hover:not(:
   grid-auto-flow: column;
   flex: none;
   padding: var(--wt-segment-inset);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--aden-btn-glass-border, var(--border-color));
   border-radius: 12px;
-  background: var(--second-background-color);
+  background: var(--aden-btn-glass-bg, var(--second-background-color));
+  -webkit-backdrop-filter: var(--aden-btn-glass-blur, none);
+  backdrop-filter: var(--aden-btn-glass-blur, none);
+  box-shadow: var(--aden-btn-glass-shine, none);
 }
-html.light #world-time .wt-views { --wt-segment-selected: var(--background-color); }
-#world-time .wt-views button { position: relative; min-height: 36px; min-width: 3.25rem; padding: .25rem .65rem; border-radius: 9px; font: 550 .82rem var(--aden-interface-font); white-space: nowrap; transition: color 140ms var(--aden-ease-out, ease-out), transform 100ms var(--aden-ease-out, ease-out); }
+#world-time .wt-views button { position: relative; min-height: 36px; min-width: 3.25rem; padding: .25rem .65rem; border: 0; border-radius: 9px; background: transparent; font: 550 .82rem var(--aden-interface-font); white-space: nowrap; text-shadow: var(--aden-btn-glass-text-shadow, none); transition: color 140ms var(--aden-ease-out, ease-out), transform 100ms var(--aden-ease-out, ease-out); }
 #world-time .wt-views button:active { transform: scale(.96); }
 #world-time .wt-views button:hover { color: var(--first-text-color); background: transparent; }
 #world-time .wt-views button[aria-pressed="true"] { color: var(--aden-signal); border-color: transparent; background: var(--wt-segment-selected); }
@@ -117,12 +127,15 @@ html.light #world-time .wt-views { --wt-segment-selected: var(--background-color
     position: absolute;
     inset: var(--wt-segment-inset) auto var(--wt-segment-inset) var(--wt-segment-inset);
     width: calc(50% - var(--wt-segment-inset));
+    box-sizing: border-box;
+    border: 1px solid var(--aden-btn-glass-border-hover, var(--border-color));
     border-radius: 9px;
     background: var(--wt-segment-selected);
-    box-shadow: var(--aden-surface-highlight, none), 0 1px 3px rgb(0 0 0 / 18%);
+    box-shadow: var(--aden-btn-glass-shine, var(--aden-surface-highlight, none), 0 1px 3px rgb(0 0 0 / 18%));
     pointer-events: none;
     transform: translateX(100%);
     transition: transform 260ms var(--aden-ease-drawer, cubic-bezier(.32, .72, 0, 1));
+    transition: transform 320ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1);
   }
   #world-time .wt-views:has([data-view="globe"][aria-pressed="true"])::before { transform: translateX(0); }
   #world-time .wt-views button[aria-pressed="true"] { background: transparent; }
@@ -164,10 +177,10 @@ html.light #world-time .wt-views { --wt-segment-selected: var(--background-color
 #world-time .wt-city-group { display: flex; gap: .8rem; margin-top: .55rem; align-items: flex-start; }
 #world-time .wt-group-label { flex: 0 0 3rem; padding-top: .65rem; color: var(--third-text-color); font-size: .77rem; }
 #world-time .wt-city-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
-#world-time .wt-city-buttons button { min-height: 38px; padding: .4rem .85rem; margin: 0; border: 1px solid transparent; border-radius: var(--aden-control-radius, 10px); background: transparent; color: var(--second-text-color); font: .8rem var(--aden-body-font); cursor: pointer; transition: background-color 160ms var(--aden-ease-out, ease-out), border-color 160ms var(--aden-ease-out, ease-out), color 160ms var(--aden-ease-out, ease-out), transform 100ms var(--aden-ease-out, ease-out); }
-#world-time .wt-city-buttons button:hover { background: var(--second-background-color); color: var(--first-text-color); }
+#world-time .wt-city-buttons button { min-height: 38px; padding: .4rem .85rem; margin: 0; border: 1px solid transparent; border-radius: var(--aden-control-radius, 10px); background: transparent; color: var(--second-text-color); font: 500 .8rem var(--aden-body-font); cursor: pointer; text-shadow: var(--aden-btn-glass-text-shadow, none); transition: background-color 160ms var(--aden-ease-out, ease-out), border-color 160ms var(--aden-ease-out, ease-out), box-shadow 160ms var(--aden-ease-out, ease-out), color 160ms var(--aden-ease-out, ease-out), transform 100ms var(--aden-ease-out, ease-out); }
+#world-time .wt-city-buttons button:hover { border-color: var(--aden-btn-glass-border, var(--border-color)); background: var(--aden-btn-glass-bg-hover, var(--second-background-color)); box-shadow: var(--aden-btn-glass-shine, none); color: var(--first-text-color); }
 #world-time .wt-city-buttons button:active { transform: scale(.95); }
-#world-time .wt-city-buttons button[aria-pressed="true"] { color: var(--aden-signal); border-color: color-mix(in srgb, var(--aden-signal) 45%, transparent); background: color-mix(in srgb, var(--aden-signal) 16%, var(--second-background-color)); font-weight: 560; box-shadow: var(--aden-surface-highlight, none); }
+#world-time .wt-city-buttons button[aria-pressed="true"] { color: var(--aden-signal); border-color: color-mix(in srgb, var(--aden-signal) 52%, rgb(255 255 255 / 25%)); background: color-mix(in srgb, var(--aden-signal) 16%, var(--aden-btn-glass-bg-hover, var(--second-background-color))); -webkit-backdrop-filter: var(--aden-btn-glass-blur, none); backdrop-filter: var(--aden-btn-glass-blur, none); font-weight: 560; box-shadow: var(--aden-btn-glass-shine, var(--aden-surface-highlight, none)); }
 #world-time button:focus-visible { outline: 2px solid var(--aden-signal); outline-offset: 2px; }
 #world-time .wt-note, #world-time .wt-credit { color: var(--third-text-color); font-size: .77rem; line-height: 1.7; margin: 1.3rem 0 0; }
 #world-time .wt-credit { margin-top: .25rem; font-size: .77rem; }
@@ -202,8 +215,20 @@ html.light #world-time .wt-views { --wt-segment-selected: var(--background-color
   #world-time .wt-globe-toolbar .wt-zoom { width: 100%; }
   #world-time .wt-globe-toolbar .wt-zoom input { max-width: none; }
 }
+@media (prefers-reduced-transparency: reduce) {
+  #world-time .wt-globe-toolbar button,
+  #world-time .wt-views,
+  #world-time .wt-city-buttons button[aria-pressed="true"] {
+    background: var(--second-background-color);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #world-time .wt-views::before,
-  #world-time .wt-globe-toolbar button { transition: none; }
-  #world-time .wt-globe-toolbar button:active:not(:disabled) { transform: none; }
+  #world-time .wt-globe-toolbar button,
+  #world-time .wt-city-buttons button { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+  #world-time .wt-globe-toolbar button:active:not(:disabled),
+  #world-time .wt-city-buttons button:active { transform: none; }
 }

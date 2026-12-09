@@ -38,10 +38,12 @@ html.swup-enabled.is-animating .transition-fade-down {
   z-index: 0;
   display: block;
   height: 36px;
-  border: 1px solid var(--aden-surface-border);
+  border: 1px solid var(--aden-btn-glass-border);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--first-text-color) 9%, transparent);
-  box-shadow: var(--aden-surface-highlight), 0 2px 8px rgb(0 0 0 / 14%);
+  background: var(--aden-btn-glass-bg-hover);
+  -webkit-backdrop-filter: var(--aden-btn-glass-blur);
+  backdrop-filter: var(--aden-btn-glass-blur);
+  box-shadow: var(--aden-btn-glass-shine);
   pointer-events: none;
   transform: translate3d(0, -50%, 0);
   opacity: 0;
@@ -73,18 +75,21 @@ html .navbar-container .navbar-list > .navbar-item > a:active {
 
 .navbar-list > .navbar-item > a:hover,
 .aden-drawer-link:hover {
-  background-color: color-mix(in srgb, var(--first-text-color) 6%, transparent);
+  background-color: var(--aden-btn-glass-bg);
 }
 
 .aden-drawer-link {
   min-height: var(--aden-control-height);
   padding: .5rem .75rem;
+  border: 1px solid transparent;
   color: var(--first-text-color);
   font: 520 1rem/1.4 var(--aden-interface-font);
 }
 
 .aden-drawer-link[aria-current="page"] {
-  background-color: var(--second-background-color);
+  border-color: var(--aden-btn-glass-border);
+  background-color: var(--aden-btn-glass-bg-hover);
+  box-shadow: var(--aden-btn-glass-shine);
   color: var(--aden-signal);
 }
 
@@ -93,9 +98,12 @@ html .navbar-container .navbar-list > .navbar-item > a:active {
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border: 1px solid var(--aden-surface-border);
+  border: 1px solid var(--aden-btn-glass-border);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--first-text-color) 7%, transparent);
+  background: var(--aden-btn-glass-bg);
+  -webkit-backdrop-filter: var(--aden-btn-glass-blur);
+  backdrop-filter: var(--aden-btn-glass-blur);
+  box-shadow: var(--aden-btn-glass-shine);
 }
 
 .aden-language-switch > span {
@@ -107,10 +115,12 @@ html .navbar-container .navbar-list > .navbar-item > a:active {
   align-items: center;
   min-height: 30px;
   padding-inline: .55rem;
+  border: 1px solid transparent;
   border-radius: 7px;
   color: var(--second-text-color);
   text-decoration: none;
-  transition: color 140ms var(--aden-ease-out), background-color 140ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
+  text-shadow: var(--aden-btn-glass-text-shadow);
+  transition: color 140ms var(--aden-ease-out), background-color 140ms var(--aden-ease-out), border-color 140ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
 }
 
 .aden-language-switch a:active {
@@ -118,15 +128,12 @@ html .navbar-container .navbar-list > .navbar-item > a:active {
 }
 
 .aden-language-switch a[aria-current="page"] {
-  background: var(--third-background-color);
+  border-color: var(--aden-btn-glass-border);
+  background: var(--aden-btn-glass-bg-active);
   color: var(--first-text-color);
-  font-weight: 550;
+  font-weight: 560;
   text-decoration: none;
-  box-shadow: var(--aden-surface-highlight), 0 1px 3px rgb(0 0 0 / 20%);
-}
-
-html.light .aden-language-switch a[aria-current="page"] {
-  background: var(--background-color);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 26%), 0 2px 8px rgb(0 0 0 / 16%);
 }
 
 /* The links now have their own hit area rather than overlapping pseudo-elements. */
@@ -156,7 +163,7 @@ html .navbar-container .aden-language-switch a::after { content: none; }
   .navbar-container .aden-language-switch a {
     position: relative;
     align-self: stretch;
-    min-height: 36px;
+    min-height: 0;
     padding-inline: .45rem;
   }
 
@@ -216,6 +223,7 @@ html .navbar-container .aden-language-switch a::after { content: none; }
   color: var(--first-text-color);
   transform: translateY(10px) scale(.97);
   transition: transform 240ms var(--aden-ease-drawer, ease-out);
+  transition: transform 300ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1);
 }
 
 .search-pop-overlay.active .search-popup { transform: none; }
@@ -264,14 +272,24 @@ html .navbar-container .aden-language-switch a::after { content: none; }
   flex: none;
   width: var(--aden-control-height);
   height: var(--aden-control-height);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--aden-control-radius);
   background: transparent;
   color: var(--second-text-color);
   cursor: pointer;
+  transition: background-color 140ms var(--aden-ease-out), border-color 140ms var(--aden-ease-out), box-shadow 140ms var(--aden-ease-out), color 140ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
 }
 
-.search-popup :is(.popup-btn-close, .search-input-field-pre):hover { background: var(--third-background-color); }
+.search-popup :is(.popup-btn-close, .search-input-field-pre):hover {
+  border-color: var(--aden-btn-glass-border);
+  background: var(--aden-btn-glass-bg-hover);
+  box-shadow: var(--aden-btn-glass-shine);
+  color: var(--aden-signal);
+}
+
+.search-popup :is(.popup-btn-close, .search-input-field-pre):active {
+  transform: scale(0.95);
+}
 .search-popup .search-input-field-pre[hidden] { display: none; }
 #search-result { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 #no-result { margin: 0; padding: .8rem .4rem; color: var(--second-text-color); font-size: .88rem; }
@@ -293,6 +311,15 @@ html .navbar-container .aden-language-switch a::after { content: none; }
 
 @media (max-width: 640px) {
   .search-pop-overlay { padding-top: max(.65rem, env(safe-area-inset-top)); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .aden-nav-pill,
+  .aden-language-switch {
+    background: var(--second-background-color);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

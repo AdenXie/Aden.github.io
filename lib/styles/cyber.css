@@ -9,7 +9,7 @@
   80% { text-shadow: 1px 0 rgb(242 233 78 / 70%); }
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .home-content-container .home-article-list .home-article-item .home-article-title a:hover,
   .archive-list-container a:hover {
     animation: aden-glitch 0.36s steps(1) 1;
@@ -233,13 +233,19 @@ html[lang^="en"] .aden-caption-label::after {
 .nf-button {
   display: inline-flex;
   overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--aden-signal) 65%, rgb(255 255 255 / 35%));
   border-radius: var(--aden-control-radius);
   background: var(--aden-signal);
-  transition: background-color var(--aden-control-duration) ease;
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 45%), 0 8px 24px color-mix(in srgb, var(--aden-signal) 26%, transparent);
+  transition: background-color var(--aden-control-duration) ease, transform 110ms var(--aden-ease-out);
 }
 
 .nf-button:hover {
   background: color-mix(in srgb, var(--aden-signal) 85%, #fff);
+}
+
+.nf-button:active {
+  transform: scale(0.97);
 }
 
 .nf-button a {

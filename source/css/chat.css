@@ -1,6 +1,6 @@
 /* Ask AI conversation panel (source/js/chat.js), loaded with the chat on first use. It rises above the bottom
    dock in the same glass; the question field stays in the dock (lib/styles/dock.css). */
-@keyframes aden-chat-in { from { opacity: 0; transform: translate(-50%, 12px) scale(.98); } }
+@keyframes aden-chat-in { from { opacity: 0; transform: translate(-50%, 14px) scale(.97); } }
 
 #aden-chat {
   --chat-bottom: calc(var(--aden-dock-gap, 14px) + var(--aden-keyboard, 0px) + var(--aden-dock-item, 42px) + 22px + var(--aden-context-space, 0px));
@@ -23,12 +23,35 @@
   color: var(--default-text-color);
   font-family: var(--aden-body-font);
   line-height: 1.65;
-  transform: translateX(-50%);
+  opacity: 1;
+  transform: translate(-50%, 0);
   transform-origin: bottom center;
-  animation: aden-chat-in .26s var(--aden-ease-drawer, cubic-bezier(.32, .72, 0, 1));
+  transition: display 200ms, opacity 180ms ease-out, transform 200ms var(--aden-ease-out, ease-out);
+  transition-behavior: allow-discrete;
 }
 
-#aden-chat[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #aden-chat {
+    animation: aden-chat-in 260ms var(--aden-ease-drawer, cubic-bezier(.32, .72, 0, 1));
+    animation: aden-chat-in 340ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1);
+  }
+}
+
+#aden-chat[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translate(-50%, 10px) scale(.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #aden-chat {
+    transition: display 120ms, opacity 120ms ease-out;
+    transition-behavior: allow-discrete;
+  }
+  #aden-chat[hidden] {
+    transform: translate(-50%, 0);
+  }
+}
 
 @media (prefers-reduced-transparency: reduce) {
   #aden-chat { background: var(--background-color); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -38,8 +61,8 @@
 #aden-chat h2 { margin: 0; padding: 0; border: 0; color: var(--first-text-color); font: 520 1.05rem/1.3 var(--aden-interface-font); }
 #aden-chat .chat-model { overflow: hidden; color: var(--third-text-color); font: .72rem var(--aden-data-font); text-overflow: ellipsis; white-space: nowrap; }
 #aden-chat .chat-heading-actions { display: flex; gap: .4rem; margin-left: auto; }
-#aden-chat button { min-height: 36px; padding: .3rem .7rem; border: 1px solid var(--aden-glass-border, var(--border-color)); border-radius: var(--aden-control-radius); background: transparent; color: var(--first-text-color); font: 500 .8rem var(--aden-interface-font); cursor: pointer; white-space: nowrap; transition: background-color 140ms var(--aden-ease-out, ease-out), color 140ms var(--aden-ease-out, ease-out), transform 100ms var(--aden-ease-out, ease-out); }
-#aden-chat button:hover { background: var(--aden-glass-hover, var(--third-background-color)); color: var(--aden-signal); }
+#aden-chat button { min-height: 36px; padding: .3rem .7rem; border: 1px solid var(--aden-btn-glass-border, var(--aden-glass-border, var(--border-color))); border-radius: var(--aden-control-radius); background: var(--aden-btn-glass-bg, transparent); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 22%); color: var(--first-text-color); font: 540 .8rem var(--aden-interface-font); cursor: pointer; white-space: nowrap; transition: background-color 140ms var(--aden-ease-out, ease-out), border-color 140ms var(--aden-ease-out, ease-out), color 140ms var(--aden-ease-out, ease-out), transform 100ms var(--aden-ease-out, ease-out); }
+#aden-chat button:hover { border-color: var(--aden-btn-glass-border-hover, var(--aden-glass-border, var(--border-color))); background: var(--aden-btn-glass-bg-hover, var(--aden-glass-hover, var(--third-background-color))); color: var(--aden-signal); }
 #aden-chat button:active { transform: scale(.96); }
 #aden-chat [data-chat="close"] { min-width: 36px; }
 #aden-chat :is(button, input, .chat-transcript):focus-visible { outline: 2px solid var(--aden-signal); outline-offset: 2px; }
@@ -103,10 +126,9 @@ html.aden-ask-has-context { --aden-context-space: 30px; }
   /* Hidden state: tucked behind the dock's top edge. It slides up and fades in when the field is used. */
   opacity: 0;
   visibility: hidden;
-  filter: blur(3px);
   transform: translateY(14px) scale(.94);
   transform-origin: 24px 100%;
-  transition: opacity .16s var(--aden-ease-out, ease-out), filter .16s var(--aden-ease-out, ease-out), transform .2s var(--aden-ease-out, ease-out), visibility 0s linear .2s;
+  transition: opacity .16s var(--aden-ease-out, ease-out), transform .2s var(--aden-ease-out, ease-out), visibility 0s linear .2s;
   pointer-events: none;
 }
 
@@ -119,14 +141,14 @@ html.aden-ask-has-context { --aden-context-space: 30px; }
 html.aden-chat-open .aden-ask-context {
   opacity: 1;
   visibility: visible;
-  filter: none;
   transform: none;
-  transition: opacity .24s ease-out, filter .24s ease-out, transform .36s cubic-bezier(.34, 1.3, .64, 1), visibility 0s;
+  transition: opacity .24s ease-out, transform .3s ease-out, visibility 0s;
+  transition: opacity .24s ease-out, transform .34s linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1), visibility 0s;
   pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aden-ask-context, .aden-ask:is(:focus-within, .is-working) .aden-ask-context, html.aden-chat-open .aden-ask-context { filter: none; transform: none; transition: opacity .12s ease, visibility 0s linear .12s; }
+  .aden-ask-context, .aden-ask:is(:focus-within, .is-working) .aden-ask-context, html.aden-chat-open .aden-ask-context { transform: none; transition: opacity .12s ease, visibility 0s linear .12s; }
 }
 
 /* Notices above the dock: privacy on first use, errors while the panel is closed. */
@@ -150,17 +172,16 @@ html.aden-chat-open .aden-ask-context {
   font: .78rem/1.5 var(--aden-interface-font);
   /* Rises out of the dock (grows from its bottom edge) and sinks back into it; leaving is quicker. */
   opacity: 0;
-  filter: blur(4px);
   transform: translate(-50%, 18px) scale(.92);
   transform-origin: 50% 100%;
-  transition: opacity .16s var(--aden-ease-out, ease-out), filter .16s var(--aden-ease-out, ease-out), transform .18s var(--aden-ease-out, ease-out);
+  transition: opacity .16s var(--aden-ease-out, ease-out), transform .18s var(--aden-ease-out, ease-out);
 }
 
 .aden-ask-toast.is-shown {
   opacity: 1;
-  filter: none;
   transform: translate(-50%, 0);
-  transition: opacity .24s ease-out, filter .24s ease-out, transform .38s cubic-bezier(.34, 1.3, .64, 1);
+  transition: opacity .24s ease-out, transform .3s ease-out;
+  transition: opacity .24s ease-out, transform .34s linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1);
 }
 .aden-ask-toast[hidden] { display: none; }
 .aden-ask-toast[data-error="true"] { border-color: color-mix(in srgb, var(--aden-alert) 45%, transparent); color: var(--first-text-color); }
@@ -180,6 +201,5 @@ html.aden-chat-open .aden-ask-toast { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #aden-chat { animation: none; }
-  .aden-ask-toast, .aden-ask-toast.is-shown { filter: none; transform: translate(-50%, 0); transition: opacity .12s ease; }
+  .aden-ask-toast, .aden-ask-toast.is-shown { transform: translate(-50%, 0); transition: opacity .12s ease; }
 }
