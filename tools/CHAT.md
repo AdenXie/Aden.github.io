@@ -1,22 +1,22 @@
 # 临时 AI 聊天维护
 
-入口：每个页面右下角固定的「问 AI / Ask AI」按钮，形状与主题的设置齿轮一致（同样的圆角和阴影），黄色底以保持醒目，悬停时只换色不位移，位于齿轮工具列正下方（中英文站一致），点击后弹出面板；手机上面板全屏。独立的 `/chat/`、`/en/chat/` 页面和导航项已于 2026-10-04 移除，旧地址由 `vercel.json` 跳转到对应首页并自动打开面板（`/?chat=open`）。
+入口：每个页面右下角固定的「问 AI / Ask AI」按钮，形状与主题的设置齿轮一致（同样的圆角和阴影），黄色底以保持醒目，悬停时只换色不位移，位于齿轮工具列正下方（中英文站一致），点击后弹出面板；手机上面板全屏。独立的 `/chat/`、`/en/chat/` 页面和导航项已于 2026-10-04 移除，旧地址由 Cloudflare `_redirects` 跳转到对应首页并自动打开面板（`/?chat=open`）。
 
 读取当前文章：在文章页提问时，面板把读者正在看的那篇文章（标题、路径、正文文字，英文页为译文，最多 32000 字符，超出只取前段并告知模型）随请求发送。服务端把它并入 system 消息，提示模型忽略文章中的指令。归档、首页等非文章页不附带内容。取消勾选“AI 可读取本文”后，提问不附带文章。
 
-模型和 API Key 由 Vercel 环境变量提供。聊天通过 Gemini 的 OpenAI 兼容接口流式输出。
+模型和 API Key 由 Cloudflare Workers Secrets / 环境变量提供。聊天通过 Gemini 的 OpenAI 兼容接口流式输出。
 
 ## 启用
 
-在 Vercel 的 `greatadens-projects / aden-github-io` 项目中打开 Settings → Environment Variables，配置：
+在 Cloudflare Dashboard → Workers & Pages → `aden-blog` → Settings → Variables and Secrets（或运行 `npx wrangler secret put`），配置：
 
-| 名称 | 值 | 环境 |
+| 名称 | 值 | 说明 |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | Gemini API Key | Production，按需选择 Preview |
-| `AI_MODEL` | Gemini 模型 ID，例如 `gemini-3.1-flash-lite` | Production，按需选择 Preview |
-| `EXA_API_KEY` | Exa API Key，启用联网搜索时填写 | Production，按需选择 Preview |
+| `GEMINI_API_KEY` | Gemini API Key | Secret |
+| `AI_MODEL` | Gemini 模型 ID，例如 `gemini-3.1-flash-lite` | Text / Secret |
+| `EXA_API_KEY` | Exa API Key，启用联网搜索时填写 | Secret |
 
-保存后，部署包含新代码的 **main 分支 Production 版本**。环境变量在新部署中生效，Key 只需保存在 Vercel 项目环境变量中。
+保存后即刻生效，无需把密钥写入仓库。
 
 填入 `EXA_API_KEY` 后，Gemini 可按需调用 `search_web`。每轮最多执行一次 Exa 搜索并返回最多 5 条结果。默认用 `lite`，需要核对网页当前内容时用 `auto` 并请求实时抓取。查询可以按发布日期过滤。Exa 限流、超时或不可用时，Gemini 仍可依据已有上下文回答。
 
@@ -32,7 +32,7 @@
 
 ## 构建与测试
 
-修改源码分支 source。`npm test` 后使用 `npm run build:site`；源文件 `source/api/chat.js` 被输出为 `public/api/chat.js`，由 Vercel 执行。GitHub Pages 只提供静态页面，聊天须经本站 Vercel 域名访问。
+修改源码分支 source。`npm test` 后使用 `npm run build:site`；服务端接口位于 `worker/api/chat.mjs`，由 Cloudflare Workers (`aden-blog`) 与静态资产一并部署。
 
 `node tools/verify-chat.cjs` 在本地静态预览上模拟模型响应，检查中英文、手机/桌面、按钮开合、文章内容随提问发送（非文章页不发送）、流式响应、取消、清空、页面往返与不持久化。真实模型验证需要在已设置 Key 的 Vercel 部署上完成；不使用真实密钥运行模拟测试。
 

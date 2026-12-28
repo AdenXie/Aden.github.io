@@ -28,7 +28,7 @@ async function main() {
   fs.copyFileSync(path.join(ROOT, 'lib/README.main.md'), path.join(ROOT, 'public/README.md'));
   for (const file of ['LICENSE', 'LICENSE-CONTENT.md']) fs.copyFileSync(path.join(ROOT, file), path.join(ROOT, 'public', file));
   fs.cpSync(path.join(ROOT, 'LICENSES'), path.join(ROOT, 'public/LICENSES'), { recursive: true });
-  // Lets tools/purge-esa-cache.cjs tell when Vercel serves this build before purging the ESA edge.
+  // Records the built commit SHA so post-deploy checks can confirm production serves this release.
   fs.writeFileSync(path.join(ROOT, 'public/build-id.txt'), `${process.env.GITHUB_SHA || 'local'}\n`);
   // The exchange-rate collector runs from the default branch (source), where it lives in
   // .github/workflows. main still carries an identical copy from before source became the
@@ -38,18 +38,26 @@ async function main() {
   const workflows = path.join(ROOT, 'public/.github/workflows');
   fs.mkdirSync(workflows, { recursive: true });
   fs.copyFileSync(path.join(ROOT, '.github/workflows/exchange-rates.yml'), path.join(workflows, 'exchange-rates.yml'));
-  const immutable = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
+  // Exclude repository-only workflow files from Cloudflare Workers static asset uploads.
+  fs.writeFileSync(path.join(ROOT, 'public/.assetsignore'), '.github\n.github/**\n');
   // Vendor files carry their version in the file name (js/vendor/three-<version>.module.min.js).
-  const immutableVendor = { source: '/js/vendor/(.*)', headers: immutable };
+  fs.writeFileSync(path.join(ROOT, 'public/_headers'), [
+    '/js/vendor/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '',
+    '/build-id.txt',
+    '  Cache-Control: no-cache',
+    ''
+  ].join('\n'));
   // The chat page became a floating panel; old links open it on the matching home page.
-  const chatRedirects = ['', '/en'].flatMap(prefix => [`${prefix}/chat`, `${prefix}/chat/`].map(source => ({ source, destination: `${prefix}/?chat=open`, permanent: false })));
-  // Daily briefs moved from their category page (first /categories/每日简报/, briefly /categories/daily/) to /daily/.
-  // ":rest*" does not match a trailing slash, so each slug gets a bare and a "/(.*)" form;
-  // the old Chinese slug is matched in its percent-encoded form.
-  const briefRedirects = ['', '/en'].flatMap(prefix => ['daily', '%E6%AF%8F%E6%97%A5%E7%AE%80%E6%8A%A5']
-    .flatMap(slug => [`${prefix}/categories/${slug}`, `${prefix}/categories/${slug}/(.*)`])
-    .map(source => ({ source, destination: `${prefix}/daily/`, permanent: true })));
-  fs.writeFileSync(path.join(ROOT, 'public/vercel.json'), JSON.stringify({ git: { deploymentEnabled: { source: false, 'exchange-rates': false } }, functions: { 'api/chat.js': { maxDuration: 65 } }, headers: [immutableVendor], redirects: [...chatRedirects, ...briefRedirects] }, null, 2));
+  // Daily briefs moved from their category page (/categories/每日简报/, /categories/daily/) to /daily/.
+  const redirectLines = [
+    ...['', '/en'].flatMap(prefix => [`${prefix}/chat ${prefix}/?chat=open 302`, `${prefix}/chat/ ${prefix}/?chat=open 302`]),
+    ...['', '/en'].flatMap(prefix => ['daily', '%E6%AF%8F%E6%97%A5%E7%AE%80%E6%8A%A5']
+      .flatMap(slug => [`${prefix}/categories/${slug} ${prefix}/daily/ 301`, `${prefix}/categories/${slug}/* ${prefix}/daily/ 301`])),
+    ''
+  ];
+  fs.writeFileSync(path.join(ROOT, 'public/_redirects'), redirectLines.join('\n'));
   require('./check-output.cjs').checkOutput();
 }
 main().catch(e => { console.error(e); process.exitCode = 1; });

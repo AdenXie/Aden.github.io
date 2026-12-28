@@ -50,37 +50,24 @@ test('seed history is valid, sorted and recent', () => {
   assert(seed.length >= 30);
 });
 
-const apiDir = path.join(__dirname, '../source/api');
-function loadApi(snapshot) {
-  const modules = {};
-  const load = name => {
-    if (modules[name]) return modules[name].exports;
-    const module = modules[name] = { exports: {} };
-    const context = vm.createContext({ module, exports: module.exports, require: p => load(path.basename(p)),
-      fetch: async () => ({ ok: true, json: async () => snapshot }), AbortController, Date, console: { warn() {} }, setTimeout, clearTimeout });
-    vm.runInContext(fs.readFileSync(path.join(apiDir, name), 'utf8'), context);
-    return module.exports;
-  };
-  return load;
-}
-const respond = async handler => {
-  const response = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(body) { this.body = JSON.parse(body); } };
-  await handler({ method: 'GET' }, response);
-  return response;
-};
 const snapshot = () => ({ currency: 'AUD', quoteCurrency: 'CNY', officialUnit: 'CNY per 100 AUD', spotBuy: 442.31, spotSell: 445.83,
   publishedAt: '2026-11-20 23:55:56', source: { url: 'https://www.bankofchina.com/sourcedb/whpj/' }, fetchedAt: new Date().toISOString(), stale: false,
   history: [['2026-11-19', 445.65, 449.19], ['2026-11-20', 442.31, 445.83], ['x', 1, 2]] });
 
 test('quote endpoint leaves history out; history endpoint returns only valid days with the same caching', async () => {
-  const load = loadApi(snapshot());
-  const quote = await respond(load('aud-cny.js'));
-  assert.equal(quote.statusCode, 200); assert.equal(quote.body.history, undefined);
-  const history = await respond(load('aud-cny-history.js'));
-  assert.equal(history.statusCode, 200);
-  assert.deepEqual(history.body.days, [['2026-11-19', 445.65, 449.19], ['2026-11-20', 442.31, 445.83]]);
-  assert.equal(history.body.officialUnit, 'CNY per 100 AUD');
-  assert.match(history.headers['Vercel-CDN-Cache-Control'], /s-maxage=/);
+  const { handleAudCny, resetQuoteCache } = await import('../worker/api/aud-cny.mjs');
+  const { handleAudCnyHistory } = await import('../worker/api/aud-cny-history.mjs');
+  resetQuoteCache();
+  const fetcher = async () => ({ ok: true, json: async () => snapshot() });
+  const quoteRes = await handleAudCny(new Request('https://blog.test/api/aud-cny'), {}, null, fetcher);
+  const quoteBody = await quoteRes.json();
+  assert.equal(quoteRes.status, 200); assert.equal(quoteBody.history, undefined);
+  const historyRes = await handleAudCnyHistory(new Request('https://blog.test/api/aud-cny-history'), {}, null, fetcher);
+  const historyBody = await historyRes.json();
+  assert.equal(historyRes.status, 200);
+  assert.deepEqual(historyBody.days, [['2026-11-19', 445.65, 449.19], ['2026-11-20', 442.31, 445.83]]);
+  assert.equal(historyBody.officialUnit, 'CNY per 100 AUD');
+  assert.match(historyRes.headers.get('cloudflare-cdn-cache-control'), /s-maxage=/);
 });
 
 test('the card assigns quotes to the same trading day as the collector', () => {

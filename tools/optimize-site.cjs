@@ -207,19 +207,8 @@ async function optimize(directory = 'public') {
         dock.find('.toggle-tools-list').attr({ 'aria-expanded': 'false', 'aria-haspopup': 'true' });
       }
     }
-    // Web Analytics is enabled on Vercel. Load it only on the public blog domain
-    // so local previews and alternate deployment URLs do not count as visitors.
+    // Remove any stale legacy Vercel analytics snippet from cached snapshots.
     $('script[data-aden-analytics]').remove();
-    $('head').append(`<script data-aden-analytics>
-      if (location.hostname === 'blog.adenxie.com.cn' && !window.__adenAnalyticsLoaded) {
-        window.__adenAnalyticsLoaded = true;
-        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-        const script = document.createElement('script');
-        script.defer = true;
-        script.src = '/_vercel/insights/script.js';
-        document.head.append(script);
-      }
-    </script>`);
     // Weather and exchange widgets live on the home page only; /daily/ reuses its card list.
     if (!$('.home-content-container').not('.aden-daily .home-content-container').length) $('script[src*="cyber-weather.js"],script[src*="cyber-exchange.js"]').remove();
     // Brief category links go straight to the /daily/ section (the category pages redirect there).

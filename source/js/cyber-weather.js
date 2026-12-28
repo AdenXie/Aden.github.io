@@ -6,11 +6,9 @@
   const english = () => document.documentElement.lang.startsWith("en");
   const pick = (zh, en) => (english() ? en : zh);
 
-  // The blog sits behind Alibaba Cloud ESA, so Vercel would locate every visitor at the
-  // edge node; geo.adenxie.com.cn points straight at Vercel and sees the visitor's IP.
-  const VISITOR_WEATHER_URL = globalThis.location?.hostname === "blog.adenxie.com.cn"
-    ? "https://geo.adenxie.com.cn/api/visitor-weather"
-    : "/api/visitor-weather";
+  // Cloudflare Workers serves both the blog and /api/visitor-weather from the same origin,
+  // reading the visitor's edge IP geolocation directly from request.cf.
+  const VISITOR_WEATHER_URL = "/api/visitor-weather";
   const CACHE_KEY = "aden-visitor-weather-v2";
   const CACHE_TTL = 10 * 60 * 1000;
   const REQUEST_TIMEOUT_MS = 15000;
@@ -186,7 +184,7 @@
     return Number.isFinite(number) ? number.toFixed(fractionDigits) : "--";
   }
 
-  function renderWeather(card, payload, source = "vercel") {
+  function renderWeather(card, payload, source = "cloudflare") {
     if (!card?.isConnected || !payload?.current) return;
     applyLocation(card, payload.location);
     updateClock(card);
@@ -335,7 +333,7 @@
         try {
           window.dispatchEvent(new CustomEvent("aden:visitor-location", { detail: { country: payload.location?.country } }));
         } catch (_) { /* no listener support: the sky stays on its default */ }
-        renderWeather(card, payload, "vercel");
+        renderWeather(card, payload, "cloudflare");
         return;
       } catch (error) {
         if (signal?.aborted || !card?.isConnected) return;

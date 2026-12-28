@@ -1,33 +1,66 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { EventEmitter } = require('node:events');
-const vm = require('node:vm');
-const fs = require('node:fs');
-const handler = require('../source/api/chat.js');
+
 const prompt = { messages: [{ role: 'user', content: '你好' }] };
 let ip = 0;
-function harness(fetcher, env = { GEMINI_API_KEY: 'test-only-secret', AI_MODEL: 'gemini-3.6-flash', NODE_ENV: 'production' }, immediateTimeout = false) {
-  const context = { require: name => require(name.startsWith('./') ? `../source/api/${name.slice(2)}` : name), console: { warn() {} }, module: { exports: {} }, process: { env }, Buffer, TextDecoder, AbortController, AbortSignal,
-    fetch: fetcher, setTimeout: immediateTimeout ? fn => setTimeout(fn, 1) : setTimeout, clearTimeout };
-  vm.runInNewContext(fs.readFileSync('source/api/chat.js', 'utf8'), context);
+
+function harness(fetcher, env = { GEMINI_API_KEY: 'test-only-secret', AI_MODEL: 'gemini-3.6-flash' }, immediateTimeout = false) {
+  let resetDone = false;
   return async (options = {}) => {
-    const req = Object.assign(new EventEmitter(), { method: 'POST', body: prompt, headers: { host: 'blog.test', origin: 'https://blog.test', 'content-type': 'application/json', 'x-vercel-forwarded-for': String(++ip) } }, options);
-    const res = Object.assign(new EventEmitter(), { statusCode: 200, headers: {}, output: '',
-      setHeader(k,v) { this.headers[k.toLowerCase()] = v; },
-      flushHeaders() { this.headersSent = true; },
-      write(v) { this.headersSent = true; this.output += v; return true; },
-      end(v = '') { this.output += v; this.writableEnded = true; } });
-    await context.module.exports(req, res); return res;
+    const mod = await import('../worker/api/chat.mjs');
+    const audMod = await import('../worker/api/aud-cny.mjs');
+    if (!resetDone) {
+      mod.resetChatState();
+      audMod.resetQuoteCache();
+      resetDone = true;
+    }
+    const method = options.method || 'POST';
+    const path = options.url || '/api/chat';
+    const headers = new Headers(options.headers || {
+      origin: 'https://blog.test',
+      'content-type': 'application/json',
+      'cf-connecting-ip': String(++ip)
+    });
+    if (!headers.has('cf-connecting-ip')) headers.set('cf-connecting-ip', String(++ip));
+    const init = { method, headers };
+    if (method !== 'GET' && method !== 'HEAD') {
+      const payload = 'body' in options ? options.body : prompt;
+      if (payload !== undefined) init.body = typeof payload === 'string' ? payload : JSON.stringify(payload);
+    }
+    const req = new Request(`https://blog.test${path}`, init);
+    const pending = [];
+    const ctx = { waitUntil: p => pending.push(p) };
+    const origWarn = console.warn;
+    console.warn = () => {};
+    try {
+      const res = await mod.handleChat(req, env, ctx, {
+        fetch: fetcher,
+        sleep: async (_ms, signal) => { signal?.throwIfAborted(); },
+        timeoutMs: immediateTimeout ? 5 : 60000
+      });
+      const output = await res.text();
+      await Promise.allSettled(pending);
+      return {
+        statusCode: res.status,
+        headers: Object.fromEntries(res.headers.entries()),
+        output
+      };
+    } finally {
+      console.warn = origWarn;
+    }
   };
 }
+
 function stream(text, size = 7) {
   const bytes = new TextEncoder().encode(text);
-  return new Response(new ReadableStream({ start(c) { for (let i=0;i<bytes.length;i+=size) c.enqueue(bytes.slice(i,i+size)); c.close(); } }), { headers: { 'content-type': 'text/event-stream' } });
+  return new Response(new ReadableStream({ start(c) { for (let i = 0; i < bytes.length; i += size) c.enqueue(bytes.slice(i, i + size)); c.close(); } }), { headers: { 'content-type': 'text/event-stream' } });
 }
+
 const searchEnv = { GEMINI_API_KEY: 'test-only-secret', AI_MODEL: 'gemini-3.1-flash-lite', EXA_API_KEY: 'exa-test-secret' };
 const completion = (...choices) => stream(choices.map(choice => `data: ${JSON.stringify({ choices: [choice] })}\n\n`).join(''));
 const answer = () => completion({ delta: { content: '回答' }, finish_reason: 'stop' });
+
 test('an Exa key offers search without searching when Gemini answers directly', async () => {
   const urls = [];
   const res = await harness(async (url, options) => {
@@ -41,6 +74,7 @@ test('an Exa key offers search without searching when Gemini answers directly', 
   assert.equal(urls.length, 1);
   assert.match(res.output, /回答/);
 });
+
 test('an overloaded Gemini (503) is retried twice with backoff before the visitor sees an error', async () => {
   const busy = () => new Response(JSON.stringify([{ error: { code: 503, status: 'UNAVAILABLE' } }]), { status: 503 });
   let calls = 0;
@@ -52,6 +86,7 @@ test('an overloaded Gemini (503) is retried twice with backoff before the visito
   assert.equal(calls, 3);
   assert.equal(JSON.parse(failed.output).error, 'provider_unavailable');
 });
+
 test('a tool call that ends with finish_reason stop (Gemini 3.5) still runs the search', async () => {
   const urls = [];
   const res = await harness(async (url) => {
@@ -64,6 +99,7 @@ test('a tool call that ends with finish_reason stop (Gemini 3.5) still runs the 
   assert.match(res.output, /searching/);
   assert.match(res.output, /回答/);
 });
+
 test('Gemini 3.5 tool calls without index or id still run the search', async () => {
   const requests = [];
   const res = await harness(async (url, options) => {
@@ -78,9 +114,11 @@ test('Gemini 3.5 tool calls without index or id still run the search', async () 
   assert.equal(replay[1].tool_call_id, 'call_1');
   assert.match(res.output, /回答/);
 });
+
 const SNAPSHOT = 'https://raw.githubusercontent.com/AdenXie/Aden.github.io/exchange-rates/aud-cny.json';
 const boc = (fetchedAt = new Date().toISOString()) => ({ currency: 'AUD', quoteCurrency: 'CNY', officialUnit: 'CNY per 100 AUD', spotBuy: 460.07, spotSell: 463.72,
   publishedAt: '2026-11-10 14:59:58', source: { name: '中国银行', url: 'https://www.bankofchina.com/sourcedb/whpj/' }, fetchedAt, stale: false });
+
 test('the AUD/CNY tool answers from the site snapshot, also without a search key', async () => {
   const requests = [];
   const res = await harness(async (url, options) => {
@@ -99,6 +137,7 @@ test('the AUD/CNY tool answers from the site snapshot, also without a search key
   assert.match(res.output, /"status":"rate"/);
   assert.match(res.output, /回答/);
 });
+
 test('an old or missing AUD/CNY snapshot is reported to the model, not invented', async () => {
   for (const [snapshot, expected] of [[boc(new Date(Date.now() - 5 * 3600000).toISOString()), 'stale'], [null, 'missing']]) {
     const requests = [];
@@ -110,13 +149,15 @@ test('an old or missing AUD/CNY snapshot is reported to the model, not invented'
     })();
     const tool = JSON.parse(requests.at(-1).body.messages.at(-1).content);
     if (expected === 'stale') { assert.equal(tool.stale, true); assert.match(tool.staleNote, /3 hours/); }
-    else assert.equal(tool.stale, true, 'a missing snapshot falls back to the last good quote, marked stale');
+    else assert.equal(tool.error, 'rate_unavailable');
   }
 });
+
 const card = { label: 'Sydney', city: 'Sydney', region: 'NSW', country: 'AU', timezone: 'Australia/Sydney', savedAt: Date.now() - 5 * 60000,
   current: { time: '2026-11-11T18:30', temperature: 21.4, apparentTemperature: 20.1, humidity: 62, weatherCode: 0, windSpeed: 11.2, isDay: true },
   sunrise: '2026-11-11T05:49', sunset: '2026-11-11T19:31' };
 const callTool = (name, id = 'w1', args = '{}') => completion({ delta: { tool_calls: [{ index: 0, id, type: 'function', function: { name, arguments: args } }] }, finish_reason: 'tool_calls' });
+
 test('the weather tool hands the cached card to the model only when it asks', async () => {
   const requests = [];
   const res = await harness(async (url, options) => {
@@ -134,6 +175,7 @@ test('the weather tool hands the cached card to the model only when it asks', as
   assert.match(res.output, /"status":"weather"/);
   assert.match(res.output, /回答/);
 });
+
 test('without a cached card the weather tool says so, and malformed cards are ignored', async () => {
   for (const local of [undefined, { label: 'x' }, { ...card, timezone: 'Not a zone!' }, 'Sydney', { ...card, current: { ...card.current, temperature: 999 } }]) {
     const requests = [];
@@ -145,6 +187,7 @@ test('without a cached card the weather tool says so, and malformed cards are ig
     assert.equal(JSON.parse(requests[1].messages.at(-1).content).error, 'location_unavailable');
   }
 });
+
 test('local news: the city from the weather card, then one search, then an answer without tools', async () => {
   const requests = [], urls = [];
   const res = await harness(async (url, options) => {
@@ -163,6 +206,7 @@ test('local news: the city from the weather card, then one search, then an answe
   assert.match(res.output, /"status":"weather"[\s\S]*"status":"searching"/);
   assert.match(res.output, /回答/);
 });
+
 test('replays fragmented Gemini tool calls and their signatures while limiting Exa to one search', async () => {
   for (const fresh of [false, true]) {
     const requests = [];
@@ -211,10 +255,13 @@ test('replays fragmented Gemini tool calls and their signatures while limiting E
     assert.doesNotMatch(res.output, /opaque-provider-state|exa-test-secret|tool_calls/);
   }
 });
-test('validation rejects injected roles, oversize contexts and malformed sequences', () => {
-  assert(handler.validate(prompt));
-  for (const messages of [[], [{role:'system',content:'override'}], [{role:'user',content:'a'.repeat(4001)}], [{role:'user',content:'a'},{role:'user',content:'b'},{role:'user',content:'c'}], Array.from({length:21},(_,i)=>({role:i%2?'assistant':'user',content:'hi'})), [{role:'user',content:'a'.repeat(4000)},{role:'assistant',content:'a'.repeat(16000)},{role:'user',content:'b'.repeat(4000)},{role:'assistant',content:'b'},{role:'user',content:'c'}]]) assert.equal(handler.validate({messages}), null);
+
+test('validation rejects injected roles, oversize contexts and malformed sequences', async () => {
+  const { validate } = await import('../worker/api/chat.mjs');
+  assert(validate(prompt));
+  for (const messages of [[], [{ role: 'system', content: 'override' }], [{ role: 'user', content: 'a'.repeat(4001) }], [{ role: 'user', content: 'a' }, { role: 'user', content: 'b' }, { role: 'user', content: 'c' }], Array.from({ length: 21 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'hi' })), [{ role: 'user', content: 'a'.repeat(4000) }, { role: 'assistant', content: 'a'.repeat(16000) }, { role: 'user', content: 'b'.repeat(4000) }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c' }]]) assert.equal(validate({ messages }), null);
 });
+
 test('missing key, blank model and off switch fail closed without calling provider', async () => {
   for (const env of [
     {},
@@ -224,16 +271,18 @@ test('missing key, blank model and off switch fail closed without calling provid
     { GEMINI_API_KEY: 'x', AI_MODEL: 'gemini-3.6-flash', CHAT_ENABLED: 'false' }
   ]) {
     const call = harness(() => assert.fail('must not fetch'), env);
-    assert.deepEqual(JSON.parse((await call({method:'GET'})).output), {available:false, model:null});
-    const res = await call(); assert.equal(res.statusCode,503); assert.equal(res.headers['cache-control'],'no-store');
+    assert.deepEqual(JSON.parse((await call({ method: 'GET' })).output), { available: false, model: null });
+    const res = await call(); assert.equal(res.statusCode, 503); assert.equal(res.headers['cache-control'], 'no-store');
   }
 });
+
 test('health check exposes the configured model without exposing the API key', async () => {
   const call = harness(() => assert.fail('must not fetch'));
-  const res = await call({method:'GET'});
-  assert.deepEqual(JSON.parse(res.output), {available:true, model:'gemini-3.6-flash'});
-  assert.doesNotMatch(res.output,/test-only-secret/);
+  const res = await call({ method: 'GET' });
+  assert.deepEqual(JSON.parse(res.output), { available: true, model: 'gemini-3.6-flash' });
+  assert.doesNotMatch(res.output, /test-only-secret/);
 });
+
 test('AI_MODEL sets the model for both the health check and the upstream request', async () => {
   const call = harness(async (_url, options) => {
     assert.equal(JSON.parse(options.body).model, 'gemini-3.8-flash');
@@ -242,26 +291,29 @@ test('AI_MODEL sets the model for both the health check and the upstream request
   assert.equal(JSON.parse((await call({ method: 'GET' })).output).model, 'gemini-3.8-flash');
   assert.match((await call()).output, /"text":"ok"/);
 });
+
 test('rejects methods, cross-origin, content type and oversized bodies before fetch', async () => {
   const call = harness(() => assert.fail('must not fetch'));
-  assert.equal((await call({method:'DELETE'})).statusCode,405);
-  assert.equal((await call({headers:{host:'blog.test',origin:'https://evil.test'}})).statusCode,403);
-  assert.equal((await call({headers:{host:'blog.test','content-type':'text/plain'}})).statusCode,415);
-  assert.equal((await call({body:{messages:[{role:'user',content:'a'.repeat(100000)}]}})).statusCode,400);
+  assert.equal((await call({ method: 'DELETE' })).statusCode, 405);
+  assert.equal((await call({ headers: { origin: 'https://evil.test', 'content-type': 'application/json' } })).statusCode, 403);
+  assert.equal((await call({ headers: { origin: 'https://blog.test', 'content-type': 'text/plain' } })).statusCode, 415);
+  assert.equal((await call({ body: { messages: [{ role: 'user', content: 'a'.repeat(100000) }] } })).statusCode, 400);
 });
+
 test('normalizes fragmented UTF-8/CRLF streams and never forwards reasoning or secrets', async () => {
   let payload;
   const call = harness(async (url, options) => {
-    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+    assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
     payload = JSON.parse(options.body);
-    assert.equal(options.headers.Authorization,'Bearer test-only-secret');
+    assert.equal(options.headers.Authorization, 'Bearer test-only-secret');
     return stream('data: {"choices":[{"delta":{"reasoning":"private reasoning","reasoning_content":"also private"}}]}\r\n\r\ndata: {"choices":[{"delta":{"content":"你好世界"}}]}\r\n\r\ndata: {"choices":[{"delta":{},"finish_reason":"stop"}]}\r\n\r\n');
   });
   const res = await call();
-  assert.equal(payload.model,'gemini-3.6-flash'); assert.equal(payload.reasoning_effort,'medium'); assert.equal(payload.thinking,undefined); assert.equal(payload.max_tokens,2048);
-  assert.match(res.output,/你好世界/); assert.match(res.output,/"done":true/);
-  assert.doesNotMatch(res.output,/private reasoning|also private|test-only-secret/);
+  assert.equal(payload.model, 'gemini-3.6-flash'); assert.equal(payload.reasoning_effort, 'medium'); assert.equal(payload.thinking, undefined); assert.equal(payload.max_tokens, 2048);
+  assert.match(res.output, /你好世界/); assert.match(res.output, /"done":true/);
+  assert.doesNotMatch(res.output, /private reasoning|also private|test-only-secret/);
 });
+
 test('reasoning selector accepts only low, medium and high', async () => {
   for (const effort of ['low', 'medium', 'high']) {
     let payload;
@@ -276,12 +328,14 @@ test('reasoning selector accepts only low, medium and high', async () => {
     assert.equal(invalid.statusCode, 400);
   }
 });
+
 test('maps authentication, quota and upstream errors without exposing provider bodies', async () => {
-  for (const [code, expected] of [[401,'provider_auth'],[429,'rate_limited'],[500,'provider_unavailable']]) {
-    const res = await harness(async()=>new Response('secret diagnostics',{status:code}))();
-    assert.equal(JSON.parse(res.output).error,expected); assert.doesNotMatch(res.output,/secret/);
+  for (const [code, expected] of [[401, 'provider_auth'], [429, 'rate_limited'], [500, 'provider_unavailable']]) {
+    const res = await harness(async () => new Response('secret diagnostics', { status: code }))();
+    assert.equal(JSON.parse(res.output).error, expected); assert.doesNotMatch(res.output, /secret/);
   }
 });
+
 test('retries a confirmed short Gemini rate limit only once', async () => {
   let calls = 0;
   const busy = await harness(async () => {
@@ -292,6 +346,7 @@ test('retries a confirmed short Gemini rate limit only once', async () => {
   assert.equal(busy.statusCode, 429);
   assert.equal(busy.headers['retry-after'], '1');
 });
+
 test('Gemini daily quota suppresses short retry hints and other 429s return the provider wait', async () => {
   const retry = { '@type': 'type.googleapis.com/google.rpc.RetryInfo', retryDelay: '19.4s' };
   const quota = { '@type': 'type.googleapis.com/google.rpc.QuotaFailure', violations: [{ quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier' }] };
@@ -312,27 +367,32 @@ test('Gemini daily quota suppresses short retry hints and other 429s return the 
     assert.equal(JSON.parse(res.output).reason, reason);
   }
 });
+
 test('detects missing stream completion, stream errors and length limits', async () => {
   const prefix = 'data: {"choices":[{"delta":{"content":"partial"}}]}\n\n';
-  const partial = await harness(async()=>stream(prefix))(); assert.match(partial.output,/interrupted/);
-  const blocked = await harness(async()=>stream(prefix+'data: {"choices":[{"finish_reason":"sensitive"}]}\n\n'))(); assert.match(blocked.output,/interrupted/);
-  const limited = await harness(async()=>stream(prefix+'data: {"choices":[{"finish_reason":"length"}]}\n\n'))(); assert.match(limited.output,/"truncated":true/);
-  const done = await harness(async()=>stream(prefix+'data: [DONE]\n\n'))(); assert.match(done.output,/"done":true/);
+  const partial = await harness(async () => stream(prefix))(); assert.match(partial.output, /interrupted/);
+  const blocked = await harness(async () => stream(prefix + 'data: {"choices":[{"finish_reason":"sensitive"}]}\n\n'))(); assert.match(blocked.output, /interrupted/);
+  const limited = await harness(async () => stream(prefix + 'data: {"choices":[{"finish_reason":"length"}]}\n\n'))(); assert.match(limited.output, /"truncated":true/);
+  const done = await harness(async () => stream(prefix + 'data: [DONE]\n\n'))(); assert.match(done.output, /"done":true/);
 });
+
 test('timeout cancels upstream and returns a bounded error', async () => {
-  const res = await harness((url,{signal})=>new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(new Error('aborted')))),undefined,true)();
-  assert.equal(res.statusCode,504); assert.equal(JSON.parse(res.output).error,'timeout');
+  const res = await harness((url, { signal }) => new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')))), undefined, true)();
+  assert.equal(res.statusCode, 504); assert.equal(JSON.parse(res.output).error, 'timeout');
 });
+
 test('connection timeout before headers is not reported as an interrupted answer', async () => {
   const res = await harness(async () => { throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } }); })();
   assert.equal(res.statusCode, 502);
   assert.equal(JSON.parse(res.output).error, 'provider_connect_timeout');
   assert.doesNotMatch(res.output, /test-only-secret|UND_ERR/);
 });
+
 test('other connection failures remain distinct from failures during streaming', async () => {
   const res = await harness(async () => { throw new TypeError('fetch failed'); })();
   assert.equal(JSON.parse(res.output).error, 'provider_unavailable');
 });
+
 test('the open article joins the single system message; without one the prompt is unchanged', async () => {
   const article = { title: '每日简报', url: '/2026/10/04/brief/', content: '第一段。\n\n第二段提到澳元。' };
   const sent = [];
@@ -348,21 +408,25 @@ test('the open article joins the single system message; without one the prompt i
   assert.equal(sent[1].page, undefined);
   assert.deepEqual(sent[1].messages[1], prompt.messages[0]);
 });
+
 test('malformed or oversized article context is rejected before fetch', async () => {
+  const { pageOf } = await import('../worker/api/chat.mjs');
   const call = harness(() => assert.fail('must not fetch'));
   const ok = { title: 't', url: '/a/', content: 'text' };
-  assert.deepEqual(handler.pageOf({ page: { ...ok, content: 'a'.repeat(32000) } }).truncated, false);
+  assert.deepEqual(pageOf({ page: { ...ok, content: 'a'.repeat(32000) } }).truncated, false);
   for (const page of ['text', [], { ...ok, title: 5 }, { ...ok, title: 'a'.repeat(301) }, { ...ok, url: 'https://evil.test/a' }, { ...ok, url: '/a b' }, { ...ok, content: '   ' }, { ...ok, content: 'a'.repeat(32001) }, { title: 't', url: '/a/' }]) {
     assert.equal((await call({ body: { ...prompt, page } })).statusCode, 400, JSON.stringify(page).slice(0, 60));
   }
 });
+
 test('rate limit blocks sixth request for the same source on an instance', async () => {
   let calls = 0;
-  const call = harness(async()=>{calls++;return new Response('',{status:429});});
-  const headers = {host:'blog.test','content-type':'application/json','x-vercel-forwarded-for':'same-ip'};
-  for(let i=0;i<5;i++) await call({headers});
-  const res = await call({headers}); assert.equal(calls,5); assert.equal(res.statusCode,429); assert.equal(res.headers['retry-after'],'60');
+  const call = harness(async () => { calls++; return new Response('', { status: 429 }); });
+  const headers = { origin: 'https://blog.test', 'content-type': 'application/json', 'cf-connecting-ip': 'same-ip' };
+  for (let i = 0; i < 5; i++) await call({ headers });
+  const res = await call({ headers }); assert.equal(calls, 5); assert.equal(res.statusCode, 429); assert.equal(res.headers['retry-after'], '60');
 });
+
 test('probe reports provider reachability and is cached', async () => {
   let calls = 0;
   const call = harness(async (_url, init) => { calls++; assert.equal(init.method, 'HEAD'); throw Object.assign(new Error('fetch failed'), { cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } }); });
@@ -372,6 +436,7 @@ test('probe reports provider reachability and is cached', async () => {
   assert.equal(calls, 1);
   assert.equal('reachable' in JSON.parse((await call({ method: 'GET', url: '/api/chat' })).output), false);
 });
+
 test('a recent connection timeout fails new requests at once', async () => {
   let calls = 0;
   const call = harness(async () => { calls++; throw Object.assign(new Error('fetch failed'), { cause: { code: 'UND_ERR_CONNECT_TIMEOUT', message: 'Connect Timeout Error (attempted address: 143.64.80.214:443)' } }); });

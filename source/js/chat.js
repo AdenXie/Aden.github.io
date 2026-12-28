@@ -5,7 +5,7 @@
   'use strict';
   const en = document.documentElement.lang.startsWith('en');
   const t = (zh, english) => en ? english : zh;
-  const ARTICLE_LIMIT = 32000; // Keep in sync with MAX_ARTICLE in source/api/chat.js.
+  const ARTICLE_LIMIT = 32000; // Keep in sync with MAX_ARTICLE in worker/api/chat.mjs.
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   const errors = {
     not_configured: t('聊天暂未开放，请稍后再来。', 'Chat is not available yet. Please check back later.'),

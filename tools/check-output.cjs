@@ -8,6 +8,9 @@ const { splitBriefPrefix } = require('./lib/brief-prefix.cjs');
 function checkOutput(directory = 'public') {
   const root = path.resolve(directory);
   assert(fs.existsSync(path.join(root, 'README.md')), 'Missing generated main-branch README');
+  for (const file of ['_headers', '_redirects', '.assetsignore']) assert(fs.existsSync(path.join(root, file)), `Missing Cloudflare static asset file: ${file}`);
+  assert(!fs.existsSync(path.join(root, 'vercel.json')), 'Retired vercel.json was generated');
+  assert(!fs.existsSync(path.join(root, 'api')), 'Worker API code must not be published into public/api');
   for (const file of ['LICENSE', 'LICENSE-CONTENT.md', 'LICENSES/CC-BY-NC-SA-4.0.txt']) assert(fs.existsSync(path.join(root, file)), `Missing licence document: ${file}`);
   const files = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]);
   assert.equal(files(root).filter(file => file.endsWith('.map')).length, 0, 'Production output contains source maps');
@@ -59,7 +62,7 @@ function checkOutput(directory = 'public') {
     assert.equal($('script[src*="hexo-theme-redefine@"],link[href*="hexo-theme-redefine@"]').length, 0);
     assert.equal($('script[src*="/js/site-runtime.js"]').length, 1, file);
     assert.equal($('script[src*="/js/language-preference.js"]').length, 1, file);
-    assert.equal($('script[data-aden-analytics]').length, 1, file);
+    assert.equal($('script[data-aden-analytics]').length, 0, file);
     assert.equal($('.aden-font-credit a[href="https://hyperos.mi.com/font/zh/download/"]').length, 1, `${file}: missing MiSans credit`);
     assert.equal($('.aden-license-notice a[rel="license"][href="https://creativecommons.org/licenses/by-nc-sa/4.0/"]').length, 1, `${file}: missing content licence`);
     assert.equal($('.aden-license-notice a[href="https://github.com/AdenXie/Aden.github.io/blob/main/LICENSE"]').length, 1, `${file}: missing code licence`);

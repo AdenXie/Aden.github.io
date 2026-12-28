@@ -265,7 +265,7 @@
         const rows = [
           ["aden@space", ""],
           ["OS", "Hexo 7.3 · Redefine 2.9"],
-          ["Host", "GitHub Actions → Vercel → Alibaba ESA"],
+          ["Host", "GitHub Actions → Cloudflare Workers"],
           [t("文章", "Posts"), `${posts.length}`],
           [t("简报", "Briefs"), `${briefs.length}`],
           [t("标签", "Tags"), `${tagCounts.size}`],
@@ -336,7 +336,7 @@
   // Data commands: the same sources the home cards and the chat use.
   // ---------------------------------------------------------------------------------------
   const WEATHER_KEY = "aden-visitor-weather-v2";
-  const WEATHER_URL = location.hostname === "blog.adenxie.com.cn" ? "https://geo.adenxie.com.cn/api/visitor-weather" : "/api/visitor-weather";
+  const WEATHER_URL = "/api/visitor-weather";
   const WEATHER = {
     0: ["晴朗", "Clear"], 1: ["大致晴朗", "Mainly clear"], 2: ["局部多云", "Partly cloudy"], 3: ["阴天", "Overcast"],
     45: ["有雾", "Fog"], 48: ["雾凇", "Rime fog"], 51: ["小毛毛雨", "Light drizzle"], 53: ["毛毛雨", "Drizzle"], 55: ["较强毛毛雨", "Heavy drizzle"],
