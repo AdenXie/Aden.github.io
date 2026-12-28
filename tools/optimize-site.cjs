@@ -211,10 +211,16 @@ async function optimize(directory = 'public') {
     $('script[data-aden-analytics]').remove();
     // Weather and exchange widgets live on the home page only; /daily/ reuses its card list.
     if (!$('.home-content-container').not('.aden-daily .home-content-container').length) $('script[src*="cyber-weather.js"],script[src*="cyber-exchange.js"]').remove();
+    $('.home-content-container').not('.aden-daily .home-content-container').each((_, el) => {
+      if (!$(el).children('.aden-home-data').length) $(el).prepend('<div class="aden-home-data"></div>');
+    });
     // Brief category links go straight to the /daily/ section (the category pages redirect there).
     $('a[href$="/categories/daily/"]').each((_, el) => { $(el).attr('href', $(el).attr('href').replace(/categories\/daily\/$/, 'daily/')); });
     if (!$('.essay-date').length) $('script[src*="moment-with-locales.min.js"]').remove();
-    if (!$('#subtitle').length) $('script[src*="Typed.min.js"]').remove();
+    $('script[src*="Typed.min.js"]').remove();
+    // Cached English pages may use a different theme root. Always ship a readable first frame.
+    $('#subtitle').text($('html').attr('lang')?.startsWith('en')
+      ? 'Technology, experience and independent thinking' : '科技、体验与个人判断');
     // Apply after translation so cached English pages receive the same pager semantics.
     $('.paginator:has(a)').attr({ role: 'navigation', 'aria-label': $('html').attr('lang')?.startsWith('en') ? 'Pagination' : '分页' });
     $('.paginator .page-number.current').attr('aria-current', 'page');
@@ -313,6 +319,11 @@ async function optimize(directory = 'public') {
       actions.find('.home-project-link').remove();
       const template = $('html').attr('lang')?.startsWith('en') ? 'home-project-links-en.ejs' : 'home-project-links.ejs';
       actions.append(fs.readFileSync(path.join(ROOT, 'lib/theme', template), 'utf8'));
+      const title = $('.home-banner-container .description').first();
+      if (title.length) title.append(actions);
+      actions.find('.aden-read-route').attr('data-glass', 'primary');
+      actions.find('.home-project-link').attr('data-glass', 'regular');
+      $('.home-banner-footer .social-contacts').attr('data-glass', 'group');
     }
     const backgrounds = $('.home-banner-background img');
     backgrounds.each((_, el) => {

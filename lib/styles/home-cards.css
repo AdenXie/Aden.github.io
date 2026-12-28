@@ -2,7 +2,7 @@
 .cyber-exchange-card {
   margin-bottom: 1.15rem;
   border: 1px solid var(--aden-surface-border);
-  border-radius: 16px;
+  border-radius: var(--aden-control-radius);
   background: var(--second-background-color);
   box-shadow: var(--aden-surface-highlight), var(--aden-surface-shadow);
   color: var(--second-text-color);
@@ -36,8 +36,7 @@
 .cyber-weather-footer [data-weather="status"],
 .cyber-exchange-footer [data-exchange="status"] { flex: 1 1 16rem; min-width: 0; }
 
-.cyber-weather-card.is-offline,
-.cyber-exchange-card.is-offline { border-color: color-mix(in srgb, var(--aden-alert) 45%, var(--border-color)); }
+
 
 .cyber-weather-card.is-offline :is([data-weather="status"], .cyber-weather-icon),
 .cyber-exchange-card.is-offline [data-exchange="status"] { color: var(--aden-alert); }
@@ -101,7 +100,7 @@
 }
 
 .cyber-weather-card.is-offline .cyber-weather-live i {
-  background: var(--aden-alert);
+  background: var(--third-text-color);
 }
 
 .cyber-weather-grid {
@@ -286,7 +285,7 @@
 }
 
 .cyber-exchange-card.is-offline .cyber-exchange-pair i {
-  background: var(--aden-alert);
+  background: var(--third-text-color);
 }
 
 .cyber-exchange-body {
@@ -372,7 +371,7 @@
   border-top: 1px dashed color-mix(in srgb, var(--border-color) 70%, transparent);
   color: var(--third-text-color);
   font-family: var(--aden-body-font);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   line-height: 1.55;
 }
 
@@ -452,18 +451,16 @@
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--aden-btn-glass-border);
-  border-radius: 10px;
-  background: var(--aden-btn-glass-bg);
-  -webkit-backdrop-filter: var(--aden-btn-glass-blur);
-  backdrop-filter: var(--aden-btn-glass-blur);
+  border-radius: var(--aden-control-radius);
+  background:var(--background-color);
 }
 
 .fx-trend-ranges button {
   min-width: 2.9rem;
-  min-height: 28px;
+  min-height: 32px;
   padding: 0 0.6rem;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--aden-inner-radius);
   background: transparent;
   color: var(--second-text-color);
   font: 550 0.74rem/1 var(--aden-interface-font);
@@ -478,13 +475,13 @@
 .fx-trend-ranges[hidden],
 .fx-trend-ranges button[hidden] { display: none; }
 .fx-trend-ranges button:hover {
-  background: var(--aden-btn-glass-bg-hover);
+  background: var(--glass-light,none), var(--aden-btn-glass-bg-hover);
   color: var(--first-text-color);
 }
 
 .fx-trend-ranges button[aria-pressed="true"] {
   border-color: var(--aden-btn-glass-border-hover);
-  background: var(--aden-btn-glass-bg-active);
+  background: var(--glass-light,none), var(--aden-btn-glass-bg-active);
   color: var(--aden-signal);
   box-shadow: var(--aden-btn-glass-shine);
 }
@@ -630,11 +627,75 @@
   .fx-trend.is-drawn .fx-trend-area { transition: none; }
 }
 
-/* Details toggle in the widget footers; only phones collapse the cards (pages.css). */
-.aden-widget-toggle {
-  display: none;
+/* Solid information cards. Keep details in the same column as their trigger. */
+.aden-home-data {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%, 310px),1fr));
+  align-items:start;
+  gap:12px;
+  margin-bottom:1.1rem;
 }
-
+.aden-home-data:empty {display:none}
+.aden-home-data > section {min-width:0; margin:0; box-shadow:none}
+.aden-widget-toggle {
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-height:44px;
+  gap:.6rem;
+  padding:.6rem 1rem;
+  border:0;
+  border-bottom:1px solid var(--border-color);
+  border-radius:var(--aden-control-radius) var(--aden-control-radius) 0 0;
+  background:none;
+  font-family:inherit;
+  letter-spacing:.02em;
+  cursor:pointer;
+}
+.aden-widget-toggle > span:nth-child(2) {margin-inline-start:auto}
+.aden-widget-toggle > i {color:var(--second-text-color);font-size:.75rem}
+.aden-widget-toggle[aria-expanded=true] > i {transform:rotate(180deg)}
+.aden-widget-toggle:hover {background-color:color-mix(in srgb,var(--first-text-color) 5%,transparent)}
+.aden-widget-toggle:focus-visible {outline-offset:-3px}
+.widget-detail[hidden],.exchange-unavailable,.weather-unavailable,.cyber-data-label {display:none}
+.widget-summary {min-height:92px}
+.cyber-weather-grid.widget-summary {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.widget-summary .cyber-clock-block {grid-column:auto;order:0;border:0}
+.widget-summary .cyber-current-weather,.widget-summary .cyber-clock-block {padding:.8rem 1rem;gap:.35rem}
+.widget-summary .cyber-weather-icon {width:1.6rem;font-size:1.6rem}
+.widget-summary .cyber-temperature,.widget-summary .cyber-clock,.widget-summary dd {font-size:clamp(1.2rem,2.2vw,1.6rem);line-height:1.2}
+.widget-summary .cyber-date,.widget-summary .cyber-condition {letter-spacing:0;margin-top:.18rem;font-weight:450;font-size:.8rem}
+.widget-summary .cyber-date {margin:0}
+.cyber-weather-card:not(.is-expanded) :is(.cyber-feels-like,.cyber-observed),
+.cyber-weather-card.is-offline :is(.cyber-temperature,.cyber-weather-icon,.cyber-weather-metrics),
+.cyber-weather-card.is-offline:not(.is-expanded) .cyber-condition,
+.cyber-exchange-card.is-offline .cyber-exchange-quotes,
+.cyber-exchange-card:not(.is-expanded) .is-plotted dt::before {display:none}
+.is-offline .weather-unavailable {display:block;color:var(--second-text-color);font-size:.9rem}
+.is-offline .exchange-unavailable {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:1rem;gap:.5rem;font-size:.9rem}
+.exchange-unavailable a {color:var(--link-color);padding:.65rem 0}
+.is-offline :is(.cyber-exchange-pair,.cyber-weather-live) i {background:var(--third-text-color)}
+.widget-detail .cyber-weather-metrics {border-top:1px solid var(--border-color);padding:.5rem 1rem}
+.widget-detail .cyber-weather-metrics > div {min-height:32px}
+.cyber-exchange-body.widget-summary {grid-template-columns:minmax(0,1fr);position:relative}
+.widget-summary .cyber-exchange-quotes > div {padding:.75rem 1rem;gap:.25rem}
+.widget-summary .cyber-exchange-quotes dd {margin:0}
+.widget-summary .cyber-exchange-quotes dt span {display:none}
+.quote-age {position:absolute;right:1rem;top:.8rem;color:var(--third-text-color);font-size:.75rem;pointer-events:none}
+.widget-detail .fx-trend {grid-template-columns:minmax(0,1fr)}
+.widget-detail .fx-trend-meta {padding:1rem;flex-flow:row wrap;gap:.5rem;border:0}
+.widget-detail .fx-trend-plot {margin:0 1rem 2rem}
+@media(max-width:640px){
+  .aden-widget-toggle {padding:.5rem .8rem;flex-wrap:nowrap}
+  .widget-summary {min-height:76px}
+  .widget-summary .cyber-current-weather,.widget-summary .cyber-clock-block,.widget-summary .cyber-exchange-quotes > div {padding:.6rem .8rem}
+  .quote-age {top:.6rem;right:.8rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .aden-widget-toggle > i {transition:transform .22s var(--aden-ease-out)}
+  .widget-detail:not([hidden]) {animation:widget-open .2s var(--aden-ease-out)}
+  @keyframes widget-open { from {opacity:0;transform:translateY(-4px)} }
+}
 
 /* Latest daily brief, above the article list (tools/lib/brief-strip.cjs). */
 .aden-brief-strip {
@@ -647,7 +708,7 @@
   padding: 0.7rem 1rem;
   overflow: hidden;
   border: 1px solid var(--aden-surface-border);
-  border-radius: 14px;
+  border-radius: var(--aden-control-radius);
   background: color-mix(in srgb, var(--aden-cyan) 6%, var(--second-background-color));
   box-shadow: var(--aden-surface-highlight), var(--aden-surface-shadow);
   color: var(--second-text-color);
@@ -694,8 +755,8 @@
 }
 
 .aden-brief-stats {
-  color: var(--third-text-color);
-  font: 0.72rem var(--aden-data-font);
+  color: var(--second-text-color);
+  font: 0.82rem var(--aden-data-font);
 }
 
 .aden-brief-all {

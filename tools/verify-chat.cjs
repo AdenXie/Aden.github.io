@@ -48,6 +48,12 @@ async function main() {
         if (phone) await opener.click(); else await input.click();
         await page.waitForFunction(() => window.AdenChat && document.querySelector('#aden-chat'));
       };
+      // display uses allow-discrete. Check the semantic state immediately and
+      // wait for the actual exit transition before testing the next interaction.
+      const expectClosed = async () => {
+        assert.equal(await panel.evaluate(el => el.hidden), true);
+        await panel.waitFor({ state: 'hidden', timeout: 1500 });
+      };
       const answered = n => page.waitForFunction(count => document.querySelectorAll('#aden-chat .chat-copy').length === count, n);
       const chatRequests = () => requests.filter(u => /\/js\/chat\.js|\/css\/chat\.css|\/api\/chat/.test(u));
       for (const lang of ['', '/en']) {
@@ -137,19 +143,24 @@ async function main() {
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
         await page.screenshot({ path: `.perf/ask-panel-${width}-${lang ? 'en' : 'zh'}-dark.png` });
         await page.evaluate(() => { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); });
+        // Let the ink colour settle too, not just the panel background.
+        await panel.evaluate(async el => {
+          getComputedStyle(el).color;
+          await Promise.allSettled(el.getAnimations({subtree:true}).filter(a => a instanceof CSSTransition).map(a => a.finished));
+        });
         await page.screenshot({ path: `.perf/ask-panel-${width}-${lang ? 'en' : 'zh'}-light.png` });
 
         // Hiding keeps the conversation; returning to the field brings it back. Escape hides it too.
-        await page.locator('[data-chat="close"]').click(); assert(await panel.isHidden());
+        await page.locator('[data-chat="close"]').click(); await expectClosed();
         await input.blur(); await input.focus(); assert(await panel.isVisible());
         assert.equal(await page.locator('.chat-message').count(), 4);
-        await page.keyboard.press('Escape'); assert(await panel.isHidden());
+        await page.keyboard.press('Escape'); await expectClosed();
         await input.blur(); await input.focus(); assert(await panel.isVisible());
-        await page.locator('[data-chat="clear"]').click(); assert.equal(await page.locator('.chat-message').count(), 0); assert(await panel.isHidden());
+        await page.locator('[data-chat="clear"]').click(); assert.equal(await page.locator('.chat-message').count(), 0); await expectClosed();
 
         // Rate limits name the wait when the server knows it, and fall back to a general notice.
         mode = 'quota'; await input.fill('quota'); await send.click();
-        await page.waitForFunction(() => document.querySelector('.aden-ask-toast')?.dataset.error === 'true');
+        await page.locator('.aden-ask-toast.is-shown[data-error="true"]').waitFor();
         assert.match(await toast.innerText(), /30 秒|30 seconds/);
         assert.equal(await input.inputValue(), 'quota');
         mode = 'daily'; await send.click();
@@ -161,6 +172,7 @@ async function main() {
         if (phone) {
           // A tap outside the dock and the panel closes the field and keeps the draft.
           await page.locator('[data-chat="close"]').click();
+          await expectClosed();
           await input.fill('draft');
           await page.mouse.click(20, 200);
           await page.waitForFunction(() => !document.querySelector('.right-side-tools-container').classList.contains('is-asking'));
@@ -169,6 +181,7 @@ async function main() {
         }
 
         // Reloading or leaving discards the conversation.
+        mode = 'ok';
         await page.reload(); assert.equal(await page.locator('.chat-message').count(), 0);
         await openField(); await input.fill('back-test'); await send.click(); await answered(1);
         // Pages without a post send no article.
@@ -181,7 +194,7 @@ async function main() {
         mode = 'missing'; await page.reload(); await openField();
         await page.waitForFunction(() => document.querySelector('#aden-ask-input').disabled);
         assert.match(await input.getAttribute('placeholder'), /暂未开放|not available yet/);
-        // Retired /chat/ links land on the post list (Vercel redirect) with the field ready.
+        // Retired /chat/ links land on the post list (site redirect) with the field ready.
         mode = 'ok'; await page.goto(base + lang + '/?chat=open');
         if (phone) await page.waitForFunction(() => document.querySelector('.right-side-tools-container').classList.contains('is-asking'));
         else await page.waitForFunction(() => document.activeElement?.id === 'aden-ask-input');

@@ -109,14 +109,16 @@
     card.id = "visitor-status-hud";
     card.setAttribute("aria-label", pick("访客所在地时间与天气", "Visitor location time and weather"));
     card.innerHTML = `
-      <div class="cyber-weather-header">
+      <button type="button" class="aden-widget-toggle cyber-weather-header" aria-expanded="false" aria-controls="visitor-status-hud-detail" aria-label="${pick("当地天气详情","Local weather details")}">
         <span class="cyber-weather-live"><i aria-hidden="true"></i><span data-location="name">${pick("当地天气", "Local weather")}</span></span>
         <span class="cyber-weather-coords" data-location="timezone"></span>
-      </div>
-      <div class="cyber-weather-grid">
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="cyber-weather-grid widget-summary">
         <div class="cyber-current-weather" aria-live="polite">
           <span class="cyber-weather-icon" aria-hidden="true">◌</span>
           <div>
+            <span class="weather-unavailable">${pick("天气暂不可用", "Weather unavailable")}</span>
             <span class="cyber-temperature">--°</span>
             <span class="cyber-condition">${pick("正在识别访客地区…", "Locating you…")}</span>
             <span class="cyber-feels-like">${pick("体感温度 --°C", "Feels like --°C")}</span>
@@ -128,26 +130,27 @@
           <time class="cyber-clock" datetime="">--:--:--</time>
           <span class="cyber-date">${pick("正在校准时间…", "Calibrating time…")}</span>
         </div>
+      </div>
+      <div id="visitor-status-hud-detail" class="widget-detail" hidden>
         <dl class="cyber-weather-metrics">
           <div><dt>${pick("湿度", "Humidity")}</dt><dd data-weather="humidity">--%</dd></div>
           <div><dt>${pick("风速", "Wind")}</dt><dd data-weather="wind">-- km/h</dd></div>
           <div><dt>${pick("日落", "Sunset")}</dt><dd data-weather="sunset">--:--</dd></div>
         </dl>
-      </div>
       <div class="cyber-weather-footer">
         <span data-weather="status">${pick("正在读取天气…", "Loading weather…")}</span>
         <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
-        <button type="button" class="aden-widget-toggle" aria-controls="visitor-status-hud" aria-expanded="false"></button>
+      </div>
       </div>`;
     return card;
   }
 
-  // Phones show a compact card; the clock and metrics open on demand. Desktop always shows them.
+  // Keep the disclosure in place while details open underneath it.
   function setDetails(card, expanded) {
     const toggle = card.querySelector(".aden-widget-toggle");
     card.classList.toggle("is-expanded", expanded);
     toggle.setAttribute("aria-expanded", String(expanded));
-    toggle.textContent = pick(expanded ? "收起详情" : "展开详情", expanded ? "Hide details" : "Show details");
+    card.querySelector(".widget-detail").hidden = !expanded;
   }
 
   function getDeviceLocation() {
@@ -347,7 +350,7 @@
         applyLocation(card, getDeviceLocation());
         updateClock(card);
         card.querySelector(".cyber-temperature").textContent = "--°";
-        card.querySelector(".cyber-weather-icon").textContent = "!";
+        card.querySelector(".cyber-weather-icon").textContent = "☁";
         card.querySelector(".cyber-feels-like").textContent = pick("已保留设备时区 · 可稍后刷新重试", "Device time zone kept · try again later");
         for (const [key, value] of [["humidity", "--%"], ["wind", "-- km/h"], ["sunset", "--:--"]]) {
           card.querySelector(`[data-weather="${key}"]`).textContent = value;
@@ -370,7 +373,7 @@
     let card = document.getElementById("visitor-status-hud");
     if (!card) {
       card = createCard();
-      homeContent.prepend(card);
+      (homeContent.querySelector(".aden-home-data") || homeContent).prepend(card);
     }
 
     setDetails(card, card.classList.contains("is-expanded"));

@@ -273,7 +273,7 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
   // Entrance: every visit opens on the sky as it stood an hour ago and turns it, the way
   // the sky really turns (15 degrees about the pole), to now. A country that arrives late
   // replays the move from wherever the sky is, which is the larger trip between countries.
-  const INTRO_MS = 4500, LATE_MS = 5500, INTRO_LEAD_MS = 60 * 60 * 1000;
+  const INTRO_MS = 3200, LATE_MS = 1800, INTRO_LEAD_MS = 60 * 60 * 1000;
   aim();
   let yaw = lookAz;
   const intro = { from: new THREE.Quaternion(), fromYaw: yaw, start: null, ms: INTRO_MS, active: true };
@@ -290,7 +290,7 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
       place = next;
       lookAz = null;
       aim();
-      replay(LATE_MS);
+      replay(intro.active && intro.start != null ? Math.max(1200, intro.ms - (performance.now() - intro.start)) : LATE_MS);
     }, { once: true, signal });
   } else rememberCountry(country);
   const clock = setInterval(() => aim(), 10000);

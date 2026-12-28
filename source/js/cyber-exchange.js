@@ -31,14 +31,15 @@
     card.id = "aud-cny-exchange-card";
     card.setAttribute("aria-label", pick("中国银行澳大利亚元兑人民币现汇牌价", "Bank of China AUD to CNY spot rates"));
     card.innerHTML = `
-      <div class="cyber-exchange-header">
+      <button type="button" class="aden-widget-toggle cyber-exchange-header" aria-expanded="false" aria-controls="aud-cny-exchange-card-detail" aria-label="${pick("澳元现汇牌价详情","AUD spot rates and history")}">
         <span class="cyber-exchange-pair"><i aria-hidden="true"></i> AUD / CNY</span>
-        <span>${pick("中国银行现汇", "Bank of China spot rates")}</span>
-      </div>
-      <div class="cyber-exchange-body" aria-live="polite">
-        <div class="cyber-exchange-intro">
-          <strong>${pick("澳元现汇牌价", "AUD spot rates")}</strong>
-          <span>${pick("人民币 / 100澳元", "CNY per 100 AUD")}</span>
+        <span>${pick("中行现汇 · 每 100 澳元", "CNY per 100 AUD")}</span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="cyber-exchange-body widget-summary" aria-live="polite">
+        <div class="exchange-unavailable">
+          <span>${pick("暂无中行牌价", "No quote available")}</span>
+          <a href="https://www.bankofchina.com/sourcedb/whpj/" target="_blank" rel="noopener noreferrer">${pick("查看中行牌价 ↗", "BOC rates ↗")}</a>
         </div>
         <dl class="cyber-exchange-quotes">
           <div class="is-buy">
@@ -50,23 +51,25 @@
             <dd data-exchange="sell">---.--</dd>
           </div>
         </dl>
+        <span class="quote-age"></span>
       </div>
+      <div id="aud-cny-exchange-card-detail" class="widget-detail" hidden>
       ${trendMarkup()}
       <div class="cyber-exchange-footer">
         <span data-exchange="status">${pick("正在连接中国银行牌价…", "Connecting to Bank of China rates…")}</span>
         <a href="https://www.bankofchina.com/sourcedb/whpj/" target="_blank" rel="noopener noreferrer">${pick("数据来源于中国银行 ↗", "Source: Bank of China ↗")}</a>
-        <button type="button" class="aden-widget-toggle" aria-controls="aud-cny-exchange-card" aria-expanded="false"></button>
       </div>
-      <p class="cyber-exchange-notice">${pick("现汇买入价与现汇卖出价均为中国银行每100澳元折合人民币的官方牌价。仅供个人非商业展示；实际交易以中国银行网上银行、手机银行、智能柜台或网点柜台价格为准。未经中国银行许可，不得用于商业转载。", "Both the spot buy and spot sell prices are Bank of China's official rates for 100 Australian dollars in Chinese yuan. For personal, non-commercial display only. Actual transactions follow the prices in Bank of China's online banking, mobile banking, smart counters or branch counters. Commercial reproduction is not permitted without Bank of China's permission.")}</p>`;
+      <p class="cyber-exchange-notice">${pick("现汇买入价与现汇卖出价均为中国银行每100澳元折合人民币的官方牌价。仅供个人非商业展示；实际交易以中国银行网上银行、手机银行、智能柜台或网点柜台价格为准。未经中国银行许可，不得用于商业转载。", "Both the spot buy and spot sell prices are Bank of China's official rates for 100 Australian dollars in Chinese yuan. For personal, non-commercial display only. Actual transactions follow the prices in Bank of China's online banking, mobile banking, smart counters or branch counters. Commercial reproduction is not permitted without Bank of China's permission.")}</p>
+      </div>`;
     return card;
   }
 
-  // Phones show the rates and freshness; the trend and notice open on demand. Desktop always shows them.
+  // Keep the disclosure in place while details open underneath it.
   function setDetails(card, expanded) {
     const toggle = card.querySelector(".aden-widget-toggle");
     card.classList.toggle("is-expanded", expanded);
     toggle.setAttribute("aria-expanded", String(expanded));
-    toggle.textContent = pick(expanded ? "收起详情" : "展开详情", expanded ? "Hide details" : "Show details");
+    card.querySelector(".widget-detail").hidden = !expanded;
     if (expanded) {
       const trend = card.querySelector(".fx-trend");
       if (trend) {
@@ -141,6 +144,8 @@
     if (card.dataset) card.dataset.quoteDay = tradingDay(payload.publishedAt) || "";
     card.querySelector('[data-exchange="sell"]').textContent = formatRate(payload.spotSell);
 
+    const cachedLabel = state === "syncing" || state === "stale" || payload.stale ? pick("旧牌价", "Older") : "";
+    card.querySelector(".quote-age").textContent = cachedLabel;
     const updated = `${formatPublishedAt(payload.publishedAt)} ${pick("北京时间", "Beijing time")}`;
     const status = card.querySelector('[data-exchange="status"]');
     const code = error?.code || payload.fetchError || "source_unavailable";
@@ -533,7 +538,9 @@
     // The buy and sell figures double as the series switch.
     Object.entries(cells).forEach(([name, cell]) => {
       const choose = () => {
-        if (!all.length || series === name) return;
+        if (!all.length) return;
+        if (!card.classList.contains("is-expanded")) setDetails(card, true);
+        if (series === name) return;
         setActive(-1);
         series = name;
         try { localStorage.setItem(SERIES_KEY, name); } catch (_) { /* optional */ }
@@ -581,7 +588,7 @@
       card = createCard();
       const weatherCard = document.getElementById("visitor-status-hud");
       if (weatherCard) weatherCard.insertAdjacentElement("afterend", card);
-      else homeContent.prepend(card);
+      else (homeContent.querySelector(".aden-home-data") || homeContent).prepend(card);
     }
     setDetails(card, card.classList.contains("is-expanded"));
     card.querySelector(".aden-widget-toggle").addEventListener("click", () => setDetails(card, !card.classList.contains("is-expanded")), { signal: scope.signal });

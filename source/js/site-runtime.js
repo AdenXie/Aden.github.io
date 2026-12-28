@@ -327,25 +327,167 @@
   window.addEventListener('redefine:swup:ready', event => bind(event.detail?.swup || window.swup));
   // Every page carries only this button; the chat panel, its styles and the first
   // /api/chat request load when a visitor opens it (or follows an old /chat/ link).
-  // Home hero title "decodes" from noise once per visit to the homepage.
-  register('hero-decode', '.home-banner-container .description', (root, scope) => {
-    const node = [...root.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.data.trim());
-    if (!node || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const original = node.data, glyphs = '01<>/\\[]{}#*+=_-?';
-    const order = [...original].map((ch, i) => (ch.trim() ? 160 + i * 55 + Math.random() * 120 : 0));
-    const start = performance.now();
-    root.classList.add('is-decoding');
-    let frame;
-    const restore = () => { cancelAnimationFrame(frame); node.data = original; root.classList.remove('is-decoding'); };
-    const tick = now => {
-      const t = now - start;
-      node.data = [...original].map((ch, i) => (t >= order[i] ? ch : glyphs[Math.floor(Math.random() * glyphs.length)])).join('');
-      if (t < Math.max(...order)) frame = requestAnimationFrame(tick); else restore();
+  // Overlay only the document scrollbar. Nested scrollers retain their native bars.
+  register('page-scrollbar', '.page-container', (page, { signal }) => {
+    if (!window.ResizeObserver || !window.PointerEvent || !document.scrollingElement) return;
+    const root = document.documentElement;
+    const rail = document.createElement('div');
+    const thumb = document.createElement('div');
+    rail.className = 'aden-scroll-rail';
+    rail.setAttribute('aria-hidden', 'true');
+    rail.append(thumb);
+    document.body.append(rail);
+    root.classList.add('aden-overlay-scroll');
+    let max = 0, range = 0, height = 0, offset = 0, grab = null, timeout, frame;
+    const paint = () => {
+      frame = 0;
+      const viewport = root.clientHeight;
+      max = Math.max(0, document.scrollingElement.scrollHeight - viewport);
+      const track = Math.max(0, viewport - 8);
+      height = Math.min(track, Math.max(38, track * viewport / (viewport + max)));
+      range = track - height;
+      offset = max ? Math.min(1, Math.max(0, scrollY / max)) * range : 0;
+      rail.hidden = !max;
+      thumb.style.height = height + 'px';
+      thumb.style.transform = 'translateY(' + offset + 'px)';
     };
-    frame = requestAnimationFrame(tick);
-    scope.signal.addEventListener('abort', restore, { once: true });
-    return restore;
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const show = () => {
+      schedule();
+      rail.classList.add('is-moving');
+      clearTimeout(timeout);
+      timeout = setTimeout(() => rail.classList.remove('is-moving'), 850);
+    };
+    const drag = e => {
+      if (grab === null || !range) return;
+      window.scrollTo({top: max * Math.min(1, Math.max(0, (e.clientY - 4 - grab) / range)), behavior:'instant'});
+    };
+    rail.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || !e.isPrimary || e.pointerType === 'touch') return;
+      e.preventDefault();
+      paint();
+      const local = e.clientY - 4 - offset;
+      grab = local >= 0 && local <= height ? local : height / 2;
+      rail.setPointerCapture(e.pointerId);
+      rail.classList.add('is-dragging');
+      drag(e);
+    }, {signal});
+    rail.addEventListener('pointermove', drag, {signal});
+    rail.addEventListener('lostpointercapture', () => {
+      grab = null;
+      rail.classList.remove('is-dragging');
+      show();
+    }, {signal});
+    window.addEventListener('scroll', show, {passive:true, signal});
+    window.addEventListener('resize', schedule, {signal});
+    const observer = new ResizeObserver(schedule);
+    observer.observe(page);
+    paint();
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      observer.disconnect();
+      root.classList.remove('aden-overlay-scroll');
+      rail.remove();
+    };
   });
+
+  // Glass highlights are local to the control under the pointer, including controls
+  // mounted after navigation. No continuous animation or per-button listeners.
+  register('glass-controls', '.page-container', (root, { signal }) => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce)');
+    const controls = 'button,[role="button"],[data-glass],.aden-tag-chip,.aden-archive-jump a,.aden-archive-back a,.paginator a,.aden-language-switch a,.aden-daily-views a,.social-contact-item a,.navbar-item a,.aden-drawer-link';
+    let frame = 0, active, x, y;
+    const clear = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (active) for (const key of ['x','y','pitch','yaw']) active.style.removeProperty('--light-' + key);
+      active = null;
+    };
+    const update = () => {
+      frame = 0;
+      if (!active) return;
+      const r = active.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const u = (x - r.left) / r.width, v = (y - r.top) / r.height;
+      active.style.setProperty('--light-x', (100 * u).toFixed(1) + '%');
+      active.style.setProperty('--light-y', (100 * v).toFixed(1) + '%');
+      if (active.hasAttribute('data-glass')) {
+        active.style.setProperty('--light-yaw', ((u - .5) * 5).toFixed(2) + 'deg');
+        active.style.setProperty('--light-pitch', ((.5 - v) * 6).toFixed(2) + 'deg');
+      }
+    };
+    const track = event => {
+      if (reduce.matches) return;
+      const el = event.target.closest?.('.right-side-tools-container,.aden-language-switch,.wt-views,.aden-daily-views') || event.target.closest?.(controls);
+      if (active && active !== el) clear();
+      if (!el || el.closest('.aden-home-data') || el.matches(':disabled,[aria-disabled="true"],.wt-globe-label,.blog-activity-grid button')) return;
+      active = el; x = event.clientX; y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    for (const name of ['pointermove','pointerdown']) document.addEventListener(name, track, { passive:true, signal });
+    document.addEventListener('pointerout', e => { if (active && !active.contains(e.relatedTarget)) clear(); }, { signal });
+    document.addEventListener('pointercancel', clear, { signal });
+    window.addEventListener('blur', clear, { signal });
+    return clear;
+  });
+
+  function mountGlass(root, name, selector) {
+    if (!window.ResizeObserver || !window.CSS?.supports('backdrop-filter','url(#test)') ||
+        matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+    const lenses = selector ? [...root.querySelectorAll(selector)] : [root];
+    const ns='http://www.w3.org/2000/svg';
+    const defs=document.createElementNS(ns,'svg');
+    defs.setAttribute('width','0');defs.setAttribute('height','0');
+    defs.style.position='absolute'; defs.setAttribute('aria-hidden','true');
+    document.body.append(defs);
+    // Signed distance to a rounded rectangle. Encode the surface normal along
+    // its bevel in RG, leaving pixels in the optical centre undisplaced.
+    function bevel(el,i){
+      const w=el.offsetWidth,h=el.offsetHeight;
+      if(!w||!h)return;
+      const r=parseFloat(getComputedStyle(el).borderRadius)||16;
+      const id='aden-bevel-'+name+'-'+i, key=[w,h,r].join('-');
+      let filter=defs.querySelector('#'+id);
+      if(!filter){
+        filter=document.createElementNS(ns,'filter');
+        filter.id=id;
+        filter.setAttribute('color-interpolation-filters','sRGB');
+        filter.setAttribute('x','0%');filter.setAttribute('y','0%');
+        filter.setAttribute('width','100%');filter.setAttribute('height','100%');
+        filter.innerHTML='<feImage width="100%" height="100%" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G"/>';
+        defs.append(filter);
+      }
+      filter.lastElementChild.setAttribute('scale',el.dataset.glass === 'primary' ? 20 : 14);
+      if(filter.dataset.key===key)return;
+      filter.dataset.key=key;
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const ctx=c.getContext('2d');
+      if(!ctx)return;
+      const img=ctx.createImageData(w,h);
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+        const dx=x+.5-w/2,dy=y+.5-h/2;
+        const nx=Math.max(0,Math.abs(dx)-w/2+r),ny=Math.max(0,Math.abs(dy)-h/2+r);
+        const length=Math.hypot(nx,ny), depth=Math.max(0,r-length);
+        const k=length ? 126*Math.pow(Math.max(0,1-depth/10),1.6)/length : 0;
+        const n=4*(y*w+x);
+        img.data[n]=128-Math.sign(dx)*nx*k;
+        img.data[n+1]=128-Math.sign(dy)*ny*k;
+        img.data[n+2]=128;img.data[n+3]=255;
+      }
+      ctx.putImageData(img,0,0);
+      filter.firstElementChild.setAttribute('href',c.toDataURL());
+      el.style.setProperty('--glass-refraction','url(#'+id+')');
+    }
+    const observer = new ResizeObserver(() => lenses.forEach(bevel));
+    lenses.forEach(el => observer.observe(el));
+    return () => { observer.disconnect(); defs.remove(); };
+  }
+  register('glass-lenses', '.home-banner-container', root => mountGlass(root,'hero','[data-glass]'));
+  register('glass-dock', '.right-side-tools-container', root => mountGlass(root,'dock'));
+  register('glass-header', '.navbar-container', root => mountGlass(root,'header','.aden-language-switch'));
+  register('glass-world', '.wt-views', root => mountGlass(root,'world'));
+  register('glass-daily', '.aden-daily-views', root => mountGlass(root,'daily'));
   // Ask AI in the dock. The field works before the chat script arrives: the first focus loads the chat's
   // script and styles, and a question sent before then waits in the form (data-queued) until the chat
   // script mounts and sends it. On phones a compact button opens the field over the dock; a tap outside
@@ -417,7 +559,7 @@
   register('navbar-menu', '.navbar-container', (header, scope) => {
     const bar = header.querySelector('.navbar-bar'), drawer = header.querySelector('#navbar-drawer');
     if (!bar || !drawer) return;
-    // On phones the header's bars are hidden and the dock's menu button opens the drawer instead.
+    // Both the header and the phone Dock can open the drawer.
     const triggers = () => [bar, document.querySelector('.aden-dock-menu')].filter(Boolean);
     const shown = button => typeof button.getClientRects !== 'function' || button.getClientRects().length > 0;
     const visibleTrigger = () => triggers().find(shown) || bar;
@@ -526,7 +668,7 @@
         return;
       }
       const li = active.closest('.navbar-item');
-      const target = { left: (li ? li.offsetLeft : 0) + active.offsetLeft, width: active.offsetWidth };
+      const target = { left: (li ? li.offsetLeft : 0) + active.offsetLeft - 5, width: active.offsetWidth + 10 };
       if (!animate || !lastNavPill) {
         cancelPill?.();
         pill.style.transform = `translate3d(${target.left}px, -50%, 0)`;
@@ -579,16 +721,36 @@
   // reports the popover state. The dock stays in place on every screen; only the home banner hides it.
   register('dock', '.right-side-tools-container', (dock, scope) => {
     const signal = scope.signal;
-    if (typeof document.createElementNS === 'function' && !document.getElementById('aden-liquid-refraction')) {
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('width', '0');
-      svg.setAttribute('height', '0');
-      svg.setAttribute('aria-hidden', 'true');
-      svg.style.cssText = 'position:absolute;pointer-events:none';
-      svg.innerHTML = '<filter id="aden-liquid-refraction" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="4" result="noise"/><feGaussianBlur in="noise" stdDeviation="2" result="soft"/><feDisplacementMap in="SourceGraphic" in2="soft" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>';
-      document.body?.append(svg);
-    }
     dock.classList.toggle('hide', Boolean(document.querySelector('.home-banner-container')) && window.scrollY <= 100);
+    // Keep a one-tap way back to the toolbar during long reads. Never move it
+    // away from keyboard focus, a popover, a pending answer or a draft.
+    let restore;
+    if (document.querySelector('.post-content, .post-toc, .post-page-container')) {
+      restore = document.createElement('button');
+      restore.type = 'button';
+      restore.className = 'aden-dock-restore';
+      restore.setAttribute('aria-label', document.documentElement.lang.startsWith('en') ? 'Show reading tools' : '展开阅读工具');
+      restore.innerHTML = '<i class="fa-solid fa-ellipsis" aria-hidden="true"></i>';
+      dock.append(restore);
+      let last = window.scrollY;
+      restore.addEventListener('click', () => {
+        last = window.scrollY;
+        dock.classList.remove('is-reading');
+        dock.querySelector('.toggle-tools-list')?.focus({preventScroll:true});
+      }, {signal});
+      const reading = () => {
+        const y = Math.max(0, window.scrollY);
+        if (Math.abs(y - last) < 48 && y > 120) return;
+        if (y < 120 || y < last) dock.classList.remove('is-reading');
+        else if (y > 180 && !dock.contains(document.activeElement) &&
+          !document.body.classList.contains('navbar-drawer-show') && !document.querySelector('.aden-toc-sheet, #aden-chat:not([hidden])')) {
+          dock.classList.add('is-reading');
+        }
+        last = y;
+      };
+      window.addEventListener('scroll', reading, { passive:true, signal });
+      reading();
+    }
     const settings = dock.querySelector('.toggle-tools-list'), popover = dock.querySelector('.hidden-tools-list');
     dock.addEventListener('keydown', event => {
       const item = event.target.closest?.('li[role="button"]');
@@ -717,7 +879,7 @@
         });
       }, { signal });
     }
-    return () => { popoverObserver?.disconnect(); musicObserver?.disconnect(); cleanupSheet(); };
+    return () => { restore?.remove(); dock.classList.remove('is-reading'); popoverObserver?.disconnect(); musicObserver?.disconnect(); cleanupSheet(); };
   });
   // APlayer draws its icon-only buttons without names. Name them in the page language; the play
   // button says "Pause" while playing (APlayer marks the container with aplayer-play / aplayer-pause).

@@ -1,28 +1,5 @@
 /* Cyberpunk accents. Each block is independent and can be removed on its own. */
 
-/* 1. Brief RGB-split glitch when a post title is hovered; static otherwise. */
-@keyframes aden-glitch {
-  0%, 100% { text-shadow: none; }
-  20% { text-shadow: -2px 0 color-mix(in srgb, var(--aden-alert) 85%, transparent), 2px 0 rgb(24 213 232 / 85%); }
-  40% { text-shadow: 2px 0 color-mix(in srgb, var(--aden-alert) 85%, transparent), -2px 0 rgb(24 213 232 / 85%); }
-  60% { text-shadow: -1px 1px color-mix(in srgb, var(--aden-alert) 70%, transparent), 1px -1px rgb(24 213 232 / 70%); }
-  80% { text-shadow: 1px 0 rgb(242 233 78 / 70%); }
-}
-
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .home-content-container .home-article-list .home-article-item .home-article-title a:hover,
-  .archive-list-container a:hover {
-    animation: aden-glitch 0.36s steps(1) 1;
-  }
-}
-
-/* 2. Hero title decode: site-runtime.js scrambles the text node while this class is set. */
-.home-banner-container .description.is-decoding {
-  font-variant-numeric: tabular-nums;
-}
-
-/* 3. Page changes are handled cleanly via Apple transitions in navigation.css. */
-
 /* Sections 4-6 restyle theme components. The theme stylesheet loads after this one,
    so they re-point the theme's own colour variables locally or set properties the
    theme leaves alone, instead of out-ranking its selectors. */
@@ -144,7 +121,7 @@ html[lang^="en"] .aden-caption-label::after {
   min-width: 0;
   padding-block: 0;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--aden-control-radius);
   background: var(--second-background-color);
   box-shadow: none;
   transition: border-color var(--aden-control-duration) ease, background-color var(--aden-control-duration) ease;
@@ -216,7 +193,7 @@ html[lang^="en"] .aden-caption-label::after {
   min-height: 62vh;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--aden-alert) 28%, var(--border-color));
-  border-radius: 16px;
+  border-radius: var(--aden-control-radius);
   background:
     radial-gradient(ellipse 60% 30% at 50% 45%, color-mix(in srgb, var(--aden-alert) 16%, transparent), transparent 70%),
     linear-gradient(160deg, #170a10, #08060a);
@@ -304,8 +281,7 @@ html[lang^="en"] .aden-caption-label::after {
 
 /* Home banner: the scene's lower part fades out to the fixed background photo, which
    the theme blurs on scroll; the photo shows through as it does below, so the two
-   halves always match (an extra blur here would not). The fade starts low and eases in,
-   so the photo only shows in the last tenth of the banner. */
+   halves always match (an extra blur here would not). The last pixel must be fully transparent. */
 .home-banner-container .aden-scene-canvas {
   -webkit-mask-image: linear-gradient(to bottom, #000 74%, rgb(0 0 0 / 82%) 86%, rgb(0 0 0 / 38%) 95%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 74%, rgb(0 0 0 / 82%) 86%, rgb(0 0 0 / 38%) 95%, transparent 100%);
@@ -337,13 +313,13 @@ html[lang^="en"] .aden-caption-label::after {
   margin: 0;
   padding: .35rem .75rem;
   border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: var(--aden-control-radius, 10px);
+  border-radius: var(--aden-control-radius, 18px);
   background: rgb(8 10 16 / 72%);
   font: .8rem/1.4 var(--aden-interface-font);
 }
 
 .aden-store-hint {
-  border-radius: 10px;
+  border-radius: var(--aden-control-radius);
   right: 1rem;
   bottom: 1rem;
   left: 1rem;
