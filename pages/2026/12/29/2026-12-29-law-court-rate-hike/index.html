@@ -1,0 +1,1470 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="科技,数码,设备体验,系统教程,AdenXie">
+    
+    
+    <meta name="author" content="AdenXie">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://blog.adenxie.com.cn/2026/12/29/2026-12-29-law-court-rate-hike/">
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="Aden's personal tech blog, documenting device experiences, system tinkering, and technical observations.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The bill comes into force even without a signature, and legal proceedings are first initiated in Singapore: following the expiry of NVIDIA’s political guarantee">
+<meta property="og:url" content="https://blog.adenxie.com.cn/2026/12/29/2026-12-29-law-court-rate-hike/index.html">
+<meta property="og:site_name" content="Aden's Space">
+<meta property="og:description" content="Aden's personal tech blog, documenting device experiences, system tinkering, and technical observations.">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://blog.adenxie.com.cn/images/wallhaven-wqery6-light.webp">
+<meta property="article:published_time" content="2026-12-29T01:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-29T01:00:00.000Z">
+<meta property="article:author" content="AdenXie">
+<meta property="article:tag" content="Anthropic">
+<meta property="article:tag" content="美联储">
+<meta property="article:tag" content="AI 资本开支">
+<meta property="article:tag" content="美国政治">
+<meta property="article:tag" content="英伟达">
+<meta property="article:tag" content="出口管制">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://blog.adenxie.com.cn/images/wallhaven-wqery6-light.webp">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/images/avatar-favicon.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/avatar-favicon.png">
+    <meta name="theme-color" content="#F2E94E">
+    <link rel="shortcut icon" href="/images/avatar-favicon.png">
+    <!--- Page Info-->
+    
+    <title>
+        
+            Bills come into force even without a signature; legal action begins in Singapore: After Nvidia’s political guarantee lapsed | Aden’s Space
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <script data-swup-reload-script="" src="/js/site-runtime.js" defer=""></script>
+                
+    
+            
+                
+                    <script data-swup-reload-script="" src="/js/theme-default.js"></script>
+                
+    
+            
+                
+                    <link rel="stylesheet" href="/css/custom.css">
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"blog.adenxie.com.cn","root":"/","language":"en","path":"search.xml"};
+    window.theme = {"articles":{"style":{"font_size":"18px","line_height":1.8,"image_border_radius":"10px","image_alignment":"center","image_caption":true,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.5rem","h3":"2rem","h4":"1.7rem","h5":"1.5rem","h6":"1.35rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"simple","highlight_theme":{"light":"github","dark":"github-dark"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":true,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#F2E94E","secondary":"#18D5E8","default_mode":"dark"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1080px","sidebar_width":"230px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":false,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/wallhaven-wqery6-light.webp","description":"Aden 的个人科技博客，记录设备体验、系统折腾与技术观察。"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/hero-1280.webp","dark":"/images/hero-1280.webp"},"title":"Aden's Space","subtitle":{"text":["科技、体验与个人判断","写下真实体验，也保留观点的棱角"],"hitokoto":{"enable":true,"show_author":true,"api":"https://v1.hitokoto.cn"},"typing_speed":85,"backing_speed":45,"starting_delay":350,"backing_delay":2200,"loop":true,"smart_backspace":true},"text_color":{"light":"#FFFFFF","dark":"#FFFFFF"},"text_style":{"title_size":"3.4rem","subtitle_size":"1.15rem","line_height":1.35},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/AdenXie","name":"GitHub"},{"icon":"fa-brands fa-youtube","url":"https://www.youtube.com/@adenxie2847","name":"YouTube"},{"icon":"fa-brands fa-twitter","url":"https://x.com/aden_xie","name":"X"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":false},"aplayer":{"enable":true,"type":"fixed","audios":[{"name":"Die For You","artist":"VALORANT / Grabbitz","url":"https://api.injahow.cn/meting/?type=url&id=1974630461","cover":"https://p2.music.126.net/7L4ROhfRFkJxroC3zbqPqw==/109951171796456806.jpg","lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#070A0F","right":"#111923","transparency":8},"width":{"home":"1240px","pages":"1080px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"Daily Brief":{"path":"/daily/","icon":"fa-regular fa-newspaper"},"archives":{"path":"/archives/","icon":"fa-regular fa-box-archive"},"Categories":{"path":"/categories/","icon":"fa-regular fa-folder"},"tags":{"path":"/tags/","icon":"fa-regular fa-tags"},"World Time":{"path":"/world-time/","icon":"fa-regular fa-clock"},"about":{"path":"/about/","icon":"fa-regular fa-user"},"links":{"path":"/link/","icon":"fa-regular fa-link"}},"search":{"enable":true,"preload":false}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"记录设备体验、系统折腾与技术观察。","show_on_mobile":false,"links":{"文章归档":{"path":"/archives/","icon":"fa-regular fa-box-archive"},"主题标签":{"path":"/tags/","icon":"fa-regular fa-tags"},"关于 Aden":{"path":"/about/","icon":"fa-regular fa-user"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":180,"categories":{"enable":false,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-bolt\" style=\"color: #F2E94E\"></i>","start":"2021/08/01 00:00:00","statistics":true,"customize":"写下真实体验，也保留观点的棱角。","icp":{"enable":false,"number":null,"url":null}},"footerStart":"2021/08/01 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"};
+    window.i18n = {"search":"Search...","toc":"On this page","prev":"Prev","next":"Next","prev_posts":"Prev posts","next_posts":"Next posts","page":"Page %d","recent_posts":"Recent Posts","share":"Share","powered_by":"POWERED BY %s","theme":"THEME","rss_feed":"RSS Feed","category":"Category","categories":"Categories","tag":"Tag","tags":"Tags","post":"Post","posts":"Posts","tagcloud":"Tag Cloud","comment":"Comment","comments":"Comments","home":"Home","archive":"Archive","archives":"Archives","top":"TOP","sticky":"Sticky","go-back-home":"Go Back Home","masonry_loading":"Loading photos...","image_viewer":"Image viewer","close":"Close","exif":{"title":"EXIF","cards":{"camera":"Camera","lens":"Lens","exposure":"Exposure","other":"Other"},"fields":{"make":"Brand","model":"Model","date_taken":"Date taken","lens_model":"Lens","focal_length":"Focal length","focus_mode":"Focus mode","shutter":"Shutter","aperture":"Aperture","iso":"ISO","exposure_program":"Exposure program","exposure_compensation":"Exposure compensation","metering_mode":"Metering mode","flash":"Flash","white_balance":"White balance","latitude":"Latitude","longitude":"Longitude","altitude":"Altitude"},"status":{"loading":"Loading...","no_exif":"No EXIF available","library_missing":"EXIF library not loaded","image_source_missing":"Image source unavailable","unavailable":"EXIF unavailable (blocked by CORS or missing metadata)","flag_unavailable":"EXIF unavailable"}},"about":"About","changelog":"Changelog","links":"Links","link":"Link","friends":"Friends","friend":"Friend","timeline":"Timeline","shuoshuo":"Shuoshuo","bookmarks":"Bookmarks","site_uv":"VISITOR COUNT","site_pv":"TOTAL PAGE VIEWS","read_more":"Read more","wordcount":"Words","min2read":"Mins","status":"Status","runtime":"Blog up for","days":"days","hours":"hrs","minutes":"Min","seconds":"Sec","optimized_by":"and Optimized by Evan","rights":"All Rights Reserved","site_posts":"%s posts in total","site_wordcount":"%s words in total","copyright":{"author":"Author","title":"Title","link":"Link","create_time":"Created at","update_time":"Updated at","license_title":"License","license_content":"This work is licensed under %s.","all_rights_reserved":"All Rights Reserved &#169; %s","public_domain":"This work is in the public domain."},"ago":{"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"},"create_time":"Created","update_time":"Updated","expired":"This post is written %s days ago, and the content may not be up to date."};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 7.3.0"><style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style></head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+            <a class="logo-title" href="/">
+                
+                Aden's Space
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/">
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    HOME
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/daily/">
+                                    <i class="fa-regular fa-newspaper fa-fw"></i>
+                                    DAILY BRIEF
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/archives/">
+                                    <i class="fa-regular fa-box-archive fa-fw"></i>
+                                    ARCHIVES
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/categories/">
+                                    <i class="fa-regular fa-folder fa-fw"></i>
+                                    CATEGORIES
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/tags/">
+                                    <i class="fa-regular fa-tags fa-fw"></i>
+                                    TAGS
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/world-time/">
+                                    <i class="fa-regular fa-clock fa-fw"></i>
+                                    WORLD TIME
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/about/">
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    ABOUT
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class="" href="/link/">
+                                    <i class="fa-regular fa-link fa-fw"></i>
+                                    LINKS
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search">
+                            <button type="button" class="search-popup-trigger" aria-label="Search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <button type="button" class="icon-item search search-popup-trigger" aria-label="Search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+                
+                <button type="button" class="icon-item navbar-bar" aria-label="Menu" aria-controls="navbar-drawer" aria-expanded="false"><span class="navbar-bar-middle"></span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div id="navbar-drawer" class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full " href="/">
+                            <span>
+                                HOME
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full " href="/daily/">
+                            <span>
+                                DAILY BRIEF
+                            </span>
+                            
+                                <i class="fa-regular fa-newspaper fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full " href="/archives/">
+                            <span>
+                                ARCHIVES
+                            </span>
+                            
+                                <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full " href="/categories/">
+                            <span>
+                                CATEGORIES
+                            </span>
+                            
+                                <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full " href="/tags/">
+                            <span>
+                                TAGS
+                            </span>
+                            
+                                <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full " href="/world-time/">
+                            <span>
+                                WORLD TIME
+                            </span>
+                            
+                                <i class="fa-regular fa-clock fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full " href="/about/">
+                            <span>
+                                ABOUT
+                            </span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full " href="/link/">
+                            <span>
+                                LINKS
+                            </span>
+                            
+                                <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">78</div>
+        <div class="label text-third-text-color text-sm">Tags</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">7</div>
+        <div class="label text-third-text-color text-sm">Categories</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">162</div>
+        <div class="label text-third-text-color text-sm">Posts</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			
+			
+			<img src="https://images.pexels.com/photos/5668473/pexels-photo-5668473.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="The bill comes into force even without a signature, and legal proceedings are first initiated in Singapore: following the expiry of NVIDIA’s political guarantee" class="w-full h-60 sm:h-72 md:h-80 object-cover sm:rounded-t-large dark:brightness-75">
+			
+			<div class="w-full flex items-center absolute bottom-0 justify-start">
+				<h1 class="article-title-cover text-center mx-6 my-6 text-second-text-color bg-background-color-transparent px-4 py-3 text-3xl sm:text-4xl md:text-5xl font-semibold backdrop-blur-lg rounded-xl border border-border-color ">The bill comes into force even without a signature, and legal proceedings are first initiated in Singapore: following the expiry of NVIDIA’s political guarantee</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/images/avatar.jpg">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">AdenXie</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-12-29 09:00</span>
+        <span class="mobile">2026-12-29 09:00</span>
+        <span class="hover-info">Created</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-12-29 09:00</span>
+            <span class="mobile">2026-12-29 09:00</span>
+            <span class="hover-info">Updated</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E7%BB%8F%E6%B5%8E%E8%A7%82%E5%AF%9F/">Economic Observer</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/Anthropic/">Anthropic</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E7%BE%8E%E8%81%94%E5%82%A8/">The Federal Reserve</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/AI-%E8%B5%84%E6%9C%AC%E5%BC%80%E6%94%AF/">AI capital expenditure</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E7%BE%8E%E5%9B%BD%E6%94%BF%E6%B2%BB/">American politics</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E8%8B%B1%E4%BC%9F%E8%BE%BE/">NVIDIA</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6/">Export controls</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>2.6k Words</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>9 Mins</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<blockquote>
+<p><strong>Introduction</strong>: The seventh instalment in the AI Capital Expenditure series. The first six instalments tracked<a href="/2026/10/24/2026-10-24-ai-capex-us-gdp-pillar/">Load-bearing column</a>、<a href="/2026/10/31/2026-10-31-macro-micro-ai-capex-verdict/">Macro-micro division</a>、<a href="/2026/11/05/2026-11-05-midterms-ai-capex-politics/">Political Calculations at the Provincial Level</a>、<a href="/2026/11/08/2026-11-08-three-pricings-crash-payrolls-nvidia/">Pricing three times a week</a>、<a href="/2026/11/13/2026-11-13-jensen-huang-resignation-political-guarantor/">Jensen Huang resigns</a>with<a href="/2026/11/21/2026-11-21-two-checkpoints-demand-alive-bill-arrives/">Two checkpoints</a>; 11–24: Brief reviews<a href="/2026/11/24/2026-11-24-jensen-huang-reinstated-guaranteed/">‘He Wasn’t Exonerated, He Was Granted a Pardon’</a>It is said that the risks have escalated into a matter of government credibility.<strong>Over the past four weeks, the White House’s assurances have failed to stop Congress, the Singapore courts or the Federal Reserve from raising interest rates.</strong></p>
+</blockquote>
+<span id="more"></span>
+
+<hr>
+<h2 id="〇、三条条件开奖：过了最热的那条，炸了最硬的两条"><a href="#〇、三条条件开奖：过了最热的那条，炸了最硬的两条" class="headerlink" title="0. Three-line win: Passed the hottest line, hit the two hardest lines"></a>0. Three-line win: Passed the hottest line, hit the two hardest lines</h2><p>At the end of 21 November, we laid down three conditions for the ‘continuation’ of the upward trend. The results in December were quite clear-cut:</p>
+<table>
+<thead>
+<tr>
+<th>Prerequisites</th>
+<th>Actual results for December</th>
+<th>determine</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ANT holds steady above $90</td>
+<td>24 December: hit a new high of $157.05; 28 December: around $153–$154</td>
+<td><strong>Establishment</strong></td>
+</tr>
+<tr>
+<td>No interest rate rise at the December FOMC meeting</td>
+<td>9 December: Interest rates raised unanimously by 25 basis points to 4.00 per cent–4.25 per cent</td>
+<td><strong>Reverse breakdown</strong></td>
+</tr>
+<tr>
+<td>The hearing concluded peacefully</td>
+<td>The CHIPS Act comes into force on New Year’s Day; 28 December: Singapore files charges against Megaspeed</td>
+<td><strong>Reverse breakdown</strong></td>
+</tr>
+</tbody></table>
+<p>My assessment (this publication’s assessment):<strong>Demand has not disappeared, but the valuation premium in the hardware sector—which was propped up by ‘the President’s approval and personal credibility’—has been dismantled simultaneously by statutory law, the courts and higher discount rates.</strong> As long as these three strict constraints remain in place, it will be difficult for Nvidia to return to its October highs based solely on rumours of orders.</p>
+<p></p><figure class="image-caption"><img lazyload="" src="/images/loading.svg" data-src="https://files.seeusercontent.com/2026/12/29/3Wlu/fig1-december-timeline.png" alt="December 2026: Four Main Storylines – A 28-Day Collision Timeline"><figcaption>December 2026: Four Main Storylines – A 28-Day Collision Timeline</figcaption></figure><p></p>
+<p class="aden-caption"><span class="aden-caption-label">Figure 1</span><span class="aden-caption-text">In December 2026, four key provisions will come into force in quick succession over a period of 28 days, and S.6088 will automatically come into force on 1 January 2027.</span></p>
+<hr>
+<h2 id="一、国会全票封门，政治担保失灵"><a href="#一、国会全票封门，政治担保失灵" class="headerlink" title="I. Parliament unanimously blocked the move; political guarantees failed"></a>I. Parliament unanimously blocked the move; political guarantees failed</h2><p>Over the past four years, exports of AI chips to China have been governed by administrative regulations issued by the Ministry of Commerce—which the White House could relax if it so wished. This is precisely what was referred to earlier as the ‘political guarantor’.</p>
+<p>In December, the rules changed. It was reported that the Senate voted unanimously in favour on 12–20, whilst the House of Representatives voted 12–21 in favour of <strong>331–0</strong> Pass the ‘Export Control Modernisation Act of 2026’ (S.6088). According to a public summary issued by the law firm, this bill consolidates several previous cross-party proposals into statutory law: it establishes statutory control thresholds for top-tier AI chips, closes loopholes regarding the remote leasing of cloud computing power, advances chip location verification and anti-diversion mechanisms, and significantly increases the maximum civil fines and the statute of limitations.</p>
+<p>On 27 December, Trump took to social media to denounce the bill as “absurd and dangerous”, describing it as “unnecessary” and claiming it would “ruin US-China relations”; he refused to sign it, yet<strong>Waiver of the right of veto</strong>— The bill is due to <strong>2027-01-01</strong> It comes into force automatically (according to the AP, this is the third time during his two terms in office that a bill has come into force without his signature). The reasoning is simple: with virtually no opposition in either chamber, a veto would almost certainly be overridden.</p>
+<p><strong>Areas of discomfort</strong>: Trump is using chips as a bargaining chip, claiming the bill “undermines China’s commitment to purchase US wheat and soya beans”; however, the AP points out that the White House has released virtually no details of these purchases for months. To make matters worse, his remarks on Taiwan that same day once again deviated from the US’s established line (the AP noted that the US has historically ‘acknowledged’ China’s position rather than explicitly ‘endorsing’ it). With the executive and legislative branches publicly at odds, businesses are faced with even more unpredictable compliance costs.</p>
+<hr>
+<h2 id="二、听证互相甩锅，起诉先在新加坡落地"><a href="#二、听证互相甩锅，起诉先在新加坡落地" class="headerlink" title="II. Blame-shifting at the hearing; the lawsuit was first filed in Singapore"></a>II. Blame-shifting at the hearing; the lawsuit was first filed in Singapore</h2><p>The three hearings held in Washington in December resembled a three-way blame game:</p>
+<ul>
+<li><strong>1 December (closed-door hearing in the House of Representatives)</strong>: According to a press release from the majority of the House Foreign Affairs Committee, Huang Renxun repeatedly replied “I don’t recall” when asked about the volume of chips sold to Megaspeed, the revenue generated and the due diligence process; however, he later changed his tune, describing the smuggling as a “complex issue” (having previously stated, whilst not under oath, that there was no evidence of diversion), and shifted the blame for compliance onto General Counsel Tim Teter.</li>
+<li><strong>3 December (Senate public hearing)</strong>: Huang Renxun admitted that “it was only recently that he gained a clear understanding of Nvidia’s position in the geopolitical landscape”, acknowledging that chips had indeed found their way into China via downstream channels, but insisting that direct sales were compliant.</li>
+<li><strong>12–17 (Lutnick hearing)</strong>: Trade Minister Lutnick stated that “it is not my responsibility to block Megaspeed”, directly refuting Finance Minister Bessent’s claim that he had delayed the ban — calling it “completely wrong”.</li>
+</ul>
+<p>The real breakthrough came in Singapore. On 28 December, according to *The Straits Times*, the Singaporean prosecution formally charged a former NVIDIA client <strong>Megaspeed International</strong>, the two charges combined <strong>576 H800 servers, $161.84 million ($161.84M)</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>Allegations</th>
+<th>Time period</th>
+<th>Model and Quantity</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Item 1</td>
+<td>January to May 2024</td>
+<td>512 Dell H800 units</td>
+<td><strong>$142.8 million ($142.8M)</strong></td>
+</tr>
+<tr>
+<td>Item 2</td>
+<td>January to February 2024</td>
+<td>64 ASUS H800 units</td>
+<td><strong>$19.04 million ($1,904万)</strong></td>
+</tr>
+</tbody></table>
+<p>Based on a maximum fine of 1 million Singapore dollars per offence or twice the amount involved (whichever is higher), the theoretical upper limit is approximately <strong>$323.68 million ($323.68M)</strong>(Estimated). The total number of cases in this case has now reached <strong>7 companies and 5 individuals</strong>It is alleged that, on 12–20, the Singapore Ministry of Finance also appointed restructuring experts to review four companies, including Megaspeed; the case has been scheduled. <strong>2027-02-22</strong> Appearance in court.</p>
+<p><strong>Areas of discomfort</strong>: $161.84 million is merely a fraction of Nvidia’s quarterly revenue; what really has people on edge is<strong>The chain of evidence has been included in the court file</strong>—Once the court hearing in February reveals further filings and email records, the SEC’s internal controls review, the shareholders’ class action and the US Department of Justice (DOJ) investigation will all have ready-made public material at their disposal. It is also important to draw a clear line: it is the Megaspeed entity that has been charged, and no verdict has yet been reached; Alice Huang herself has not yet been convicted; the Chinese side denies the espionage allegations; and Lutnick’s statement that ‘an indictment is expected shortly’ is merely a verbal expectation.</p>
+<hr>
+<h2 id="三、美联储反加息-25bp，算账门槛再抬一格"><a href="#三、美联储反加息-25bp，算账门槛再抬一格" class="headerlink" title="III. The Federal Reserve reverses its 25bp rate hike, raising the bar for profit-taking once again"></a>III. The Federal Reserve reverses its 25bp rate hike, raising the bar for profit-taking once again</h2><p>On 9 December, the FOMC decided to <strong>12–0</strong> Interest rates were raised by 25 basis points to <strong>4.00%–4.25%</strong>. The median SEP figure released at the same time was even lower:</p>
+<table>
+<thead>
+<tr>
+<th>Indicators</th>
+<th>Latest from September → December</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2027 Policy Interest Rate</td>
+<td>4.1% → <strong>4.6%</strong></td>
+<td><strong>+50bp</strong>(Implicitly, add twice more)</td>
+</tr>
+<tr>
+<td>2026 Real GDP</td>
+<td>2.3% → <strong>2.9%</strong></td>
+<td>+0.6pt</td>
+</tr>
+<tr>
+<td>2027 Core PCE</td>
+<td>2.5% → <strong>2.7%</strong></td>
+<td>+0.2pt</td>
+</tr>
+<tr>
+<td>Long-term neutral interest rate</td>
+<td>3.2% → <strong>3.4%</strong></td>
+<td>+20bp</td>
+</tr>
+</tbody></table>
+<p></p><figure class="image-caption"><img lazyload="" src="/images/loading.svg" data-src="https://files.seeusercontent.com/2026/12/29/Sk8h/fig2-fomc-sep-shift.png" alt="Federal Reserve: Comparison of Median Changes in the Official SEP as at 9 December"><figcaption>Federal Reserve: Comparison of Median Changes in the Official SEP as at 9 December</figcaption></figure><p></p>
+<p class="aden-caption"><span class="aden-caption-label">Figure 2</span><span class="aden-caption-text">In the Federal Reserve’s official SEP released on 9 December, the median projection was revised upwards compared with September, with the interest rate path for 2027 raised by 50 basis points.</span></p>
+<p>The logic is quite straightforward: the economy is too robust, and inflation cannot be brought back down to 2 per cent. On 5 December, we<a href="/2026/12/05/2026-12-05-global-bond-vortex-plain-guide/">‘Major World Powers Collectively Caught in a Sovereign Debt Vortex’</a>It mentioned pressure on long-term yields; in late December, the 10-year US Treasury yield was still <strong>5.02%–5.04%</strong> or thereabouts.<strong>For emerging cloud computing companies that have taken on debt to acquire cards, and for high-valuation growth stocks, a 5 per cent risk-free interest rate means that the denominator in the discount calculation has risen yet further.</strong></p>
+<hr>
+<h2 id="四、市场用两只股票写下判决：ANT-翻倍，NVDA-跌-41-7"><a href="#四、市场用两只股票写下判决：ANT-翻倍，NVDA-跌-41-7" class="headerlink" title="IV. The market delivered its verdict on two shares: ANT doubled in value, whilst NVDA fell by 41.7 per cent"></a>IV. The market delivered its verdict on two shares: ANT doubled in value, whilst NVDA fell by 41.7 per cent</h2><p>As at <strong>2026-12-28</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>Subject matter</th>
+<th>Anchor</th>
+<th>Latest</th>
+<th>Price movements / Market capitalisation estimates</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ANT</strong></td>
+<td>$83 IPO（11-19）</td>
+<td>Approximately $153.29–$154.41</td>
+<td>compared with the issue price <strong>+85%</strong>; Market capitalisation: approximately $2.01 trillion ($2.01T) / Diluted market capitalisation: approximately $2.76 trillion ($2.76T) (estimated)</td>
+</tr>
+<tr>
+<td><strong>NVDA</strong></td>
+<td>$243.37 High (6 October)</td>
+<td><strong>$141.85</strong></td>
+<td><strong>-41.7%</strong></td>
+</tr>
+</tbody></table>
+<p></p><figure class="image-caption"><img lazyload="" src="/images/loading.svg" data-src="https://files.seeusercontent.com/2026/12/29/vL3d/fig3-ant-vs-nvda-divergence.png" alt="ANT and NVDA image splits and the announcement of the results of the three verification criteria"><figcaption>ANT and NVDA image splits and the announcement of the results of the three verification criteria</figcaption></figure><p></p>
+<p class="aden-caption"><span class="aden-caption-label">Figure 3</span><span class="aden-caption-text">ANT and NVDA have emerged from a mirror split; the bottom is determined by the three criteria set out in 11–21.</span></p>
+<p>This suggests that capital has not withdrawn from the AI sector, but has instead shifted away from the ‘single dominant player stuck at the exit gate’. On 23 December, *The New York Times* reported that SpaceX plans to acquire approximately <strong>$250 billion ($250B)</strong> NVIDIA’s chips (which account for over a third of expected revenue; NVIDIA denies discriminatory pricing) failed to prop up the share price either—<strong>The more alarming the rumours, the more they reveal the concentration of the client base and the reliance on personal relationships with the founder.</strong></p>
+<p>ANT is not without its vulnerabilities: its fully diluted valuation of nearly $2.76 trillion ($2.76T) leaves very little room for error, and the 12–22 METR on-site audit has just highlighted the existence of ‘multi-step cheating’ in reinforcement learning, as well as blind spots in the monitoring of multiple agents internally.</p>
+<hr>
+<h2 id="五、情景迭代：42-40-18-→-35-43-22"><a href="#五、情景迭代：42-40-18-→-35-43-22" class="headerlink" title="V. Scenario iterations: 42/40/18 → 35/43/22"></a>V. Scenario iterations: 42/40/18 → 35/43/22</h2><p>Over the past three years, the combination of ‘unlimited demand + negotiable regulation + interest rates peaking’ saw the latter two factors removed in December. We have therefore adjusted our scenario as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Part One</th>
+<th>This article</th>
+<th>On the basis of</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Continuation</strong>: Ongoing capital expenditure, valuation recovery</td>
+<td>42%</td>
+<td><strong>35%</strong></td>
+<td>Demand remains strong, but interest rate rises and Bill S.6088 are undermining the prospects for a recovery</td>
+</tr>
+<tr>
+<td><strong>slow down</strong>: Growth has slowed but has not collapsed</td>
+<td>40%</td>
+<td><strong>43%</strong></td>
+<td>Upgrade to ‘Benchmark’: Divergence between software growth and hardware constraints</td>
+</tr>
+<tr>
+<td><strong>Rupture</strong>: a precipitous fall in capital expenditure</td>
+<td>18%</td>
+<td><strong>22%</strong></td>
+<td>Case files end up in court, internal disputes come to light, and the risk of a tail-end decline increases</td>
+</tr>
+</tbody></table>
+<p>The reason the ‘Break’ bonus was only increased by 4 points to 22 per cent is because<strong>There has been no collapse in demand</strong>: ANT holds steady above $153 and is included in the Nasdaq 100; US GDP forecast for 2026 has been revised upwards to 2.9 per cent; UNCTAD also reports that global trade volume in 2026 will reach approximately <strong>$41 trillion ($41T)</strong>(AI server trade volume +104 per cent). The reason why ‘continuation’ must be cut by 7 percentage points is that, of the three upward adjustment conditions set for 11–21, the two most stringent ones have played out in the opposite direction; at this point, stubbornly sticking to 42 per cent would be pitting sentiment against the ledger.</p>
+<p></p><figure class="image-caption"><img lazyload="" src="/images/loading.svg" data-src="https://files.seeusercontent.com/2026/12/29/nPw9/fig4-scenario-iteration.png" alt="Iterative Scenario Probabilities: 42/40/18 to 35/43/22 and Trigger Conditions"><figcaption>Iterative Scenario Probabilities: 42/40/18 to 35/43/22 and Trigger Conditions</figcaption></figure><p></p>
+<p class="aden-caption"><span class="aden-caption-label">Figure 4</span><span class="aden-caption-text">Scenario-based probabilistic iteration and trigger conditions for Q1 2027.</span></p>
+<table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>Q1 2027 Observable Trigger Conditions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>“Continuation”<strong>increase</strong></td>
+<td>S.6088 provides for a transitional exemption period + 22 February court hearing did not affect NVIDIA executives + Q1 FOMC pauses interest rate hikes</td>
+</tr>
+<tr>
+<td>“Slowdown”<strong>Consolidate</strong></td>
+<td>ANT is holding within the $130–$170 range, whilst NVDA remains capped below $160 and its Q4 gross margin is within the 71 per cent–72 per cent guidance range</td>
+</tr>
+<tr>
+<td>“Rupture”<strong>increase</strong></td>
+<td>Court proceedings reveal evidence of insider knowledge, potentially leading to DOJ charges; China introduces substantive rare-earth countermeasures; Nvidia’s Q4 gross margin exceeds 71 per cent</td>
+</tr>
+</tbody></table>
+<p><strong>Backdrop and Preview of the Next Episode</strong>: According to reports, China and the US have extended the trade truce until <strong>2027-07-10</strong>On 27 December, China’s Ministry of Commerce concluded two investigations into trade barriers but stated that it would “not publish its findings for the time being”. With the tariff ceasefire in place and legislation on semiconductors now in force, the three key dates to watch in the first half of 2027 are:<strong>01-01 Detailed rules for the implementation of the bill; 02-22 Court hearing in Singapore; NVIDIA Q4 gross margin (71 per cent–72 per cent guidance)</strong>. Furthermore, the two first-hand security reports on METR and OpenAI will be covered in a separate article.</p>
+<hr>
+<h2 id="几处口径"><a href="#几处口径" class="headerlink" title="Several sources"></a>Several sources</h2><ul>
+<li>1 December: Statements such as ‘does not recall’ in the House of Representatives originated from a press release issued by the Republican majority and do not constitute the full official transcript.</li>
+<li>S.6088: Visa refusals and the New Year’s Day entry into force have been approved by PBS/AP; the specific combinations of fine multipliers are summarised by the self-regulatory organisation.</li>
+<li>Tom’s Hardware incorrectly listed 512 Dell models <code>H8000</code>, as verified by *The Straits Times* as <code>H800</code>; $323.68 million ($323.68M) is the theoretical upper limit.</li>
+<li>The figure of $250 billion for SpaceX comes from an anonymous source cited by the NYT; the ANT share capital figure is extrapolated from data as at 21 November; the trade truce, the Ministry of Commerce investigation and the 10-year US Treasury yield of 5.02 per cent–5.04 per cent are taken from public summaries.</li>
+</ul>
+<h3 id="主要来源"><a href="#主要来源" class="headerlink" title="Main sources"></a>Main sources</h3><ul>
+<li><a class="link" target="_blank" rel="noopener" href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">Federal Reserve (9 December): FOMC Statement<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>｜<a class="link" target="_blank" rel="noopener" href="https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm">SEP Forecast Table<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li><a class="link" target="_blank" rel="noopener" href="https://foreignaffairs.house.gov/news/press-releases/top-five-takeaways-from-jensen-huang-s-transcribed-interview-with-the-house-foreign-affairs-committee">House Foreign Affairs (12-01): Key points from Huang Renxun’s questioning<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li><a class="link" target="_blank" rel="noopener" href="https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him">PBS / AP (27 December): Trump refuses to sign but allows S.6088 to become law<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>｜<a class="link" target="_blank" rel="noopener" href="https://www.pbs.org/newshour/politics/watch-live-lutnick-faces-senate-questioning-on-oversight-of-nvidia-chip-exports-to-china">(12–17) Lutnick hearing<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li><a class="link" target="_blank" rel="noopener" href="https://www.singaporelawwatch.sg/Headlines/megaspeed-handed-2-charges-over-crime-benefits-involving-us16184-million">Singapore Law Watch / Straits Times (29 December): Two charges against Megaspeed<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li><a class="link" target="_blank" rel="noopener" href="https://www.fool.com/investing/2026/12/28/nvidia-stock-is-down-41-from-its-peak-here-s-the-price-i-d-start-buying-more/">The Motley Fool (28 December): NVDA share price and SpaceX reports<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a>｜<a class="link" target="_blank" rel="noopener" href="https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/">METR (12–22): Anthropic Evaluation<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+</ul>
+<p><em>The article does not assert that all allegations have been clearly defined; the scenario probabilities and valuation extrapolations are conditional judgements based on publicly available information as at 29 December 2026 and do not constitute investment advice.</em></p>
+<p><em>Cover image:<a class="link" target="_blank" rel="noopener" href="https://www.pexels.com/photo/close-up-photo-of-wooden-gavel-5668473/">Close-up Photo of Wooden Gavel<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a> — Photo by Sora Shimazaki on Pexels (licensed for free commercial use)</em></p>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>Title:</strong> The bill comes into force even without a signature, and legal proceedings are first initiated in Singapore: following the expiry of NVIDIA’s political guarantee</li>
+        <li><strong>Author:</strong> AdenXie</li>
+        <li><strong>Created at
+                :</strong> 2026-12-29 09:00:00</li>
+        
+            <li>
+                <strong>Updated at
+                    :</strong> 2026-12-29 09:00:00
+            </li>
+        
+        <li>
+            <strong>Link:</strong> https://blog.adenxie.com.cn/2026/12/29/2026-12-29-law-court-rate-hike/
+        </li>
+        <li>
+            <strong>
+                License:
+            </strong>
+            
+
+            
+                This work is licensed under <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a>.
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/Anthropic/">#Anthropic</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E7%BE%8E%E8%81%94%E5%82%A8/">#Federal Reserve</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/AI-%E8%B5%84%E6%9C%AC%E5%BC%80%E6%94%AF/">#AI Capital Expenditure</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E7%BE%8E%E5%9B%BD%E6%94%BF%E6%B2%BB/">#US Politics</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E8%8B%B1%E4%BC%9F%E8%BE%BE/">#NVIDIA</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6/">#Export Controls</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+  <div class="recommended-article px-2 sm:px-6 md:px-8">
+   <div class="recommended-desktop">
+    <div class="recommended-article-header text-xl md:text-3xl font-bold mt-10">
+     <i aria-hidden="true"></i><span>Recommended reading</span>
+    </div>
+    <div class="recommended-article-group"><a class="recommended-article-item" href="/2026/11/13/2026-11-13-jensen-huang-resignation-political-guarantor/" title="Jensen Huang’s resignation: NVIDIA has lost not just its CEO, but the political guarantor of its China policy" rel="bookmark">
+  <img src="https://images.pexels.com/photos/4508751/pexels-photo-4508751.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="Jensen Huang’s resignation: NVIDIA has lost not just its CEO, but the political guarantor of its China policy" class="!max-w-none">
+  <span class="title">Jensen Huang’s resignation: NVIDIA has lost not just its CEO, but the political guarantor of its China policy</span>
+</a><a class="recommended-article-item" href="/2026/11/21/2026-11-21-two-checkpoints-demand-alive-bill-arrives/" title="The answer to the two test cases: demand is still there, but the bills have arrived too" rel="bookmark">
+  <img src="https://images.pexels.com/photos/590022/pexels-photo-590022.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="The answer to the two test cases: demand is still there, but the bills have arrived too" class="!max-w-none">
+  <span class="title">The answer to the two test cases: demand is still there, but the bills have arrived too</span>
+</a><a class="recommended-article-item" href="/2026/11/08/2026-11-08-three-pricings-crash-payrolls-nvidia/" title="Three Key Price Moves This Week: The Plunge, the Non-Farm Payrolls Report, and the Link to Nvidia" rel="bookmark">
+  <img src="https://images.pexels.com/photos/210607/pexels-photo-210607.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="Three Key Price Moves This Week: The Plunge, the Non-Farm Payrolls Report, and the Link to Nvidia" class="!max-w-none">
+  <span class="title">Three Key Price Moves This Week: The Plunge, the Non-Farm Payrolls Report, and the Link to Nvidia</span>
+</a></div>
+   </div>
+   <div class="recommended-mobile">
+   <div class="recommended-article-header text-xl md:text-3xl font-bold mt-10">
+     <i aria-hidden="true"></i><span>Recommended reading</span>
+   </div>
+   <div class="recommended-article-group"><a class="recommended-article-item" href="/2026/11/13/2026-11-13-jensen-huang-resignation-political-guarantor/" title="Jensen Huang’s resignation: NVIDIA has lost not just its CEO, but the political guarantor of its China policy" rel="bookmark">
+  <img src="https://images.pexels.com/photos/4508751/pexels-photo-4508751.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="Jensen Huang’s resignation: NVIDIA has lost not just its CEO, but the political guarantor of its China policy" class="!max-w-none">
+  <span class="title">Jensen Huang’s resignation: NVIDIA has lost not just its CEO, but the political guarantor of its China policy</span>
+</a><a class="recommended-article-item" href="/2026/11/21/2026-11-21-two-checkpoints-demand-alive-bill-arrives/" title="The answer to the two test cases: demand is still there, but the bills have arrived too" rel="bookmark">
+  <img src="https://images.pexels.com/photos/590022/pexels-photo-590022.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600&amp;h=900&amp;fit=crop" alt="The answer to the two test cases: demand is still there, but the bills have arrived too" class="!max-w-none">
+  <span class="title">The answer to the two test cases: demand is still there, but the bills have arrived too</span>
+</a></div>
+   </div>
+  </div>
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="prev" rel="prev" href="/2026/12/29/2026-12-29-daily-brief/">
+					<span class="left arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-left"></i>
+					</span>
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">Daily Briefing | 29 December 2026: OECD raises global growth forecast for 2026; China concludes investigation into US trade barriers; and the far-reaching impact of Nvidia’s 2026 AI investment surge</span>
+						<span class="post-nav-item">Prev posts</span>
+					</span>
+				</a>
+			</div>
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/12/28/2026-12-28-daily-brief/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">Daily Briefing | 28 December 2026: China’s Ministry of Commerce completes investigation into US trade barriers; Bank of Israel Governor Amir Yanlon announces early resignation; and a preview of the Federal Reserve’s end-of-year meeting minutes</span>
+						<span class="post-nav-item">Next posts</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+<div class="twikoo-container">
+  <div id="twikoo-comment" style="min-height:220px" data-env="https://twikoo-six-weld.vercel.app" data-region=""></div>
+</div>
+
+
+        
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">On this page</div>
+		<div class="page-title">The bill comes into force even without a signature, and legal proceedings are first initiated in Singapore: following the expiry of NVIDIA’s political guarantee</div>
+		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E3%80%87%E3%80%81%E4%B8%89%E6%9D%A1%E6%9D%A1%E4%BB%B6%E5%BC%80%E5%A5%96%EF%BC%9A%E8%BF%87%E4%BA%86%E6%9C%80%E7%83%AD%E7%9A%84%E9%82%A3%E6%9D%A1%EF%BC%8C%E7%82%B8%E4%BA%86%E6%9C%80%E7%A1%AC%E7%9A%84%E4%B8%A4%E6%9D%A1"><span class="nav-text">0. Three-line win: Passed the hottest line, hit the two hardest lines</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%9B%BD%E4%BC%9A%E5%85%A8%E7%A5%A8%E5%B0%81%E9%97%A8%EF%BC%8C%E6%94%BF%E6%B2%BB%E6%8B%85%E4%BF%9D%E5%A4%B1%E7%81%B5"><span class="nav-text">I. Parliament unanimously blocked the move; political guarantees failed</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%90%AC%E8%AF%81%E4%BA%92%E7%9B%B8%E7%94%A9%E9%94%85%EF%BC%8C%E8%B5%B7%E8%AF%89%E5%85%88%E5%9C%A8%E6%96%B0%E5%8A%A0%E5%9D%A1%E8%90%BD%E5%9C%B0"><span class="nav-text">II. Blame-shifting at the hearing; the lawsuit was first filed in Singapore</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E7%BE%8E%E8%81%94%E5%82%A8%E5%8F%8D%E5%8A%A0%E6%81%AF-25bp%EF%BC%8C%E7%AE%97%E8%B4%A6%E9%97%A8%E6%A7%9B%E5%86%8D%E6%8A%AC%E4%B8%80%E6%A0%BC"><span class="nav-text">III. The Federal Reserve reverses its 25bp rate hike, raising the bar for profit-taking once again</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%B8%82%E5%9C%BA%E7%94%A8%E4%B8%A4%E5%8F%AA%E8%82%A1%E7%A5%A8%E5%86%99%E4%B8%8B%E5%88%A4%E5%86%B3%EF%BC%9AANT-%E7%BF%BB%E5%80%8D%EF%BC%8CNVDA-%E8%B7%8C-41-7"><span class="nav-text">IV. The market delivered its verdict on two shares: ANT doubled in value, whilst NVDA fell by 41.7 per cent</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E6%83%85%E6%99%AF%E8%BF%AD%E4%BB%A3%EF%BC%9A42-40-18-%E2%86%92-35-43-22"><span class="nav-text">V. Scenario iterations: 42/40/18 → 35/43/22</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%87%A0%E5%A4%84%E5%8F%A3%E5%BE%84"><span class="nav-text">Several sources</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BB%E8%A6%81%E6%9D%A5%E6%BA%90"><span class="nav-text">Main sources</span></a></li></ol></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+            <div class="customize-info my-1">Write down your real experiences while retaining the edges of your viewpoints.</div>
+        
+        <div class="text-center">
+            ©
+            
+              <span>2021</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-bolt" style="color: #F2E94E"></i>&nbsp;&nbsp;<a href="/">AdenXie</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        162 posts in total
+                    </span>
+                    
+                        <span>
+                            462.8k words in total
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script="" src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">VISITOR COUNT</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">TOTAL PAGE VIEWS</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">POWERED BY <!--?xml version="1.0" encoding="utf-8"?--><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"></path></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a></span>
+            <span class="text-sm lg:block">THEME&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                Blog up for <span class="odometer" id="runtime_days"></span> days <span class="odometer" id="runtime_hours"></span> hrs <span class="odometer" id="runtime_minutes"></span> Min <span class="odometer" id="runtime_seconds"></span> Sec
+            </div>
+        
+        
+            <script data-swup-reload-script="">
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+                
+
+                    
+                        <script data-swup-reload-script="" src="/js/cyber-weather.js" defer=""></script>
+                    
+        
+                
+
+                    
+                        <script data-swup-reload-script="" src="/js/cyber-exchange.js" defer=""></script>
+                    
+        
+                
+
+                    
+                        <script data-swup-reload-script="" src="/js/scene-loader.js" defer=""></script>
+                    
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog "></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="Image viewer">
+	<button class="image-viewer-close" type="button" aria-label="Close">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="Prev">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="Close">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="Next">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Search..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+	<div id="aplayer"></div>
+
+<script src="/js/build/libs/APlayer.min.js"></script>
+
+
+<script src="/js/build/plugins/aplayer.js"></script>
+
+
+	
+
+
+</body></html>
