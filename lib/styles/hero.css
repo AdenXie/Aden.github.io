@@ -94,6 +94,17 @@ html .home-banner-container .social-contacts {
   .home-banner-actions [data-mi] i {transition:translate .3s var(--mi-curve)}
   .home-banner-actions [data-mi]:hover i{translate:0 3px}
   .home-banner-actions [data-mi]:active{transition-duration:var(--mi-press);scale:.96}
+  @supports ((animation-timeline: view()) and (animation-range: exit)) {
+    @keyframes aden-hero-exit {
+      from { opacity: 1; translate: 0 0; }
+      to { opacity: 0.15; translate: 0 -18px; }
+    }
+    .home-banner-container .description {
+      animation: aden-hero-exit auto linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 85%;
+    }
+  }
 }
 
 .home-banner-container .social-contacts { border-radius:var(--mi-radius);corner-shape:superellipse(1.42); }

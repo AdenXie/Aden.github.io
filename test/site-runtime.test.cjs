@@ -37,3 +37,87 @@ test('retry delay resolves immediately when navigation cancels it', async () => 
   const pending = h.api.delay(10000, controller.signal);
   controller.abort(); await pending;
 });
+
+test('same-page anchor clicks intercept in capture phase, stop APlayer/Swup collisions, and focus after scroll settles', async () => {
+  const document = new EventTarget();
+  const window = new EventTarget();
+  const scrollCalls = [];
+  const pushed = [];
+  let focused = null;
+  const attrs = new Map();
+  const target = {
+    isConnected: true,
+    getBoundingClientRect: () => ({ top: 1131 }),
+    hasAttribute: k => attrs.has(k),
+    setAttribute: (k, v) => attrs.set(k, v),
+    focus: opts => { focused = opts; },
+  };
+  const link = {
+    getAttribute: k => (k === 'href' ? '#home-articles' : null),
+    hasAttribute: () => false,
+    closest: sel => (sel === 'a[href]' ? link : null),
+  };
+  const location = { href: 'https://blog.adenxie.com.cn/', origin: 'https://blog.adenxie.com.cn', pathname: '/', search: '', hash: '' };
+  const history = { state: { source: 'swup' }, pushState: (...args) => { pushed.push(args); location.hash = '#home-articles'; } };
+  Object.assign(document, {
+    readyState: 'complete',
+    hidden: false,
+    documentElement: { scrollHeight: 6000 },
+    querySelector: () => null,
+    getElementById: id => (id === 'home-articles' ? target : null),
+  });
+  let resolveScroll;
+  Object.assign(window, {
+    scrollY: 0,
+    innerHeight: 800,
+    matchMedia: () => ({ matches: false }),
+    scrollTo: opts => {
+      scrollCalls.push(opts);
+      return new Promise(r => { resolveScroll = r; });
+    },
+  });
+  const context = vm.createContext({
+    window,
+    document,
+    location,
+    history,
+    URL,
+    AbortController,
+    console,
+    getComputedStyle: () => ({ scrollMarginTop: '84px' }),
+    requestAnimationFrame: fn => fn(),
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+  });
+  vm.runInContext(fs.readFileSync('source/js/site-runtime.js', 'utf8'), context);
+
+  let prevented = false, stopped = false;
+  const clickEvent = new Event('click', { cancelable: true });
+  Object.defineProperties(clickEvent, {
+    button: { value: 0 },
+    metaKey: { value: false },
+    ctrlKey: { value: false },
+    shiftKey: { value: false },
+    altKey: { value: false },
+    target: { value: link },
+    defaultPrevented: { get: () => prevented },
+  });
+  clickEvent.preventDefault = () => { prevented = true; };
+  clickEvent.stopPropagation = () => { stopped = true; };
+  document.dispatchEvent(clickEvent);
+
+  assert.equal(prevented, true);
+  assert.equal(stopped, true);
+  assert.equal(pushed.length, 1);
+  assert.equal(pushed[0][2], '/#home-articles');
+  assert.equal(scrollCalls.length, 1);
+  assert.equal(scrollCalls[0].top, 1047);
+  assert.equal(scrollCalls[0].behavior, 'smooth');
+  assert.equal(focused, null, 'focus waits until smooth scroll completes');
+  resolveScroll();
+  await new Promise(r => setImmediate(r));
+  assert.equal(focused?.preventScroll, true);
+  assert.equal(attrs.get('tabindex'), '-1');
+});

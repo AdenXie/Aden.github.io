@@ -295,6 +295,86 @@
     });
   };
   bind(window.swup);
+  // Own same-page hash scrolling in capture phase so APlayer's bundled smoothscroll
+  // polyfill (target phase, location.replace snap) and SwupScrollPlugin (bubble phase,
+  // competing rAF loop) never fight over #home-articles or other in-page anchors.
+  let anchorScrollId = 0;
+  const resolveAnchor = hash => {
+    const raw = String(hash || '').replace(/^#/, '');
+    if (!raw) return null;
+    try {
+      const decoded = decodeURIComponent(raw);
+      return document.getElementById(decoded) || document.getElementById(raw) || document.getElementsByName?.(decoded)?.[0] || null;
+    } catch {
+      return document.getElementById(raw);
+    }
+  };
+  const scrollWindowAsync = (top, reduce) => {
+    const behavior = reduce ? 'instant' : 'smooth';
+    const alreadyThere = Math.abs((window.scrollY || 0) - top) < 2;
+    const result = window.scrollTo({ top, behavior });
+    if (reduce || alreadyThere) return Promise.resolve();
+    if (result && typeof result.then === 'function') return result;
+    return new Promise(resolve => {
+      let timer;
+      const finish = () => {
+        clearTimeout(timer);
+        window.removeEventListener('scrollend', finish);
+        window.removeEventListener('scroll', onScroll);
+        resolve();
+      };
+      const onScroll = () => {
+        clearTimeout(timer);
+        timer = setTimeout(finish, 120);
+      };
+      window.addEventListener('scrollend', finish, { once: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
+      timer = setTimeout(finish, 120);
+    });
+  };
+  const scrollToAnchorTarget = (target, { defaultOffset = 84, focus = true } = {}) => {
+    if (!target) return Promise.resolve();
+    const scrl = window.swup?.findPlugin?.('SwupScrollPlugin')?.scrl;
+    if (scrl?._raf && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(scrl._raf);
+      scrl._raf = null;
+    }
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const margin = parseFloat(typeof getComputedStyle === 'function' ? getComputedStyle(target).scrollMarginTop : '') || defaultOffset;
+    const doc = document.documentElement;
+    const maxScroll = Math.max(0, (doc?.scrollHeight || 0) - (window.innerHeight || 0));
+    const rawTop = Math.round(target.getBoundingClientRect().top + (window.scrollY || 0) - margin);
+    const top = Math.min(maxScroll, Math.max(0, rawTop));
+    const scrollId = ++anchorScrollId;
+    return scrollWindowAsync(top, reduce).then(() => {
+      if (scrollId !== anchorScrollId || !focus || target.isConnected === false) return;
+      if (!target.hasAttribute?.('tabindex')) target.setAttribute?.('tabindex', '-1');
+      target.setAttribute?.('data-aden-anchor-focus', '');
+      target.focus?.({ preventScroll: true });
+    });
+  };
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target?.closest?.('a[href]');
+    if (!link || link.closest('.aden-toc-sheet') || link.hasAttribute('download')) return;
+    const linkTarget = link.getAttribute('target');
+    if (linkTarget && linkTarget !== '_self') return;
+    const rawHref = link.getAttribute('href');
+    if (!rawHref || rawHref === '#') return;
+    let url;
+    try { url = new URL(rawHref, location.href); } catch { return; }
+    if (!url.hash || url.hash === '#' || url.origin !== location.origin) return;
+    const cleanPath = p => p.replace(/\/index\.html$/, '/');
+    if (cleanPath(url.pathname) !== cleanPath(location.pathname) || url.search !== location.search) return;
+    const target = resolveAnchor(url.hash);
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (location.hash !== url.hash && typeof history?.pushState === 'function') {
+      history.pushState(history.state, '', url.pathname + url.search + url.hash);
+    }
+    scrollToAnchorTarget(target);
+  }, true);
   // Site terminal (terminal.js and css/terminal.css, versioned on <body> by optimize-site): loaded on
   // first use. The backquote key (~ with Shift) opens it outside text fields; so does any
   // [data-terminal-open] control, such as the dock's settings item and the footer hint.
@@ -752,9 +832,7 @@
             const heading = headingOf(link);
             closeSheet(false);
             if (!heading) return;
-            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({ top: heading.getBoundingClientRect().top + window.scrollY - 76, behavior: reduce ? 'auto' : 'smooth' });
-            heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true });
+            scrollToAnchorTarget(heading, { defaultOffset: 76 });
           });
           sheet.querySelector('.aden-toc-close').addEventListener('click', () => closeSheet());
           backdrop.addEventListener('click', () => closeSheet());

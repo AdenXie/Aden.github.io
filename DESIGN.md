@@ -172,6 +172,28 @@ Use a button for a command and a link for a destination. Set `data-mi` to `prima
 
 Use a 4px inset with an 18px outside curve and a 14px inside curve. Press in 85ms and release in 320ms. Moving selectors use the shared spring with 0.32s response and 0.8 damping. Preserve native focus, disabled states, touch targets and reduced motion. Keep heatmap cells, slider thumbs and map data at their functional shapes.
 
+#### Reusable CSS tokens (`lib/styles/mi-ui.css`)
+
+| Token | Dark value | Light value | Usage |
+| --- | --- | --- | --- |
+| `--mi-radius` / `--mi-inset` / `--mi-inner` | `18px` / `4px` / `14px` | Same | Outer panel & control radius (`corner-shape: superellipse(1.42)`), track inset, and nested inner radius. |
+| `--mi-panel` | `#1b1e25` | `#fafbfc` | Solid floating dialogs, popovers, trays, and toasts (no `backdrop-filter`). |
+| `--mi-field` / `--mi-over` | `#ffffff0f` / `#ffffff18` | `#181b240d` / `#14192213` | Subdued interactive control fill and hover fill inside a solid surface. |
+| `--mi-selected` | `#42464e` | `white` | Elevated active thumb inside `.mi-segments` and secondary hover fill. |
+| `--mi-fg` / `--mi-muted` | `#f4f6f9` / `#bdc3ce` | `#171b22` / `#525a67` | Primary and secondary foreground text on Miuix surfaces. |
+| `--mi-accent` / `--mi-ink` / `--mi-info` | `#f2e94e` / `#151916` / `#18d5e8` | Same (text accents use `--aden-signal` / `--aden-cyan`) | Primary yellow CTA fill, dark ink on yellow, and telemetry focus/progress accent. |
+| `--mi-lift` | `0 5px 12px #0002, 0 16px 42px #0003` | `0 3px 12px #1420390a, 0 14px 34px #14203921` | Elevation shadow for floating trays, dialogs, and popovers. |
+| `--mi-press` / `--mi-release` / `--mi-fade` / `--mi-curve` | `85ms` / `320ms` / `160ms` / `cubic-bezier(.22,1.24,.35,1)` | Same | Global press-in, spring release / popover entry, hover fade, and overshoot easing. |
+
+#### Drop-in primitives for new pages
+
+| Pattern | Markup | Notes |
+| --- | --- | --- |
+| Primary / secondary / icon button | `<button type="button" data-mi="primary\|secondary\|icon">` (or `<a href="..." data-mi="...">`) | Automatically gets `44px` hit target, `--mi-radius` squircle, `--aden-cyan` focus ring, and global press rebound (`85ms` in / `320ms` out). Do not add per-button `:active` scaling or `backdrop-filter`. |
+| Floating tray / menu | `<div class="mi-tray">...</div>` | Solid `--mi-panel` container with `--mi-lift` shadow and `4px` inset; child interactive controls automatically take `--mi-inner` (`14px`). |
+| Segmented control (zero-JS) | `<div class="mi-segments" role="group" aria-label="..."><button type="button" aria-pressed="true">...</button><button type="button" aria-pressed="false">...</button></div>` (or `[data-mi-segments]` / `<a aria-current="page">`) | `lib/ui-controls.js` automatically detects every `.mi-segments` / `[data-mi-segments]` (including multiple or async tracks on one page), injects `<i class="mi-thumb" aria-hidden="true">`, and animates spring movement on hover, focus, click, resize, and `aria-*` updates. |
+| Functional data controls | Heatmaps, map/globe pins, range sliders | Keep functional shapes (e.g. `28%` cells, circular thumbs, `2px` pins) and avoid applying button press scaling or decorative hover fills. |
+
 ### Reading and navigation
 
 Reserve space for the complete quote during typing. Show the full quote under reduced motion. Place the first action under the title and use a separate social group. Weather and exchange summaries open in place, with stale pricing identified before expansion. During long reads the desktop AI field compacts to a launcher. On phones a single button restores the toolbar. Keep the full toolbar available during editing, active answers and menus.

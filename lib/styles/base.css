@@ -380,6 +380,37 @@ html[lang^="en"] .home-banner-container .aden-read-route {
   scroll-margin-top: 84px;
 }
 
+/* Keep document flow height stable when the fixed header shrinks on scroll (prevents mid-scroll reflow and anchor offset drift). */
+html body .page-container .main-content-container,
+html body.navbar-shrink .page-container .main-content-container {
+  padding-top: 70px;
+  transition: none;
+}
+
+@media (max-width: 768px) {
+  html body .page-container .main-content-container,
+  html body.navbar-shrink .page-container .main-content-container {
+    padding-top: 63px;
+  }
+}
+
+@media (max-width: 640px) {
+  html body .page-container .main-content-container,
+  html body.navbar-shrink .page-container .main-content-container {
+    padding-top: 56px;
+  }
+}
+
+[data-aden-anchor-focus]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+[data-aden-anchor-focus]:focus-visible {
+  outline: 2px solid var(--aden-cyan);
+  outline-offset: 4px;
+  border-radius: var(--mi-radius, 18px);
+}
+
 .home-banner-actions .home-project-link {
   display: inline-flex;
   min-height: 52px;
