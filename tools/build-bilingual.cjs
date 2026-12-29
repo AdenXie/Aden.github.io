@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const cheerio = require('cheerio');
 const acorn = require('acorn');
 const deepl = require('./lib/deepl-translation.cjs');
+const { readSiteConfig, writeSiteConfig } = require('./lib/site-config.cjs');
 const ROOT = path.resolve(process.env.BILINGUAL_ROOT || path.join(__dirname, '..'));
 const PUBLIC = path.resolve(process.env.BILINGUAL_PUBLIC || path.join(ROOT, 'public'));
 const ENGLISH_THEME = path.resolve(process.env.BILINGUAL_ENGLISH_THEME || path.join(ROOT, '.english-theme'));
@@ -95,22 +96,19 @@ function decorate($, original, english, available) {
       const src = $(el).attr('src');
       if (['/js/cyber-weather.js', '/js/cyber-exchange.js', '/js/world-time.js'].includes(src)) $(el).attr('src', '/en' + src);
     });
-    $('script:not([src])').each((_, el) => {
-      // Theme's generated search configuration must load the English index.
-      el.children?.forEach(n => { if (n.type === 'text') n.data = n.data.replace(/(["'])search\.xml\1/g, '"en/search.xml"').replace(/"language":"zh-CN"/g, '"language":"en"'); });
-      el.children?.forEach(n => {
-        if (n.type !== 'text') return;
-        n.data = n.data.replace(/window\.theme\s*=\s*(\{[^\n]*\});/, (match, json) => {
-          const theme = JSON.parse(json);
-          if (theme.home_banner?.subtitle) {
-            theme.home_banner.subtitle.text = ['Technology, experience and independent thinking', 'Real experiences. A personal perspective.'];
-            // English is a local selection, not a Hitokoto v1 category. Never request the mixed feed here.
-            theme.home_banner.subtitle.hitokoto = { enable: true, show_author: true };
-          }
-          return `window.theme = ${JSON.stringify(theme)};`;
-        });
-      });
-    });
+    const siteConfig = readSiteConfig($);
+    if (siteConfig) {
+      if (siteConfig.config) {
+        siteConfig.config.language = 'en';
+        if (siteConfig.config.path) siteConfig.config.path = 'en/search.xml';
+      }
+      if (siteConfig.theme?.home_banner?.subtitle) {
+        siteConfig.theme.home_banner.subtitle.text = ['Technology, experience and independent thinking', 'Real experiences. A personal perspective.'];
+        // English is a local selection, not a Hitokoto v1 category. Never request the mixed feed here.
+        siteConfig.theme.home_banner.subtitle.hitokoto = { enable: true, show_author: true };
+      }
+      writeSiteConfig($, siteConfig);
+    }
     const notice = $('<p class="aden-translation-notice">Automatically translated. <a>Read the Chinese original</a>.</p>');
     notice.find('a').attr('href', original);
     const content = $('.article-content, .post-content, .home-content-container').first();

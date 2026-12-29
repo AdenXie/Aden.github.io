@@ -124,6 +124,10 @@ const ensureSearchPath = () => {
                 </div>`, `                <button type="button" class="icon-item navbar-bar" aria-label="${label('菜单', 'Menu')}" aria-controls="navbar-drawer" aria-expanded="false"><span class="navbar-bar-middle"></span></button>`);
   replace('layout/components/header/navbar.ejs', '    <div class="navbar-drawer h-dvh', '    <div id="navbar-drawer" class="navbar-drawer h-dvh');
   replace('source/css/layout/_partials/navbar.styl', '          margin-left 12px\n          width 20px\n          height 20px', '          margin-left 0\n          width var(--aden-control-height)\n          height var(--aden-control-height)');
+  // Persist the language-invariant hero background and WebGL sky stage across Swup home locale switches.
+  replace('layout/pages/home/home-banner.ejs', '<div class="home-banner-background transition-fade fixed', '<div data-swup-persist="home-background" class="home-banner-background transition-fade fixed');
+  replace('layout/pages/home/home-banner.ejs', '<div class="home-banner-background transition-fade absolute', '<div data-swup-persist="home-background" class="home-banner-background transition-fade absolute');
+  replace('layout/pages/home/home-banner.ejs', '    <div class="content mt-8 flex flex-col justify-center items-center transition-fade-down">', '    <div class="aden-sky-stage" data-swup-persist="home-sky"></div>\n    <div class="content mt-8 flex flex-col justify-center items-center transition-fade-down">');
   // The hero's bottom control is a link to the post list: a native link works with the keyboard,
   // with Swup, and with no script, and its text says where it goes.
   replace('layout/pages/home/home-banner.ejs', `                <div class="<%- display %> p-3 bg-gray-300/50 dark:bg-gray-500/40 backdrop-blur-lg border border-white/20 dark:border-gray-500/30 group rounded-full cursor-pointer flex justify-center items-center aspect-square h-full shadow-redefine-flat hover:shadow-redefine-flat-hover transition-shadow" onclick="scrollToMain()" >
@@ -144,6 +148,20 @@ const ensureSearchPath = () => {
                                         <i class="<%= icon %> fa-fw fa-lg"></i>`, `                                    <a target="_blank" href="<%- resolvedUrl %>" aria-label="<%= name || url %>">
                                         <i class="<%= icon %> fa-fw fa-lg" aria-hidden="true"></i>`);
   fs.copyFileSync(path.join(ROOT, 'lib/theme/twikoo.ejs'), path.join(target, 'layout/components/comments/twikoo.ejs'));
+  // Emit theme and locale settings as a structured JSON data block plus a one-line synchronous bootstrap.
+  replace('scripts/config-export.js', `  return \`<script id="hexo-configurations">
+    window.config = \${JSON.stringify(hexo_config)};
+    window.theme = \${JSON.stringify(theme_config)};
+    window.lang_ago = \${JSON.stringify(languageContent["ago"])};
+    window.i18n = \${JSON.stringify(languageContent)};
+    window.data = \${JSON.stringify(data_config)};
+  </script>\`;`, `  return require("../../../tools/lib/site-config.cjs").renderSiteConfigScripts({
+    config: hexo_config,
+    theme: theme_config,
+    lang_ago: languageContent["ago"],
+    i18n: languageContent,
+    data: data_config,
+  });`);
   // Keep the complete upstream source in the generated theme; bundle only its entry graph.
   await build({ entryPoints: [path.join(target, 'source/js/main.js')], outfile: path.join(target, 'source/js/build/main.js'), bundle: true, minify: true, format: 'esm', target: 'es2020' });
   await build({ entryPoints: [path.join(target, 'source/js/plugins/aplayer.js')], outfile: path.join(target, 'source/js/build/plugins/aplayer.js'), minify: true, target: 'es2020' });

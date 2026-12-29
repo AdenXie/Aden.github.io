@@ -103,15 +103,17 @@ export function mountFigures(container, celestial, camera, segments, signal) {
   let layer, pointer;
   const leave = () => { pointer = null; };
   const reset = () => { leave(); layer?.reset(); };
-  container.addEventListener('pointermove', e => {
-    if (!enabled.matches || e.pointerType !== 'mouse' ||
-        e.target.closest('a, button, .description, .social-contacts')) return leave();
+  window.addEventListener('pointermove', e => {
+    const host = container.closest('.home-banner-container') || container;
+    const target = e.target instanceof Element ? e.target : null;
+    if (!enabled.matches || e.pointerType !== 'mouse' || !target || !host.contains(target) ||
+        target.closest('a, button, .description, .social-contacts')) return leave();
     const rect = container.getBoundingClientRect();
     pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top, w: rect.width, h: rect.height };
     layer ??= createLayer(container, celestial, camera, segments);
   }, { passive: true, signal });
-  container.addEventListener('pointerleave', leave, { signal });
-  container.addEventListener('pointercancel', leave, { signal });
+  document.documentElement.addEventListener('pointerleave', leave, { signal });
+  window.addEventListener('pointercancel', leave, { signal });
   window.addEventListener('blur', leave, { signal });
   window.addEventListener('scroll', leave, { passive: true, signal });
   window.addEventListener('resize', reset, { signal });

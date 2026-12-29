@@ -69,6 +69,17 @@ function checkOutput(directory = 'public') {
     const copyright = $('.article-copyright-info-container').not('[data-aden-custom-license]');
     if (copyright.length) assert(!/版权所有 © AdenXie，禁止转载。|All Rights Reserved © AdenXie/.test(copyright.text()), `${file}: stale all-rights-reserved notice`);
     assert.equal($('link[rel="preconnect"][href="https://cdn-file.hyperos.mi.com"][crossorigin]').length, 1, `${file}: missing font preconnect`);
+    const configScripts = $('script#aden-site-config[type="application/json"]');
+    assert.equal(configScripts.length, 1, `${file}: expected one structured #aden-site-config block`);
+    assert.equal($('script#aden-site-config').length, 1, `${file}: unexpected untyped or duplicate #aden-site-config`);
+    assert.equal($('script#hexo-configurations').length, 1, `${file}: expected one #hexo-configurations bootstrap script`);
+    const rawSiteConfig = configScripts.text();
+    assert(!rawSiteConfig.includes('<'), `${file}: unescaped "<" in #aden-site-config`);
+    const siteConfig = JSON.parse(rawSiteConfig);
+    const htmlLang = $('html').attr('lang');
+    assert.equal(siteConfig.config?.language, htmlLang, `${file}: config.language must match <html lang>`);
+    assert.equal(siteConfig.config?.path, htmlLang?.startsWith('en') ? 'en/search.xml' : 'search.xml', `${file}: unexpected config.path`);
+    assert.equal(siteConfig.theme?.navbar?.search?.preload, false, `${file}: search preload must be false`);
     assert(!/"preload":true/.test($.html()), `Eager search in ${file}`);
     if (!$('#world-time').length) assert.equal($('script[src*="/world-time.js"]').length, 0);
     // Chat: one field per page, assets deferred until it is used, no trace of the retired page.
@@ -103,6 +114,8 @@ function checkOutput(directory = 'public') {
     assert.equal($('.markdown-body > table:not(.not-markdown)').length, 0, `${file}: article table without scroll frame`);
     // Later home pages keep only the blurred fixed background, without the banner itself.
     if ($('.home-banner-container').length) {
+      assert.equal($('.home-banner-background[data-swup-persist="home-background"]').length, 1, `${file}: persistent home background`);
+      assert.equal($('.home-banner-container > .aden-sky-stage[data-swup-persist="home-sky"]').length, 1, `${file}: persistent home sky stage`);
       const english = $('html').attr('lang')?.startsWith('en');
       assert.equal($('.home-banner-actions .home-project-link').length, 1, file);
       assert.deepEqual($('.home-banner-actions .home-project-link').map((_, el) => $(el).attr('href')).get(),
@@ -111,6 +124,8 @@ function checkOutput(directory = 'public') {
         [english ? 'My homepage' : '我的主页'], file);
       assert.deepEqual($('.home-banner-actions .home-project-link').map((_, el) => $(el).attr('aria-label')).get(),
         [english ? 'Visit my homepage' : '访问我的主页'], file);
+    } else {
+      assert.equal($('[data-swup-persist="home-background"], [data-swup-persist="home-sky"]').length, 0, `${file}: unexpected home persistent container`);
     }
     // Keyboard entry points: the hero route, search and menu are real controls with names.
     if ($('.home-banner-container').length) {

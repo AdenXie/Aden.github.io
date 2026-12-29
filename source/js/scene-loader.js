@@ -35,8 +35,8 @@
     });
   }
   window.AdenScenes = true;
-  scene('sky', '.home-banner-container', '/js/scenes/sky.js');
+  scene('sky', '.aden-sky-stage', '/js/scenes/sky.js');
   // Saturn (scenes/saturn.js) is kept for later use and not mounted anywhere:
-  // scene('saturn', '.home-banner-container', '/js/scenes/saturn.js');
+  // scene('saturn', '.aden-sky-stage', '/js/scenes/saturn.js');
   scene('store', '.nf-container', '/js/scenes/store.js');
 })();

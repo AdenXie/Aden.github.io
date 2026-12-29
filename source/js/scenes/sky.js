@@ -277,9 +277,12 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
   // sprites are sized in screen pixels, so where each degree gets fewer pixels than on a
   // 1440x900 desktop (~13.6 per degree) they shrink and the dust thins out, keeping the
   // same density to the eye.
+  let lastW = 0, lastH = 0;
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h || (w === lastW && h === lastH)) return;
+    lastW = w;
+    lastH = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = camera.aspect >= 1 ? 66 : Math.min(100, 2 * Math.atan(Math.tan(27.5 * RAD) / camera.aspect) / RAD);

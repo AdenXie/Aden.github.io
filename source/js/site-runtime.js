@@ -251,26 +251,31 @@
   function enableLanguageSwitch() {
     document.querySelectorAll('.aden-language-switch a[lang]').forEach(link => link.removeAttribute('data-no-swup'));
   }
-  const homeParts = [
-    '#swup > .home-banner-container > .content',
-    '#swup > .main-content-container',
-    '#swup > .right-side-tools-container',
-    '#swup > .image-viewer-container',
-    '#swup > .search-pop-overlay'
-  ];
+  const siteConfigKeys = ['config', 'theme', 'lang_ago', 'i18n', 'data'];
+  const isPlainRecord = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
   function applyLocale(html) {
-    // Read only the JSON assignments emitted in Redefine's head. Never run
+    // Read only the structured JSON data block emitted in head. Never run
     // scripts from the fetched document to update the persistent theme.
-    const end = html.indexOf('</head>');
-    if (end < 0) throw new Error('Missing page head');
-    const head = new DOMParser().parseFromString(html.slice(0, end + 7), 'text/html').head;
-    const script = [...head.querySelectorAll('script:not([src])')].find(el => el.textContent.trimStart().startsWith('window.config ='));
+    const match = typeof html === 'string' ? /<\/head>/i.exec(html) : null;
+    if (!match) throw new Error('Missing page head');
+    const head = new DOMParser().parseFromString(html.slice(0, match.index + match[0].length), 'text/html').head;
+    const raw = head?.querySelector('script#aden-site-config[type="application/json"]')?.textContent;
+    if (!raw) throw new Error('Missing language configuration');
+    const parsed = JSON.parse(raw);
+    if (!isPlainRecord(parsed)) throw new Error('Invalid language configuration');
     const settings = {};
-    for (const [, key, value] of (script?.textContent || '').matchAll(/^\s*window\.(config|theme|lang_ago|i18n|data)\s*=\s*(\{.*\});\s*$/gm)) {
-      settings[key] = JSON.parse(value);
+    for (const key of siteConfigKeys) {
+      if (Object.prototype.hasOwnProperty.call(parsed, key)) {
+        if (!isPlainRecord(parsed[key])) throw new Error(`Invalid site configuration field: ${key}`);
+        settings[key] = parsed[key];
+      }
     }
-    if (!settings.config?.language || !settings.theme || !settings.i18n) throw new Error('Missing language configuration');
+    if (typeof settings.config?.language !== 'string' || !settings.config.language || !settings.theme || !settings.i18n) {
+      throw new Error('Missing language configuration');
+    }
     Object.assign(window, settings);
+    const liveConfig = document.getElementById?.('aden-site-config');
+    if (liveConfig) liveConfig.textContent = raw;
     document.documentElement.lang = settings.config.language;
     const meta = 'link[rel="canonical"],link[hreflang],meta[name="description"],meta[property^="og:"],meta[name^="twitter:"]';
     document.head.querySelectorAll(meta).forEach(el => el.remove());
@@ -281,20 +286,29 @@
     if (!swup?.hooks || bound === swup) return;
     bound = swup;
     enableLanguageSwitch();
-    const locales = new WeakSet(), homeLocales = new WeakSet();
+    const locales = new WeakSet();
     const briefSwitches = new WeakMap();
     const tabSwitches = new WeakMap();
+    const widgetPersistKey = widget => {
+      const host = widget.root?.closest?.('[data-swup-persist]');
+      const key = host?.getAttribute?.('data-swup-persist');
+      return key || null;
+    };
+    const persistedKeysIn = html => {
+      const keys = new Set();
+      if (typeof html !== 'string' || !html.includes('data-swup-persist')) return keys;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc?.querySelectorAll?.('[data-swup-persist]').forEach(el => {
+        const key = el.getAttribute?.('data-swup-persist');
+        if (key) keys.add(key);
+      });
+      return keys;
+    };
     swup.hooks.before('visit:start', visit => {
       const english = /^\/en(?:\/|$)/.test(new URL(visit.to.url, location.href).pathname);
       if (english !== document.documentElement.lang.startsWith('en')) {
         locales.add(visit);
         visit.animation.animate = false;
-        if (normalizeTabPath(visit.from.url) === '/' && normalizeTabPath(visit.to.url) === '/' &&
-            homeParts.every(selector => document.querySelector(selector))) {
-          // The background, WebGL canvas and sky controller never leave the DOM.
-          visit.containers = homeParts.slice();
-          homeLocales.add(visit);
-        }
         if (normalizeTabPath(visit.from.url) === normalizeTabPath(visit.to.url)) visit.scroll.reset = false;
         return;
       }
@@ -313,14 +327,41 @@
         tabSwitches.set(visit, { direction, exitPromise: slideTabPage(-36 * direction, false) });
       }
     });
+    const fallbackToFullNavigation = visit => {
+      const target = new URL((visit.to?.url || '/') + (visit.to?.hash || ''), location.href);
+      if (target.origin === location.origin && target.pathname === location.pathname && target.search === location.search) {
+        if (location.hash !== target.hash && typeof history !== 'undefined' && typeof history?.replaceState === 'function') {
+          history.replaceState(history.state, '', target.pathname + target.search + target.hash);
+        }
+        location.reload();
+        return;
+      }
+      location.replace(target.href);
+    };
     swup.hooks.before('content:replace', async (visit, { page }) => {
-      if (locales.has(visit)) applyLocale(page.html);
+      if (locales.has(visit)) {
+        try {
+          applyLocale(page?.html);
+        } catch (error) {
+          console.warn('[AdenSite] Locale update failed; falling back to full navigation:', error);
+          swup.classes?.clear?.();
+          fallbackToFullNavigation(visit);
+          // Swup v4 navigate.ts treats `if (!error) return;` as an intentional silent abort,
+          // skipping replaceContent/page:view without calling history.go(-1).
+          throw undefined;
+        }
+      }
       const change = briefSwitches.get(visit);
       const tab = tabSwitches.get(visit);
       if (change) await slideBrief(-24 * change.direction, false);
       else if (tab) await tab.exitPromise;
-      widgets.forEach((widget, name) => {
-        if (homeLocales.has(visit) && (name === 'sky' || name === 'page-scrollbar')) return;
+      let incomingPersisted = null;
+      widgets.forEach(widget => {
+        const key = widgetPersistKey(widget);
+        if (key) {
+          incomingPersisted ||= persistedKeysIn(page?.html);
+          if (incomingPersisted.has(key)) return;
+        }
         destroy(widget);
       });
     });
@@ -337,7 +378,7 @@
       }
       mountAll();
       if (locales.has(visit)) {
-        if (homeLocales.has(visit) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
           document.querySelectorAll('.home-banner-actions, .home-banner-container #subtitle').forEach(el => {
             el.animate([{ opacity: .62 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' });
           });

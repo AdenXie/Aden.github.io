@@ -4,6 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const cheerio = require('cheerio');
 const { splitBriefPrefix } = require('./lib/brief-prefix.cjs');
+const { readSiteConfig, writeSiteConfig } = require('./lib/site-config.cjs');
 const sharp = require('sharp');
 const CleanCSS = require('clean-css');
 const { transform } = require('esbuild');
@@ -133,11 +134,13 @@ async function optimize(directory = 'public') {
       });
     }
     $('script:not([src])').each((_, el) => {
-      let text = $(el).html() || '';
-      if (text.includes('runTwikoo')) { $(el).remove(); return; }
-      text = text.replace(/"preload":true/g, '"preload":false');
-      $(el).text(text);
+      if (($(el).text() || '').includes('runTwikoo')) $(el).remove();
     });
+    const siteConfig = readSiteConfig($);
+    if (siteConfig) {
+      if (siteConfig.theme?.navbar?.search) siteConfig.theme.navbar.search.preload = false;
+      writeSiteConfig($, siteConfig);
+    }
     $('script[src*="cdnjs.cloudflare.com/ajax/libs/twikoo/"]').remove();
     const comment = $('#twikoo-comment');
     if (comment.length && !comment.attr('data-env')) {
@@ -326,6 +329,14 @@ async function optimize(directory = 'public') {
       actions.find('.aden-read-route').attr('data-mi', 'primary');
       actions.find('.home-project-link').attr('data-mi', 'secondary');
       $('.home-banner-footer .social-contact-item a').attr('data-mi', 'icon');
+    }
+    // Upgrade cached English homepage snapshots so both locales share the same persistent containers.
+    const homeBanner = $('.home-banner-container').first();
+    if (homeBanner.length) {
+      $('.home-banner-background').first().attr('data-swup-persist', 'home-background');
+      const skyStage = homeBanner.children('.aden-sky-stage');
+      if (skyStage.length) skyStage.first().attr('data-swup-persist', 'home-sky');
+      else homeBanner.prepend('<div class="aden-sky-stage" data-swup-persist="home-sky"></div>');
     }
     const backgrounds = $('.home-banner-background img');
     backgrounds.each((_, el) => {

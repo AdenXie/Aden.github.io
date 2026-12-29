@@ -6,6 +6,7 @@ const { MODEL, ENDPOINT, translate, parseOutput } = require('../tools/lib/openro
 const deepl = require('../tools/lib/deepl-translation.cjs');
 const { hasSameAnchors } = require('../tools/lib/translation-anchors.cjs');
 const { translateBatch } = require('../tools/build-bilingual.cjs');
+const { SITE_CONFIG_BOOTSTRAP, renderSiteConfigScripts, readSiteConfig } = require('../tools/lib/site-config.cjs');
 
 test('translation leaves formulas, code, URLs and markup intact', () => {
   const $ = cheerio.load('<html><head><title>标题</title></head><body><p>正文<a href="https://example.org/中文">来源</a></p><pre>中文代码</pre><mjx-container><svg><text>数学</text></svg></mjx-container><img src="/中文.jpg" alt="照片"></body></html>');
@@ -25,6 +26,49 @@ test('English has matching original link, canonical URL and isolated widget scri
   assert.equal($('link[rel="canonical"]').attr('href'), 'https://blog.adenxie.com.cn/en/world-time/');
   assert.equal($('.aden-language-switch [lang="zh-CN"]').attr('href'), '/world-time/');
   assert.equal($('script').attr('src'), '/en/js/world-time.js');
+});
+test('decorate updates structured JSON and migrates legacy snapshot config to English', () => {
+  const basePayload = {
+    config: { hostname: 'blog.adenxie.com.cn', root: '/', language: 'zh-CN', path: 'search.xml' },
+    theme: {
+      home_banner: {
+        subtitle: {
+          text: ['科技、体验与个人判断'],
+          hitokoto: { enable: true, show_author: true, api: 'https://v1.hitokoto.cn' },
+        },
+      },
+      footer: { icon: '<i class="fa-solid fa-bolt"></i>' },
+    },
+    lang_ago: { second: '%s 秒前' },
+    i18n: { search: 'Search...' },
+    data: { masonry: false },
+  };
+  const structuredHtml = `<html><head><link rel="canonical" href="/">${renderSiteConfigScripts(basePayload)}</head><body><div class="navbar-content"></div><div id="subtitle"></div></body></html>`;
+  const legacyHtml = `<html><head><link rel="canonical" href="/"><script id="hexo-configurations">
+    window.config = ${JSON.stringify(basePayload.config)};
+    window.theme = ${JSON.stringify(basePayload.theme)};
+    window.lang_ago = ${JSON.stringify(basePayload.lang_ago)};
+    window.i18n = ${JSON.stringify(basePayload.i18n)};
+    window.data = ${JSON.stringify(basePayload.data)};
+  </script></head><body><div class="navbar-content"></div><div id="subtitle"></div></body></html>`;
+
+  for (const html of [structuredHtml, legacyHtml]) {
+    const $ = cheerio.load(html);
+    decorate($, '/', true, true);
+    assert.equal($('script#aden-site-config[type="application/json"]').length, 1);
+    assert.equal($('script#hexo-configurations').length, 1);
+    assert.equal($('script#hexo-configurations').text(), SITE_CONFIG_BOOTSTRAP);
+    assert.equal($('script#aden-site-config').text().includes('<'), false);
+    const updated = readSiteConfig($);
+    assert.equal(updated.config.language, 'en');
+    assert.equal(updated.config.path, 'en/search.xml');
+    assert.deepEqual(updated.theme.home_banner.subtitle.text, [
+      'Technology, experience and independent thinking',
+      'Real experiences. A personal perspective.',
+    ]);
+    assert.deepEqual(updated.theme.home_banner.subtitle.hitokoto, { enable: true, show_author: true });
+    assert.equal(updated.theme.footer.icon, '<i class="fa-solid fa-bolt"></i>');
+  }
 });
 test('cached English Notes become plain paragraphs without losing translated text or links', () => {
   const $ = cheerio.load('<article class="article-content"><div class="aden-alert" role="note"><svg></svg><div class="aden-alert-frame"><p>Data through <a href="/data/">20 October</a>.</p><p>Second paragraph.</p></div><span class="aden-alert-meta">NOTES</span></div></article>');
