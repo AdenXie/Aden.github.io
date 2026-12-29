@@ -38,12 +38,9 @@ html.swup-enabled.is-animating .transition-fade-down {
   z-index: 0;
   display: block;
   height: 40px;
-  border: 1px solid var(--aden-btn-glass-border);
+  border: 1px solid transparent;
   border-radius: var(--aden-control-radius);
-  background: var(--glass-light,none), var(--aden-btn-glass-bg-hover);
-  -webkit-backdrop-filter: var(--aden-btn-glass-blur);
-  backdrop-filter: var(--aden-btn-glass-blur);
-  box-shadow: var(--aden-btn-glass-shine);
+  background: var(--mi-over);
   pointer-events: none;
   transform: translate3d(0, -50%, 0);
   opacity: 0;
@@ -64,10 +61,6 @@ html .navbar-container .navbar-list > .navbar-item > a {
   transition: color 140ms var(--aden-ease-out), background-color 140ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
 }
 
-html .navbar-container .navbar-list > .navbar-item > a:active {
-  transform: scale(0.97);
-}
-
 .navbar-list > .navbar-item > a,
 .aden-drawer-link {
   border-radius: var(--aden-control-radius);
@@ -75,7 +68,7 @@ html .navbar-container .navbar-list > .navbar-item > a:active {
 
 .navbar-list > .navbar-item > a:hover,
 .aden-drawer-link:hover {
-  background-color: var(--aden-btn-glass-bg);
+  background-color: var(--mi-field);
 }
 
 .aden-drawer-link {
@@ -87,9 +80,8 @@ html .navbar-container .navbar-list > .navbar-item > a:active {
 }
 
 .aden-drawer-link[aria-current="page"] {
-  border-color: var(--aden-btn-glass-border);
-  background-color: var(--aden-btn-glass-bg-hover);
-  box-shadow: var(--aden-btn-glass-shine);
+  border-color: transparent;
+  background-color: var(--mi-over);
   color: var(--aden-signal);
 }
 
@@ -98,12 +90,9 @@ html .navbar-container .navbar-list > .navbar-item > a:active {
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border: 1px solid var(--aden-btn-glass-border);
+  border: 1px solid transparent;
   border-radius: var(--aden-control-radius);
-  background: var(--glass-light,none), var(--aden-btn-glass-bg);
-  -webkit-backdrop-filter: var(--aden-btn-glass-blur);
-  backdrop-filter: var(--aden-btn-glass-blur);
-  box-shadow: var(--aden-btn-glass-shine);
+  background: var(--mi-field);
 }
 
 .aden-language-switch > span {
@@ -119,21 +108,15 @@ html .navbar-container .navbar-list > .navbar-item > a:active {
   border-radius: var(--aden-inner-radius);
   color: var(--second-text-color);
   text-decoration: none;
-  text-shadow: var(--aden-btn-glass-text-shadow);
   transition: color 140ms var(--aden-ease-out), background-color 140ms var(--aden-ease-out), border-color 140ms var(--aden-ease-out), transform 100ms var(--aden-ease-out);
 }
 
-.aden-language-switch a:active {
-  transform: scale(0.96);
-}
-
 .aden-language-switch a[aria-current="page"] {
-  border-color: var(--aden-btn-glass-border);
-  background: var(--glass-light,none), var(--aden-btn-glass-bg-active);
+  border-color: transparent;
+  background: var(--mi-selected);
   color: var(--first-text-color);
   font-weight: 560;
   text-decoration: none;
-  box-shadow: var(--glass-depth);
 }
 
 /* The links now have their own hit area rather than overlapping pseudo-elements. */
@@ -214,16 +197,13 @@ html .navbar-container .aden-language-switch a::after { content: none; }
   max-height: 100%;
   padding: .75rem;
   overflow: hidden;
-  border: 1px solid var(--aden-glass-border, var(--border-color));
+  border: 1px solid transparent;
   border-radius: var(--aden-control-radius);
-  background: var(--aden-glass-popover, var(--background-color));
-  -webkit-backdrop-filter: var(--aden-glass-blur-thick, none);
-  backdrop-filter: var(--aden-glass-blur-thick, none);
-  box-shadow: var(--aden-glass-shadow, 0 14px 45px rgb(0 0 0 / 27%)), var(--aden-glass-highlight, none);
+  background: var(--mi-panel);
+  box-shadow: var(--mi-lift);
   color: var(--first-text-color);
   transform: translateY(10px) scale(.97);
-  transition: transform 240ms var(--aden-ease-drawer, ease-out);
-  transition: transform 300ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1);
+  transition: transform var(--mi-release) var(--mi-curve);
 }
 
 .search-pop-overlay.active .search-popup { transform: none; }
@@ -281,15 +261,11 @@ html .navbar-container .aden-language-switch a::after { content: none; }
 }
 
 .search-popup :is(.popup-btn-close, .search-input-field-pre):hover {
-  border-color: var(--aden-btn-glass-border);
-  background: var(--glass-light,none), var(--aden-btn-glass-bg-hover);
-  box-shadow: var(--aden-btn-glass-shine);
+  border-color: transparent;
+  background: var(--mi-over);
   color: var(--aden-signal);
 }
 
-.search-popup :is(.popup-btn-close, .search-input-field-pre):active {
-  transform: scale(0.95);
-}
 .search-popup .search-input-field-pre[hidden] { display: none; }
 #search-result { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 #no-result { margin: 0; padding: .8rem .4rem; color: var(--second-text-color); font-size: .88rem; }
@@ -328,3 +304,51 @@ html .navbar-container .aden-language-switch a::after { content: none; }
   html .navbar-container .navbar-drawer,
   body.navbar-drawer-show .navbar-drawer { transition: none; }
 }
+
+/* Header */
+html body .navbar-container {
+  box-shadow:none;border:0;background:var(--mi-panel);
+  backdrop-filter:blur(18px);transition:background-color .24s;
+}
+html:not(.light) body:has(.home-banner-container) .navbar-container{background:#11141cc9}
+html .navbar-container .aden-nav-pill{background:color-mix(in srgb,var(--aden-signal) 14%,transparent)}
+html .navbar-container .navbar-item a.active{color:var(--aden-signal)}
+html body .navbar-container button[data-mi=icon]{background:transparent;color:var(--mi-fg);min-height:40px;padding:0}
+html body .navbar-container .mi-segments{padding:4px;border:none;background:var(--mi-field)}
+html body .aden-language-switch a[data-mi]{min-height:34px;padding:0 .75em;font:530 .83rem/1.1 var(--aden-body-font);color:var(--mi-muted);background:transparent}
+html body .aden-language-switch a:is([aria-current=page],:hover,:focus-visible){color:var(--mi-fg)}
+html body .navbar-container .mi-segments:has(a:hover) a:not(:hover){color:var(--mi-muted)}
+html body .navbar-container button[data-mi=icon]:hover{background:var(--mi-over)}
+@media(max-width:768px){
+  html body .navbar-container .mi-segments a[data-mi]{font-size:.76rem;padding:0 .54em;min-height:30px}
+}
+@media(max-width:380px){
+  html body .navbar-container .mi-segments a[data-mi]{font-size:11px;padding:0 .32em}
+  html body .navbar-container button[data-mi=icon]{width:40px}
+}
+
+/* Fit the complete nav even before the local display font is ready. */
+.navbar-content{max-width:1360px!important;gap:clamp(8px,1.5vw,24px)!important}
+.navbar-content .aden-language-switch{margin-inline-start:0!important}
+.navbar-content .navbar-list{gap:clamp(9px,calc(6vw - 60px),24px)!important}
+.navbar-content .navbar-item a{white-space:nowrap!important}
+@media(max-width:1350px){.navbar-list a>i{display:none!important}}
+@media(min-width:769px) and (max-width:1140px){
+  .navbar-container{padding-inline:22px!important}
+  .navbar-content .navbar-list a{font-size:14px!important}
+}
+@media(max-width:365px){
+  .navbar-content{gap:2px!important}
+  .navbar-content .right .mobile button.icon-item{width:40px!important}
+  .navbar-content .logo-title{font-size:1.15rem!important}
+}
+@media(max-width:1080px){
+  .navbar-content .right>.mobile .icon-item{display:flex!important;align-items:center;justify-content:center;width:44px;height:44px;margin:0}
+  .navbar-content .right>.desktop{display:none!important}
+  .navbar-content .right>.mobile{display:flex!important;align-items:center}
+}
+.navbar-container .mi-segments {height:42px}
+.navbar-container .mi-segments a[data-mi]{min-height:0!important;align-self:stretch}
+.navbar-container .navbar-item.search button.search-popup-trigger{display:grid;width:40px;height:40px;place-items:center}
+
+@media(prefers-reduced-transparency:reduce){html body .navbar-container, html:not(.light) body:has(.home-banner-container) .navbar-container {background:var(--mi-panel);backdrop-filter:none}}

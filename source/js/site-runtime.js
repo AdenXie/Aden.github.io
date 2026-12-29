@@ -87,7 +87,7 @@
     const img = event.target;
     if (img instanceof HTMLImageElement && img.dataset.src && img.src === new URL(img.dataset.src, location.href).href) img.classList.add('aden-image-in');
   }, true);
-  function springAnimate({ from = 0, to = 1, velocity = 0, response = 0.32, damping = 0.88, onUpdate, onDone } = {}) {
+  function springAnimate({ from = 0, to = 1, velocity = 0, response = 0.32, damping = 0.8, onUpdate, onDone } = {}) {
     const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || typeof requestAnimationFrame !== 'function') {
       onUpdate?.(to, 0);
@@ -229,8 +229,6 @@
           stopSpring = springAnimate({
             from: 0,
             to: 1,
-            response: 0.32,
-            damping: 0.86,
             onUpdate(p) {
               const x = offset * (1 - p);
               const s = 0.992 + 0.008 * p;
@@ -392,102 +390,6 @@
     };
   });
 
-  // Glass highlights are local to the control under the pointer, including controls
-  // mounted after navigation. No continuous animation or per-button listeners.
-  register('glass-controls', '.page-container', (root, { signal }) => {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce)');
-    const controls = 'button,[role="button"],[data-glass],.aden-tag-chip,.aden-archive-jump a,.aden-archive-back a,.paginator a,.aden-language-switch a,.aden-daily-views a,.social-contact-item a,.navbar-item a,.aden-drawer-link';
-    let frame = 0, active, x, y;
-    const clear = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      if (active) for (const key of ['x','y','pitch','yaw']) active.style.removeProperty('--light-' + key);
-      active = null;
-    };
-    const update = () => {
-      frame = 0;
-      if (!active) return;
-      const r = active.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const u = (x - r.left) / r.width, v = (y - r.top) / r.height;
-      active.style.setProperty('--light-x', (100 * u).toFixed(1) + '%');
-      active.style.setProperty('--light-y', (100 * v).toFixed(1) + '%');
-      if (active.hasAttribute('data-glass')) {
-        active.style.setProperty('--light-yaw', ((u - .5) * 5).toFixed(2) + 'deg');
-        active.style.setProperty('--light-pitch', ((.5 - v) * 6).toFixed(2) + 'deg');
-      }
-    };
-    const track = event => {
-      if (reduce.matches) return;
-      const el = event.target.closest?.('.right-side-tools-container,.aden-language-switch,.wt-views,.aden-daily-views') || event.target.closest?.(controls);
-      if (active && active !== el) clear();
-      if (!el || el.closest('.aden-home-data') || el.matches(':disabled,[aria-disabled="true"],.wt-globe-label,.blog-activity-grid button')) return;
-      active = el; x = event.clientX; y = event.clientY;
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    for (const name of ['pointermove','pointerdown']) document.addEventListener(name, track, { passive:true, signal });
-    document.addEventListener('pointerout', e => { if (active && !active.contains(e.relatedTarget)) clear(); }, { signal });
-    document.addEventListener('pointercancel', clear, { signal });
-    window.addEventListener('blur', clear, { signal });
-    return clear;
-  });
-
-  function mountGlass(root, name, selector) {
-    if (!window.ResizeObserver || !window.CSS?.supports('backdrop-filter','url(#test)') ||
-        matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
-    const lenses = selector ? [...root.querySelectorAll(selector)] : [root];
-    const ns='http://www.w3.org/2000/svg';
-    const defs=document.createElementNS(ns,'svg');
-    defs.setAttribute('width','0');defs.setAttribute('height','0');
-    defs.style.position='absolute'; defs.setAttribute('aria-hidden','true');
-    document.body.append(defs);
-    // Signed distance to a rounded rectangle. Encode the surface normal along
-    // its bevel in RG, leaving pixels in the optical centre undisplaced.
-    function bevel(el,i){
-      const w=el.offsetWidth,h=el.offsetHeight;
-      if(!w||!h)return;
-      const r=parseFloat(getComputedStyle(el).borderRadius)||16;
-      const id='aden-bevel-'+name+'-'+i, key=[w,h,r].join('-');
-      let filter=defs.querySelector('#'+id);
-      if(!filter){
-        filter=document.createElementNS(ns,'filter');
-        filter.id=id;
-        filter.setAttribute('color-interpolation-filters','sRGB');
-        filter.setAttribute('x','0%');filter.setAttribute('y','0%');
-        filter.setAttribute('width','100%');filter.setAttribute('height','100%');
-        filter.innerHTML='<feImage width="100%" height="100%" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G"/>';
-        defs.append(filter);
-      }
-      filter.lastElementChild.setAttribute('scale',el.dataset.glass === 'primary' ? 20 : 14);
-      if(filter.dataset.key===key)return;
-      filter.dataset.key=key;
-      const c=document.createElement('canvas');c.width=w;c.height=h;
-      const ctx=c.getContext('2d');
-      if(!ctx)return;
-      const img=ctx.createImageData(w,h);
-      for(let y=0;y<h;y++) for(let x=0;x<w;x++){
-        const dx=x+.5-w/2,dy=y+.5-h/2;
-        const nx=Math.max(0,Math.abs(dx)-w/2+r),ny=Math.max(0,Math.abs(dy)-h/2+r);
-        const length=Math.hypot(nx,ny), depth=Math.max(0,r-length);
-        const k=length ? 126*Math.pow(Math.max(0,1-depth/10),1.6)/length : 0;
-        const n=4*(y*w+x);
-        img.data[n]=128-Math.sign(dx)*nx*k;
-        img.data[n+1]=128-Math.sign(dy)*ny*k;
-        img.data[n+2]=128;img.data[n+3]=255;
-      }
-      ctx.putImageData(img,0,0);
-      filter.firstElementChild.setAttribute('href',c.toDataURL());
-      el.style.setProperty('--glass-refraction','url(#'+id+')');
-    }
-    const observer = new ResizeObserver(() => lenses.forEach(bevel));
-    lenses.forEach(el => observer.observe(el));
-    return () => { observer.disconnect(); defs.remove(); };
-  }
-  register('glass-lenses', '.home-banner-container', root => mountGlass(root,'hero','[data-glass]'));
-  register('glass-dock', '.right-side-tools-container', root => mountGlass(root,'dock'));
-  register('glass-header', '.navbar-container', root => mountGlass(root,'header','.aden-language-switch'));
-  register('glass-world', '.wt-views', root => mountGlass(root,'world'));
-  register('glass-daily', '.aden-daily-views', root => mountGlass(root,'daily'));
   // Ask AI in the dock. The field works before the chat script arrives: the first focus loads the chat's
   // script and styles, and a question sent before then waits in the form (data-queued) until the chat
   // script mounts and sends it. On phones a compact button opens the field over the dock; a tap outside
@@ -686,8 +588,7 @@
       cancelPill?.();
       const from = { ...lastNavPill };
       cancelPill = springAnimate({
-        from: 0, to: 1, response: 0.28, damping: 0.78,
-        onUpdate(p, v) {
+        from: 0, to: 1, onUpdate(p, v) {
           const left = from.left + (target.left - from.left) * p;
           const width = from.width + (target.width - from.width) * p;
           const stretchY = Math.max(0.92, 1 - Math.abs(v) * 0.015);
@@ -824,8 +725,7 @@
       if (returnFocus) tocButton.focus({ preventScroll: true });
       cancelSpring?.();
       cancelSpring = springAnimate({
-        from: progress, to: 0, velocity: springVel, response: 0.26, damping: 0.95,
-        onUpdate(p, v) { progress = p; springVel = v; applySheetProgress(p); },
+        from: progress, to: 0, velocity: springVel, onUpdate(p, v) { progress = p; springVel = v; applySheetProgress(p); },
         onDone() { if (!isOpen) cleanupSheet(); }
       });
     };
@@ -874,8 +774,7 @@
         tocButton.setAttribute('aria-expanded', 'true');
         cancelSpring?.();
         cancelSpring = springAnimate({
-          from: progress, to: 1, velocity: springVel, response: 0.3, damping: 0.84,
-          onUpdate(p, v) { progress = p; springVel = v; applySheetProgress(p); }
+          from: progress, to: 1, velocity: springVel, onUpdate(p, v) { progress = p; springVel = v; applySheetProgress(p); }
         });
       }, { signal });
     }

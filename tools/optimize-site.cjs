@@ -91,6 +91,7 @@ async function optimize(directory = 'public') {
   for (const name of ['twikoo.all.min.js', 'twikoo.all.min.js.LICENSE.txt']) fs.copyFileSync(path.join(ROOT, 'node_modules/twikoo/dist', name), path.join(out, 'vendor/twikoo', name));
   for (const file of walk(out).filter(f => /[\\/]js[\\/](?:en[\\/])?(?:site-runtime|cyber-weather|cyber-exchange|world-time|theme-default|chat)\.js$/.test(f))) {
     let text = fs.readFileSync(file, 'utf8');
+    if (path.basename(file) === 'site-runtime.js') text += '\n' + fs.readFileSync(path.join(ROOT,'lib/ui-controls.js'),'utf8');
     text = text.replace("'/vendor/twikoo/twikoo.all.min.js'", JSON.stringify(version('/vendor/twikoo/twikoo.all.min.js')));
     fs.writeFileSync(file, (await transform(text, { minify: true, target: 'es2020', legalComments: 'inline' })).code);
   }
@@ -143,6 +144,7 @@ async function optimize(directory = 'public') {
       const themeConfig = require('js-yaml').load(fs.readFileSync(path.join(ROOT, '_config.redefine.yml'), 'utf8'));
       comment.attr('data-env', themeConfig.comment.config.twikoo.server_url).attr('style', 'min-height:220px');
     }
+    $('.navbar-container button.search-popup-trigger, .navbar-container button.navbar-bar').attr('data-mi', 'icon');
     $('script[src*="/js/site-runtime.js"]').remove();
     $('head').prepend('<script src="/js/site-runtime.js" defer></script>');
     // Run before rendering; normalize cached English snapshots as well.
@@ -321,9 +323,9 @@ async function optimize(directory = 'public') {
       actions.append(fs.readFileSync(path.join(ROOT, 'lib/theme', template), 'utf8'));
       const title = $('.home-banner-container .description').first();
       if (title.length) title.append(actions);
-      actions.find('.aden-read-route').attr('data-glass', 'primary');
-      actions.find('.home-project-link').attr('data-glass', 'regular');
-      $('.home-banner-footer .social-contacts').attr('data-glass', 'group');
+      actions.find('.aden-read-route').attr('data-mi', 'primary');
+      actions.find('.home-project-link').attr('data-mi', 'secondary');
+      $('.home-banner-footer .social-contact-item a').attr('data-mi', 'icon');
     }
     const backgrounds = $('.home-banner-background img');
     backgrounds.each((_, el) => {

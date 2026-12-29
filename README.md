@@ -62,6 +62,7 @@ node tools/benchmark.cjs public after
 
 - **原创文字与原创图片：** 除另有标注外，AdenXie 的原创文字与原创图片采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)，允许在署名、非商业性使用和相同方式共享等条件下分享、改编。
 - **代码：** 本站代码沿用 Redefine 的 [GPL-3.0](LICENSE)（SPDX：`GPL-3.0-only`）；源码、样式、模板、构建脚本、测试及原创代码示例适用此许可。
+- 英文首页的一言短句取自 [Hitokoto 语句包 v1.0.1438](https://github.com/hitokoto-osc/sentences-bundle/tree/v1.0.1438)，按 [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) 提供。[筛选后的数据](https://github.com/AdenXie/Aden.github.io/blob/source/lib/theme/hitokoto-en.json) 保留原句、编号和部分英文署名，删去其他字段。中文首页通过一言接口实时获取。
 - **第三方素材与依赖：** 保留原有版权与许可，不纳入上述原创内容授权。内容许可的非商业限制不适用于 GPL 代码。
 
 完整适用范围、署名方式和例外见 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。生成的 `main` 分支也会附带这些声明及完整许可文本。

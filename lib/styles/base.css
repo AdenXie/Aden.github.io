@@ -24,15 +24,6 @@
   --aden-surface-border: rgb(255 255 255 / 9%);
   --aden-surface-highlight: inset 0 1px 0 rgb(255 255 255 / 8%);
   --aden-surface-shadow: 0 1px 2px rgb(0 0 0 / 28%), 0 10px 28px -14px rgb(0 0 0 / 48%);
-  --aden-btn-glass-bg: rgb(255 255 255 / 5%);
-  --aden-btn-glass-bg-hover: rgb(255 255 255 / 14%);
-  --aden-btn-glass-bg-active: rgb(255 255 255 / 20%);
-  --aden-btn-glass-border: rgb(255 255 255 / 17%);
-  --aden-btn-glass-border-hover: rgb(255 255 255 / 34%);
-  --aden-btn-glass-shine: inset 0 1px 1px #ffffff4a, inset 0 -1px 2px #ffffff1a, 0 4px 12px #03061224;
-  --aden-btn-glass-shine-hover: inset 1px 1px 0 rgb(255 255 255 / 36%), inset 0 -1px 0 rgb(255 255 255 / 8%), 0 10px 30px rgb(0 0 0 / 28%);
-  --aden-btn-glass-blur: blur(9px) saturate(125%);
-  --aden-btn-glass-text-shadow: 0 1px 2px rgb(0 0 0 / 18%);
 }
 
 html.light {
@@ -61,14 +52,6 @@ html.light {
   --aden-surface-border: rgb(7 10 15 / 10%);
   --aden-surface-highlight: inset 0 1px 0 rgb(255 255 255 / 72%);
   --aden-surface-shadow: 0 1px 2px rgb(7 10 15 / 5%), 0 10px 26px -14px rgb(7 10 15 / 12%);
-  --aden-btn-glass-bg: rgb(255 255 255 / 54%);
-  --aden-btn-glass-bg-hover: rgb(255 255 255 / 76%);
-  --aden-btn-glass-bg-active: rgb(255 255 255 / 88%);
-  --aden-btn-glass-border: rgb(255 255 255 / 78%);
-  --aden-btn-glass-border-hover: rgb(17 24 33 / 20%);
-  --aden-btn-glass-shine: inset 1px 1px 0 rgb(255 255 255 / 94%), inset 0 -1px 0 rgb(17 24 33 / 6%), 0 6px 20px rgb(17 24 33 / 8%), 0 0 0 0.5px rgb(17 24 33 / 10%);
-  --aden-btn-glass-shine-hover: inset 1px 1px 0 rgb(255 255 255 / 100%), inset 0 -1px 0 rgb(17 24 33 / 8%), 0 8px 24px rgb(17 24 33 / 12%), 0 0 0 0.5px rgb(17 24 33 / 16%);
-  --aden-btn-glass-text-shadow: none;
   color-scheme: light;
 }
 
@@ -241,17 +224,9 @@ html .navbar-container button.icon-item:hover,
 html .navbar-container .navbar-item > button:hover,
 html .navbar-container button.icon-item[aria-expanded="true"],
 html .navbar-container .navbar-item > button[aria-expanded="true"] {
-  border-color: var(--aden-btn-glass-border);
+  border-color: transparent;
   border-radius: var(--aden-control-radius);
-  background: var(--aden-btn-glass-bg-hover);
-  -webkit-backdrop-filter: var(--aden-btn-glass-blur);
-  backdrop-filter: var(--aden-btn-glass-blur);
-  box-shadow: var(--aden-btn-glass-shine);
-}
-
-html .navbar-container button.icon-item:active,
-html .navbar-container .navbar-item > button:active {
-  transform: scale(0.95);
+  background: var(--mi-over);
 }
 
 html .navbar-container .navbar-bar-middle {
@@ -264,9 +239,9 @@ html .navbar-container .navbar-drawer {
   transition: transform 0.38s ease, visibility 0s linear 0.38s;
 }
 
-/* Phones: the theme pins the tag/category/post counts to the bottom of the drawer, where the dock and
-   the browser's own toolbar cover them. Keep them right below the menu instead. */
-@media (max-width: 768px) {
+/* Match the drawer breakpoint in navigation.css so the counters clear the Dock
+   on tablets and narrow desktop windows as well as phones. */
+@media (max-width: 1080px) {
   html .navbar-container .navbar-drawer {
     justify-content: flex-start;
     overflow-y: auto;
@@ -275,7 +250,13 @@ html .navbar-container .navbar-drawer {
   html .navbar-container .navbar-drawer .statistics {
     margin: 1rem 1rem 0;
     padding-top: 1rem;
-    border-top: 1px solid var(--aden-glass-divider, var(--border-color));
+    border-top: 1px solid var(--mi-over);
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1080px) and (max-height: 720px) {
+  html .navbar-drawer .drawer-navbar-list > li {
+    margin-block: 2px;
   }
 }
 
@@ -524,4 +505,3 @@ html .home-content-container .aden-home-list .home-article-content h4 {
   border: 1px solid var(--aden-surface-border);
   box-shadow: var(--aden-surface-highlight), var(--aden-surface-shadow);
 }
-

@@ -1,0 +1,35 @@
+/* The page edge stays clear. Restore native controls in forced-colour mode. */
+.aden-scroll-rail {display:none}
+@media (forced-colors:none) {
+  html.aden-overlay-scroll,html.aden-overlay-scroll body {scrollbar-width:none;scrollbar-gutter:auto}
+  html.aden-overlay-scroll::-webkit-scrollbar,html.aden-overlay-scroll body::-webkit-scrollbar {display:none;width:0}
+  .aden-scroll-rail:not([hidden]) {
+    display:block;
+    position:fixed;
+    inset:4px 0 4px auto;
+    z-index:1005;
+    width:12px;
+    pointer-events:none;
+    user-select:none;
+    opacity:0;
+  }
+  .aden-scroll-rail > div {
+    margin-inline:auto;
+    width:5px;
+    border-radius:6px;
+    background:color-mix(in srgb,var(--first-text-color) 62%,transparent);
+    box-shadow:0 0 0 1px #0002;
+    pointer-events:none;
+  }
+  .aden-scroll-rail:is(.is-moving,.is-dragging) {opacity:1}
+  @media(hover:hover) and (pointer:fine){
+    .aden-scroll-rail:not([hidden]) {pointer-events:auto}
+    .aden-scroll-rail:hover {opacity:1}
+    .aden-scroll-rail:is(:hover,.is-dragging) > div {background:var(--aden-signal);width:8px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .aden-scroll-rail {transition:opacity 190ms ease-out}
+    .aden-scroll-rail > div {transition:width 140ms ease-out,background-color 140ms ease-out}
+  }
+  body:is(.navbar-drawer-show,:has(.search-pop-overlay.active)) .aden-scroll-rail {display:none}
+}

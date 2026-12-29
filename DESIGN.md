@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: "Aden's Space — Atmospheric Space Glass"
-description: "Dark-space ground paired with signal-yellow and cyan telemetry accents, unified rounded-rectangle geometry, Atmospheric Glass interactive controls, and spring-physics motion."
+name: "Aden's Space — Aden UI"
+description: "Dark-space ground paired with signal-yellow and cyan telemetry accents, unified rounded-rectangle geometry, Miuix-inspired native controls, and spring-physics motion."
 colors:
   surface: "#070a0f"
   surface-container-low: "#101821"
@@ -67,14 +67,14 @@ spacing:
   container-padding: 24px
   section-margin: 40px
 components:
-  button-glass:
+  button-secondary:
     backgroundColor: "color-mix(in srgb, #ffffff 5%, {colors.surface})"
     textColor: "{colors.on-surface}"
     typography: "{typography.label-sm}"
     rounded: "{rounded.md}"
     height: 44px
     padding: "0 14px"
-  button-glass-hover:
+  button-secondary-hover:
     backgroundColor: "color-mix(in srgb, #ffffff 14%, {colors.surface})"
     textColor: "{colors.primary}"
   button-primary:
@@ -90,18 +90,18 @@ components:
   segmented-track:
     backgroundColor: "color-mix(in srgb, #ffffff 5%, {colors.surface})"
     rounded: "{rounded.lg}"
-    padding: 3px
+    padding: 4px
   segmented-thumb:
     backgroundColor: "color-mix(in srgb, #ffffff 20%, {colors.surface})"
     textColor: "{colors.primary}"
     rounded: 14px
-  glass-dock:
-    backgroundColor: "rgba(16, 22, 32, 0.38)"
+  dock:
+    backgroundColor: "#1b1e25"
     textColor: "{colors.on-surface}"
     rounded: "{rounded.card}"
     padding: 4px
-  glass-popover:
-    backgroundColor: "rgba(14, 20, 29, 0.76)"
+  popover:
+    backgroundColor: "#1b1e25"
     textColor: "{colors.on-surface}"
     rounded: "{rounded.card}"
     padding: 12px
@@ -118,7 +118,7 @@ components:
     backgroundColor: "{colors.surface-container-low}"
     textColor: "{colors.secondary}"
     typography: "{typography.label-sm}"
-  light-button-glass:
+  light-button-secondary:
     backgroundColor: "{colors.light-surface}"
     textColor: "{colors.light-on-surface}"
     typography: "{typography.label-sm}"
@@ -135,7 +135,7 @@ components:
 
 ## Brand & Style
 
-Aden's Space blends deep-space telemetry with a calm, refractive **Atmospheric Space Glass** interface. Dark-space grounds (`#070a0f`) and tactile dark panels (`#101821`) anchor long-form reading, while frosted crystalline controls float above content with hairline white borders, top-left specular rims, and crisp signal-yellow (`#f2e94e`) and cyan (`#18d5e8`) focal markers.
+Aden's Space pairs an animated night sky with quiet, opaque controls. Use yellow for the primary action and current destination, cyan for reading progress and focus.
 
 ## Colors
 
@@ -147,7 +147,7 @@ Aden's Space blends deep-space telemetry with a calm, refractive **Atmospheric S
 
 - **Display**: `Chillax-Variable` for the hero title, logo wordmark, and section display headings.
 - **Interface & Reading**: `MiSans VF` (body weight `330`, UI labels `500–560`, tabular numerals for dates, telemetry readouts, and counters).
-- **Legibility on Glass**: Interactive labels on frosted glass increase weight (`520–560`) and apply subtle dark-space drop shadows (`0 1px 2px rgba(0, 0, 0, 0.18)`) against translucent fills.
+- Use dark ink on solid yellow, including the icon. Keep control labels free of shadows.
 
 ## Layout & Spacing
 
@@ -156,9 +156,7 @@ Aden's Space blends deep-space telemetry with a calm, refractive **Atmospheric S
 
 ## Elevation & Depth
 
-- **Clear glass** uses a neutral specular highlight over a 5% white fill in dark mode. Standard controls share a 9px blur and 125% saturation. Reserve stronger refraction for controls over textured backgrounds.
-- **Floating Dock & Popovers**: The bottom Dock paints its Liquid Glass + SVG displacement surface on `::before` with zero rest `transform` so child popovers establish their own backdrop blur cleanly.
-- **Light Mode Adaptation**: Uses high-luminance frosted white layers (`rgba(255, 255, 255, 0.54–0.88)`) framed by bright specular rims and ultra-subtle slate hairlines.
+Use a subdued field inside a solid surface. Reserve the shared shadow for floating groups, menus and dialogs. Keep photographic backgrounds separate from the controls.
 
 ## Shapes
 
@@ -168,30 +166,22 @@ Aden's Space blends deep-space telemetry with a calm, refractive **Atmospheric S
 
 Weather and exchange summaries use matte panels. Keep the sky mask transparent at its lower edge and reserve Dock clearance inside the footer. The page scrollbar floats above the content while scrolling, hovering or dragging. Preserve native scrolling in forced colors.
 
-### Reusing clear glass
+### Native controls
 
-Use a native button for commands and a link for destinations. The shared rules live in `lib/styles/glass.css` with palette variables in `base.css`. The delegated pointer handler in `source/js/site-runtime.js` also handles controls mounted after a Swup visit. Avoid per-button event listeners for visual effects.
+Use a button for a command and a link for a destination. Set `data-mi` to `primary`, `secondary` or `icon` and localize icon labels. Shared tokens and primitives live in `lib/styles/mi-ui.css`. `lib/styles/interactions.css` covers theme markup and lazy-loaded controls. Use `lib/ui-controls.js` for segmented pickers and keyboard feedback. It ships with the existing site runtime.
 
-| Control | Markup or shared styles | Motion |
-| --- | --- | --- |
-| Main action over imagery | `data-glass="primary"` on the link or button | Directional glint and slight tilt. Press in 85ms and return over 310ms. |
-| Secondary action over imagery | `data-glass="regular"` | Quieter rim with the same timing. |
-| Toolbar and icon | `data-glass="group"` on a shared tray, or `data-glass="icon"` on a standalone icon with a localized accessible name | Illuminate the active icon within a tray. |
-| Standard button or chip | Pair `var(--glass-light,none)` with `var(--aden-btn-glass-bg)`, the shared border, shine and radius. | Update the highlight on hover and touch. |
-| Segmented control | Use the language, brief, FX and world-time switches as examples. Preserve `aria-pressed` or `aria-current`. | Move one selected thumb within the track. |
-
-The hero, Dock and segmented controls create a displacement map for each lens when its size changes. Its centre remains optically flat. Other surfaces use CSS highlights to keep long lists inexpensive. Keep the pointer effect off fine-grained map and activity data. A reduced-transparency preference uses opaque surfaces. Reduced motion leaves all controls usable without tilt.
+Use a 4px inset with an 18px outside curve and a 14px inside curve. Press in 85ms and release in 320ms. Moving selectors use the shared spring with 0.32s response and 0.8 damping. Preserve native focus, disabled states, touch targets and reduced motion. Keep heatmap cells, slider thumbs and map data at their functional shapes.
 
 ### Reading and navigation
 
-Keep the site title stable and present the quote in full. Place the first action under the title and use a separate social group. Weather and exchange summaries open in place, with stale pricing identified before expansion. During long reads the desktop AI field compacts to a launcher. On phones a single button restores the toolbar. Keep the full toolbar available during editing, active answers and menus.
+Reserve space for the complete quote during typing. Show the full quote under reduced motion. Place the first action under the title and use a separate social group. Weather and exchange summaries open in place, with stale pricing identified before expansion. During long reads the desktop AI field compacts to a launcher. On phones a single button restores the toolbar. Keep the full toolbar available during editing, active answers and menus.
 
-Run `node tools/verify-glass.cjs` after `npm run build:site`. Add `--sky` for the WebGL path. The fixtures are local and the screenshots go to `.perf/`.
+Run `node tools/verify-controls.cjs` after `npm run build:site`. Add `--sky` for the WebGL path. The fixtures are local and the screenshots go to `.perf/`.
 
 ### Active states
 
-- **Primary Signal Buttons**: High-emphasis actions (`button-primary`) such as the active page indicator, Ask AI send action, and 404 return action use solid signal yellow (`#f2e94e`) with `#070a0f` ink and a subtle white top-left specular highlight.
-- **Segmented Controls**: Desktop nav pill, language switch, daily view switch, FX range selector, and World Time view switch use a recessed Atmospheric Glass track with an elevated frosted thumb driven by spring or `linear()` physics.
+- **Primary Signal Buttons**: High-emphasis actions (`button-primary`) such as the active page indicator, Ask AI send action, and 404 return action use solid signal yellow (`#f2e94e`) with `#070a0f` ink.
+- The desktop navigation indicator, language switch, daily views, FX ranges and world time views share spring motion and their native link or button semantics.
 
 ## Do's and Don'ts
 

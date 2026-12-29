@@ -24,17 +24,22 @@ async function check(browser, base, width, height, lang, live) {
     localStorage.setItem('REDEFINE-THEME-STATUS', JSON.stringify({isDark:false}));
   });
   const errors = [];
+  let quoteRequests = 0;
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(9000);
   await page.route('**/*', route => {
     const url = route.request().url();
+    if (url.startsWith('https://v1.hitokoto.cn/')) {
+      quoteRequests++;
+      return route.fulfill({json:{hitokoto:'星光穿过夜空。',from_who:'测试'}});
+    }
     if (!url.startsWith(base)) return route.abort();
     if (url.includes('/api/visitor-weather')) return route.fulfill({json:weather});
     if (url.includes('/api/aud-cny-history')) return route.fulfill({json:{days}});
     if (url.includes('/api/aud-cny')) return route.fulfill({json:quote});
     return route.continue();
   });
-  const shot = name => page.screenshot({path:'.perf/glass-'+width+'-'+name+'.jpg',quality:92});
+  const shot = name => page.screenshot({path:'.perf/controls-'+width+'-'+name+'.jpg',quality:92});
   const read = page.locator('.aden-read-route');
   await page.goto(base + lang, {waitUntil:'domcontentloaded'});
   await read.waitFor();
@@ -42,15 +47,28 @@ async function check(browser, base, width, height, lang, live) {
   if (live) await page.waitForSelector('.aden-scene-ready', {timeout:35000});
   await page.waitForTimeout(live ? 3600 : 600);
   await shot('home');
-  assert.ok((await page.locator('#subtitle').innerText()).trim());
-  assert.ok(await read.evaluate(el => getComputedStyle(el).backdropFilter.includes('blur')));
+  const line = page.locator(live ? '#subtitle .subtitle-full' : '#subtitle');
+  assert.equal(quoteRequests, lang ? 0 : 1);
+  if (lang) {
+    const text = await line.textContent();
+    assert.ok(require('../lib/theme/hitokoto-en.json').some(q=>text.startsWith(q.hitokoto)));
+    assert.doesNotMatch(text, /\p{Script=Han}/u);
+  } else {
+    await page.waitForFunction(()=>document.querySelector('#subtitle .subtitle-full, #subtitle:not(:has(span))')?.textContent === '星光穿过夜空。——测试');
+  }
+  if (live) {
+    const typing = page.locator('#subtitle .subtitle-typing');
+    const first = await typing.textContent();
+    await page.waitForFunction(t=>document.querySelector('.subtitle-typing')?.textContent !== t,first);
+  }
+  assert.deepEqual(await read.evaluate(el => { const css = getComputedStyle(el); return [css.backdropFilter,css.borderTopLeftRadius,css.backgroundColor]; }), ['none','18px','rgb(242, 233, 78)']);
   const bounds = await page.evaluate(() => [...document.querySelectorAll('.home-banner-actions a,.social-contact-item a,.navbar-content button,.aden-language-switch a')].filter(e=>e.offsetWidth).map(e=>{
     const r=e.getBoundingClientRect();
     return [e.className,Math.round(r.x),Math.round(r.right),Math.round(r.bottom)];
   }));
   console.log(width, lang || "zh", live ? "WebGL" : "reduced motion", bounds.length, "controls");
   assert.ok(bounds.every(([,x,right,y])=>x>=0 && right<=width+1 && y<=height+1), 'Control out of bounds');
-  assert.equal(await page.locator('.home-banner-actions [data-glass]').count(),2);
+  assert.equal(await page.locator('.home-banner-actions [data-mi]').count(),2);
   if (!mobile) {
     const rail = page.locator('.aden-scroll-rail');
     await page.mouse.move(200,200);
@@ -71,19 +89,21 @@ async function check(browser, base, width, height, lang, live) {
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   }
   if (live) {
-    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.aden-read-route')).backdropFilter.includes('aden-bevel-'));
+    await page.waitForSelector('.aden-language-switch .mi-thumb');
     if (!mobile) {
       await read.hover({position:{x:22,y:18}});
-      await page.waitForFunction(()=>document.querySelector('.aden-read-route').style.getPropertyValue('--light-x') !== '');
       await page.mouse.down();
-      await page.waitForTimeout(250);
+      await page.waitForFunction(() => {
+        const button = document.querySelector('.aden-read-route');
+        return button.matches(':active') && parseFloat(getComputedStyle(button).scale) < .99;
+      });
       await page.mouse.move(5,5);
       await page.mouse.up();
       assert.ok(!page.url().includes('#home-articles'));
     }
   } else {
     assert.equal(await page.locator('.aden-scene-canvas').count(),0);
-    assert.equal(await page.locator('.typed-cursor').count(),0);
+    assert.equal(await page.locator('.subtitle-typing').count(),0);
   }
   if (mobile) {
     const menu=page.locator('button.navbar-bar');
@@ -101,6 +121,18 @@ async function check(browser, base, width, height, lang, live) {
   await page.evaluate(()=>scrollTo({top:innerHeight,behavior:'instant'}));
   await page.waitForTimeout(550);
   await shot('feed');
+  assert.equal(await page.locator('.social-contacts').first().evaluate(e=>getComputedStyle(e).backdropFilter), 'none');
+  const settings = page.locator('.toggle-tools-list');
+  await settings.press('ArrowUp');
+  await page.waitForSelector('.mi-tray.show');
+  const tray = page.locator('.mi-tray.show');
+  const rect = await tray.boundingBox();
+  assert.ok(rect.x >= 0 && rect.x + rect.width <= width + 1);
+  await page.keyboard.press('ArrowLeft');
+  assert.ok(await tray.locator('[role=button]:visible').last().evaluate(el=>el===document.activeElement),
+    'Keyboard navigation must skip the hidden desktop music button');
+  await page.keyboard.press('Escape');
+  await tray.waitFor({state:'hidden'});
   await page.waitForFunction(()=>document.querySelector('#visitor-status-hud .widget-summary')?.innerText.includes('25'));
   assert.match(await page.locator('#aud-cny-exchange-card .widget-summary').innerText(),/旧牌价|Older/);
   for (const widget of ['#visitor-status-hud','#aud-cny-exchange-card']) {
@@ -157,7 +189,7 @@ async function check(browser, base, width, height, lang, live) {
   const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'msedge',args:live?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]});
   const server=await serve('public');
   const base='http://127.0.0.1:'+server.address().port+'/';
-  const cases=live?[[1280,800,''],[390,844,'']]:[[390,844,''],[320,640,'en/'],[1440,900,'']];
+  const cases=process.argv.includes('--desktop') ? [[1280,800,'']] : live?[[1280,800,''],[390,844,'']]:[[390,844,''],[320,640,'en/'],[1440,900,'']];
   try {
     const results=await Promise.allSettled(cases.map(([w,h,l])=>check(browser,base,w,h,l,live)));
     for(const [i,r] of results.entries())if(r.status==='rejected'){console.error(cases[i],r.reason);process.exitCode=1;}

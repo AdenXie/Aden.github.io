@@ -1,9 +1,9 @@
 /* Shared controls for list navigation and disclosures. Theme colors follow html.light/dark. */
 :root {
   --aden-control-height: 44px;
-  --aden-control-radius: 18px;
-  --aden-inner-radius: calc(var(--aden-control-radius) - 4px);
-  --aden-control-duration: 140ms;
+  --aden-control-radius: var(--mi-radius);
+  --aden-inner-radius: var(--mi-inner);
+  --aden-control-duration: var(--mi-fade);
 }
 
 :is(.paginator a, .paginator .current, .aden-daily-views a, .aden-archive-back a) {
@@ -17,10 +17,6 @@
   font: 540 .85rem/1.25 var(--aden-interface-font);
   text-decoration: none;
   transition: background-color var(--aden-control-duration) var(--aden-ease-out), border-color var(--aden-control-duration) var(--aden-ease-out), box-shadow var(--aden-control-duration) var(--aden-ease-out), color var(--aden-control-duration) var(--aden-ease-out), transform 100ms var(--aden-ease-out);
-}
-
-:is(.paginator a, .aden-daily-views a, .aden-archive-back a):active {
-  transform: scale(.97);
 }
 
 .paginator {
@@ -42,44 +38,37 @@
 .paginator a,
 .paginator a.extend,
 .aden-archive-back a {
-  border-color: var(--aden-btn-glass-border);
-  background: var(--glass-light,none), var(--aden-btn-glass-bg);
-  -webkit-backdrop-filter: var(--aden-btn-glass-blur);
-  backdrop-filter: var(--aden-btn-glass-blur);
-  box-shadow: var(--aden-btn-glass-shine);
-  text-shadow: var(--aden-btn-glass-text-shadow);
+  border-color: transparent;
+  background: var(--mi-field);
 }
 
 /* The fixed hero's inline rules read these two variables on pagination links. */
 .paginator a {
-  --background-color-transparent-80: var(--aden-btn-glass-bg);
-  --primary-color: var(--aden-btn-glass-bg-hover);
+  --background-color-transparent-80: var(--mi-field);
+  --primary-color: var(--mi-over);
 }
 
-.paginator a.extend { --background-color-transparent-80: var(--aden-btn-glass-bg); }
+.paginator a.extend { --background-color-transparent-80: var(--mi-field); }
 .paginator .space { padding-inline: .25rem; color: var(--second-text-color); font-weight: 500; }
 .paginator .current {
   border-color: color-mix(in srgb, var(--aden-signal) 60%, rgb(255 255 255 / 35%));
   background-color: var(--aden-signal);
   color: var(--aden-on-signal);
   font-weight: 630;
-  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 45%), 0 6px 20px color-mix(in srgb, var(--aden-signal) 24%, transparent);
+
 }
 
 .aden-daily-views {
-  --seg-inset: 3px;
+  --seg-inset: var(--mi-inset);
   position: relative;
   isolation: isolate;
   display: inline-grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 2px;
   padding: var(--seg-inset);
-  border: 1px solid var(--aden-btn-glass-border);
+  border: 1px solid transparent;
   border-radius: var(--aden-control-radius);
-  background: var(--glass-light,none), var(--aden-btn-glass-bg);
-  -webkit-backdrop-filter: var(--aden-btn-glass-blur);
-  backdrop-filter: var(--aden-btn-glass-blur);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 16%), 0 6px 20px rgb(0 0 0 / 12%);
+  background: var(--mi-field);
 }
 
 .aden-daily-views a {
@@ -92,40 +81,11 @@
   border: 0;
   border-radius: var(--aden-inner-radius);
   color: var(--second-text-color);
-  text-shadow: var(--aden-btn-glass-text-shadow);
 }
 
 .aden-daily-views a[aria-current="page"] {
-  background: var(--glass-light,none), var(--aden-btn-glass-bg-active);
+  background: var(--mi-selected);
   color: var(--aden-signal);
-  box-shadow: var(--aden-btn-glass-shine);
-}
-
-@supports selector(:has(*)) {
-  .aden-daily-views::before {
-    content: "";
-    position: absolute;
-    inset: var(--seg-inset) auto var(--seg-inset) var(--seg-inset);
-    width: calc(50% - var(--seg-inset) - 1px);
-    box-sizing: border-box;
-    border: 1px solid var(--aden-btn-glass-border-hover);
-    border-radius: var(--aden-inner-radius);
-    background: var(--glass-light,none), var(--aden-btn-glass-bg-active);
-    box-shadow: var(--aden-btn-glass-shine);
-    pointer-events: none;
-    transform: translateX(0);
-    transition: transform 260ms var(--aden-ease-drawer);
-    transition: transform 320ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1);
-  }
-
-  .aden-daily-views:has(> a:last-child[aria-current="page"])::before {
-    transform: translateX(calc(100% + 2px));
-  }
-
-  .aden-daily-views a[aria-current="page"] {
-    background: transparent;
-    box-shadow: none;
-  }
 }
 
 .aden-archive-back a {
@@ -134,14 +94,13 @@
 }
 
 :is(.paginator a, .aden-archive-back a):hover {
-  border-color: var(--aden-btn-glass-border-hover);
-  background: var(--glass-light,none), var(--aden-btn-glass-bg-hover);
-  box-shadow: var(--aden-btn-glass-shine-hover);
+  border-color: transparent;
+  background: var(--mi-over);
   color: var(--aden-signal);
 }
 
 .aden-daily-views a:not([aria-current="page"]):hover {
-  background-color: var(--aden-btn-glass-bg-hover);
+  background-color: var(--mi-over);
   color: var(--first-text-color);
 }
 
@@ -152,13 +111,11 @@
     backdrop-filter: none;
   }
 
-  .aden-daily-views::before,
+  .aden-daily-views .mi-thumb,
   .aden-daily-views a[aria-current="page"] {
     background: var(--third-background-color);
   }
 }
-
-
 
 @media (prefers-reduced-motion: reduce) {
   :is(.paginator a, .aden-daily-views a, .aden-archive-back a) {
@@ -167,7 +124,7 @@
   :is(.paginator a, .aden-daily-views a, .aden-archive-back a):active {
     transform: none;
   }
-  .aden-daily-views::before { transition: none; }
+  .aden-daily-views .mi-thumb { transition: none; }
 }
 
 @media (forced-colors: active) {

@@ -12,11 +12,20 @@
   --term-signal: #f2e94e;
   --term-amber: #ffb800;
   --term-alert: #ff5c78;
-  --term-ease: cubic-bezier(0.16, 1, 0.3, 1);
   position: fixed;
   inset: 0;
   z-index: 1200;
   color-scheme: dark;
+}
+
+/* Keep dark-surface Miuix button tokens inside the always-dark console when the site is in light mode. */
+html.light .aden-term {
+  --mi-panel: #1b1e25f5;
+  --mi-field: #ffffff0f;
+  --mi-over: #ffffff18;
+  --mi-selected: #42464e;
+  --mi-fg: #f4f6f9;
+  --mi-muted: #bdc3ce;
 }
 
 .aden-term[hidden] { display: none; }
@@ -26,7 +35,7 @@
   inset: 0;
   background: rgb(3 5 8 / 45%);
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity var(--mi-fade, 160ms) ease;
 }
 
 .aden-term-panel {
@@ -40,12 +49,14 @@
   min-height: 320px;
   overflow: hidden;
   border-bottom: 1px solid color-mix(in srgb, var(--term-cyan) 28%, transparent);
+  border-radius: 0 0 var(--mi-radius, 18px) var(--mi-radius, 18px);
+  corner-shape: superellipse(1.42);
   background: var(--term-panel);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 45%), 0 1px 0 rgb(24 213 232 / 12%);
+  box-shadow: var(--mi-lift);
   color: var(--term-ink);
   font: 400 0.9rem/1.6 var(--aden-code-font, ui-monospace, monospace);
   transform: translateY(-104%);
-  transition: transform 320ms var(--term-ease);
+  transition: transform var(--mi-release, 320ms) var(--mi-curve, cubic-bezier(.22, 1.24, .35, 1));
 }
 
 /* Faint scanlines over the screen only; the bar stays clean. */
@@ -111,7 +122,7 @@
   border: 1px solid var(--term-line);
   border-bottom-width: 2px;
   border-radius: 5px;
-  background: rgb(232 237 242 / 5%);
+  background: var(--mi-field, rgb(232 237 242 / 5%));
   color: var(--term-ink);
   font: 500 0.7rem/1.4 var(--aden-code-font, ui-monospace, monospace);
   text-align: center;
@@ -123,14 +134,14 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--term-dim);
+  border-radius: var(--mi-inner, 14px);
+  corner-shape: superellipse(1.42);
+  background: var(--mi-field, transparent);
+  color: var(--mi-muted, var(--term-dim));
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
 }
 
-.aden-term-close:hover { background: rgb(232 237 242 / 8%); color: var(--term-ink); }
+.aden-term-close:hover { background: var(--mi-over, rgb(232 237 242 / 10%)); color: var(--term-signal); }
 
 .aden-term-close svg {
   width: 14px;
@@ -247,18 +258,22 @@
 }
 
 .aden-term-suggest button {
-  padding: 0.12rem 0.5rem;
-  border: 1px solid var(--term-line);
-  border-radius: var(--aden-control-radius);
-  background: var(--glass-light,none), rgb(232 237 242 / 4%);
-  box-shadow: var(--aden-btn-glass-shine);
+  padding: 0.12rem 0.65rem;
+  border: 0;
+  border-radius: var(--mi-inner, 14px);
+  corner-shape: superellipse(1.42);
+  background: var(--mi-field, rgb(232 237 242 / 6%));
   min-height: 36px;
-  color: var(--term-ink);
+  color: var(--mi-fg, var(--term-ink));
   font: inherit;
   cursor: pointer;
 }
 
-.aden-term-suggest button:hover { border-color: rgb(24 213 232 / 45%); color: var(--term-cyan); }
+.aden-term-suggest button:hover { background: var(--mi-over, rgb(232 237 242 / 12%)); color: var(--term-signal); }
+
+:where(.aden-term-close, .aden-term-suggest button) {
+  transition: scale var(--mi-release, 320ms) var(--mi-curve, cubic-bezier(.22, 1.24, .35, 1)), background-color var(--mi-fade, 160ms), color var(--mi-fade, 160ms);
+}
 
 .aden-term-close:focus-visible,
 .aden-term-row a:focus-visible,
@@ -274,6 +289,7 @@ html.aden-term-open { overflow: hidden; }
     height: 100dvh;
     min-height: 0;
     border-bottom: 0;
+    border-radius: 0;
     font-size: 0.82rem;
   }
 
@@ -286,6 +302,7 @@ html.aden-term-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .aden-term-panel,
-  .aden-term-backdrop { transition: none; }
+  .aden-term-backdrop,
+  :where(.aden-term-close, .aden-term-suggest button) { transition: none; }
   .aden-term .is-pulse { animation: none; }
 }

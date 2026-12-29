@@ -86,6 +86,8 @@ function decorate($, original, english, available) {
       note.replaceWith(note.children('.aden-alert-frame').contents());
     });
     $('html').attr('lang', 'en');
+    // Keep the local pool on the banner itself so Swup visits carry it without bloating articles.
+    if ($('#subtitle').length) $('#subtitle').attr('data-quotes', JSON.stringify(require('../lib/theme/hitokoto-en.json')));
     $('link[rel="canonical"]').attr('href', 'https://blog.adenxie.com.cn/en' + original);
     $('meta[property="og:url"]').attr('content', 'https://blog.adenxie.com.cn/en' + original);
     $('.aden-language-switch a').attr('data-no-swup', '');
@@ -102,7 +104,8 @@ function decorate($, original, english, available) {
           const theme = JSON.parse(json);
           if (theme.home_banner?.subtitle) {
             theme.home_banner.subtitle.text = ['Technology, experience and independent thinking', 'Real experiences. A personal perspective.'];
-            if (theme.home_banner.subtitle.hitokoto) theme.home_banner.subtitle.hitokoto.enable = false;
+            // English is a local selection, not a Hitokoto v1 category. Never request the mixed feed here.
+            theme.home_banner.subtitle.hitokoto = { enable: true, show_author: true };
           }
           return `window.theme = ${JSON.stringify(theme)};`;
         });

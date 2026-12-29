@@ -57,24 +57,11 @@ async function prepare() {
   for (const marker of ['      mini: true,', '      fixed: true,']) replace('source/js/plugins/aplayer.js', marker, marker + '\n      preload: "none",');
   replace('source/js/plugins/aplayer.js', '      lrcType: 3,', '      lrcType: audioList.some(audio => audio.lrc) ? 3 : 0,');
   replace('source/js/plugins/aplayer.js', 'document.querySelector(".aplayer-icon-lrc").click();', 'document.querySelector(".aplayer-icon-lrc")?.click();');
-  replace('source/js/plugins/typed.js', '    fetch(usrHitokotoAPI)', `    createTyped(id, normalizeSubtitleText(subtitleConfig.text), options);
-    const quoteRequest = new AbortController();
-    const quoteTimeout = setTimeout(() => quoteRequest.abort(), 8000);
-    fetch(usrHitokotoAPI, { signal: quoteRequest.signal })`);
-  replace('source/js/plugins/typed.js', 'console.error("Failed to fetch hitokoto:", error);\n      });', 'console.error("Failed to fetch hitokoto:", error);\n      }).finally(() => clearTimeout(quoteTimeout));');
-  replace('source/js/plugins/typed.js', 'export default function initTyped(id) {', 'export default function initTyped(id) {\n  if (!document.getElementById(id)) return;');
+  // The theme tests config.root, which misses /en/. Use the actual banner and its page lifetime.
+  replace('source/js/main.js', 'shouldInitTyped && location.pathname === config.root', 'shouldInitTyped && document.getElementById("subtitle")');
+  replace('source/js/main.js', 'initTyped("subtitle");', 'initTyped("subtitle", pageSignal);');
+  fs.copyFileSync(path.join(ROOT, 'lib/theme/typed.js'), path.join(target, 'source/js/plugins/typed.js'));
   replace('source/js/tools/runtime.js', '  const startDate = new Date(startTime);', '  if (document.hidden) return;\n  const startDate = new Date(startTime);');
-  // Keep the fetched quote and its local fallback readable, without a typing loop.
-  const typedFile = 'source/js/plugins/typed.js';
-  const typedModule = fs.readFileSync(path.join(upstream, typedFile), 'utf8');
-  const typedBody = typedModule.slice(typedModule.indexOf('const instances ='), typedModule.indexOf('const subtitleConfig ='));
-  replace(typedFile, typedBody, `const initTokens = new Map();
-const normalizeSubtitleText = value => (Array.isArray(value) ? value : [value]).filter(s => typeof s === "string" && s);
-const createTyped = (id, strings) => {
-  const element = document.getElementById(id);
-  if (element && strings.length) element.textContent = strings[0];
-};
-`);
   // optimize-site.cjs wraps article tables in a scroll frame; keep the theme's table styles on them.
   replace('source/css/common/markdown.styl', '  & > table:not(.not-markdown),\n', '  & > table:not(.not-markdown),\n  & > .aden-table-scroll > table:not(.not-markdown),\n');
   // Phone and tablet articles: the theme sets H2 at 1.6rem and H3 at 1.5rem, which read as one size.
@@ -150,7 +137,7 @@ const createTyped = (id, strings) => {
   fs.writeFileSync(path.join(target, 'source/css/layout/_partials/paginator.styl'), '// Styled in lib/styles/controls.css\n');
   fs.writeFileSync(path.join(target, 'source/css/layout/_partials/local-search.styl'), '// Styled in lib/styles/navigation.css\n');
   fs.writeFileSync(path.join(target, 'source/css/layout/_partials/side-tools.styl'), '// Styled in lib/styles/dock.css\n');
-  const parts = ['fonts', 'base', 'home-cards', 'pages', 'cyber', 'archive', 'tags', 'controls', 'navigation', 'dock', 'glass'];
+  const parts = ['fonts', 'base', 'mi-ui', 'home-cards', 'pages', 'cyber', 'archive', 'tags', 'controls', 'navigation', 'dock', 'hero', 'scrollbar', 'interactions'];
   const result = new css({ level: 1 }).minify(parts.map(name => fs.readFileSync(path.join(ROOT, `lib/styles/${name}.css`), 'utf8')).join('\n'));
   if (result.errors.length) throw new Error(result.errors.join('\n'));
   fs.mkdirSync(path.join(target, 'source/css'), { recursive: true });

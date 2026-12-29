@@ -82,8 +82,6 @@
           window.AdenSite.spring({
             from: 0,
             to: 1,
-            response: 0.34,
-            damping: 0.92,
             onUpdate(p) {
               trend.style.opacity = String(Math.max(0, Math.min(1, p)));
               trend.style.transform = `translateY(${((1 - p) * 8).toFixed(2)}px)`;
