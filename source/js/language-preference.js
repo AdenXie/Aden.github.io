@@ -15,7 +15,12 @@
     // Keep manual switching usable even when browser storage is blocked.
     if (!saved || destination.searchParams.has('lang')) destination.searchParams.set('lang', language);
     choice.href = destination.href;
-  });
+    if (choice.getAttribute?.('aria-current') === 'page' && event.button === 0 &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
 
   if (!['/', '/index.html'].includes(location.pathname)) return;
   let preferred = new URL(location.href).searchParams.get('lang');

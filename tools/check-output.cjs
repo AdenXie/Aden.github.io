@@ -46,7 +46,7 @@ function checkOutput(directory = 'public') {
   assert(briefPaths.size > 0, 'No daily briefs found');
   // 3D scenes load by URL from scene-loader.js and import three.js by URL, so a
   // renamed file or a three.js upgrade would only fail in the browser.
-  for (const scene of ['sky', 'sky-math', 'saturn', 'store', 'world-globe']) {
+  for (const scene of ['sky', 'sky-math', 'sky-figures', 'saturn', 'store', 'world-globe']) {
     const file = path.join(root, 'js/scenes', `${scene}.js`);
     assert(fs.existsSync(file), `Missing scene ${scene}`);
     for (const [, url] of fs.readFileSync(file, 'utf8').matchAll(/from '([^']+)'/g)) exists(url);

@@ -246,13 +246,58 @@
       });
     });
   };
+  // Keep ordinary links (including the generated no-Swup fallback) until the
+  // navigation runtime is ready. Only the explicit language switch opts in.
+  function enableLanguageSwitch() {
+    document.querySelectorAll('.aden-language-switch a[lang]').forEach(link => link.removeAttribute('data-no-swup'));
+  }
+  const homeParts = [
+    '#swup > .home-banner-container > .content',
+    '#swup > .main-content-container',
+    '#swup > .right-side-tools-container',
+    '#swup > .image-viewer-container',
+    '#swup > .search-pop-overlay'
+  ];
+  function applyLocale(html) {
+    // Read only the JSON assignments emitted in Redefine's head. Never run
+    // scripts from the fetched document to update the persistent theme.
+    const end = html.indexOf('</head>');
+    if (end < 0) throw new Error('Missing page head');
+    const head = new DOMParser().parseFromString(html.slice(0, end + 7), 'text/html').head;
+    const script = [...head.querySelectorAll('script:not([src])')].find(el => el.textContent.trimStart().startsWith('window.config ='));
+    const settings = {};
+    for (const [, key, value] of (script?.textContent || '').matchAll(/^\s*window\.(config|theme|lang_ago|i18n|data)\s*=\s*(\{.*\});\s*$/gm)) {
+      settings[key] = JSON.parse(value);
+    }
+    if (!settings.config?.language || !settings.theme || !settings.i18n) throw new Error('Missing language configuration');
+    Object.assign(window, settings);
+    document.documentElement.lang = settings.config.language;
+    const meta = 'link[rel="canonical"],link[hreflang],meta[name="description"],meta[property^="og:"],meta[name^="twitter:"]';
+    document.head.querySelectorAll(meta).forEach(el => el.remove());
+    document.head.append(...head.querySelectorAll(meta));
+  }
   let bound;
   const bind = swup => {
     if (!swup?.hooks || bound === swup) return;
     bound = swup;
+    enableLanguageSwitch();
+    const locales = new WeakSet(), homeLocales = new WeakSet();
     const briefSwitches = new WeakMap();
     const tabSwitches = new WeakMap();
     swup.hooks.before('visit:start', visit => {
+      const english = /^\/en(?:\/|$)/.test(new URL(visit.to.url, location.href).pathname);
+      if (english !== document.documentElement.lang.startsWith('en')) {
+        locales.add(visit);
+        visit.animation.animate = false;
+        if (normalizeTabPath(visit.from.url) === '/' && normalizeTabPath(visit.to.url) === '/' &&
+            homeParts.every(selector => document.querySelector(selector))) {
+          // The background, WebGL canvas and sky controller never leave the DOM.
+          visit.containers = homeParts.slice();
+          homeLocales.add(visit);
+        }
+        if (normalizeTabPath(visit.from.url) === normalizeTabPath(visit.to.url)) visit.scroll.reset = false;
+        return;
+      }
       const from = briefView(visit.from.url), to = briefView(visit.to.url);
       if (from && to && from[1] === to[1] && from[2] !== to[2]) {
         visit.animation.animate = false;
@@ -268,17 +313,22 @@
         tabSwitches.set(visit, { direction, exitPromise: slideTabPage(-36 * direction, false) });
       }
     });
-    swup.hooks.before('content:replace', async visit => {
+    swup.hooks.before('content:replace', async (visit, { page }) => {
+      if (locales.has(visit)) applyLocale(page.html);
       const change = briefSwitches.get(visit);
       const tab = tabSwitches.get(visit);
       if (change) await slideBrief(-24 * change.direction, false);
       else if (tab) await tab.exitPromise;
-      widgets.forEach(destroy);
+      widgets.forEach((widget, name) => {
+        if (homeLocales.has(visit) && (name === 'sky' || name === 'page-scrollbar')) return;
+        destroy(widget);
+      });
     });
     swup.hooks.on('visit:end', () => {
       if (!cancelTabEnter) document.documentElement.classList.remove('aden-tab-sliding');
     });
     swup.hooks.on('page:view', visit => {
+      enableLanguageSwitch();
       const change = briefSwitches.get(visit);
       const tab = tabSwitches.get(visit);
       if (!change && tab) {
@@ -286,6 +336,17 @@
         tabSlideDone = slideTabPage(44 * tab.direction, true);
       }
       mountAll();
+      if (locales.has(visit)) {
+        if (homeLocales.has(visit) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.querySelectorAll('.home-banner-actions, .home-banner-container #subtitle').forEach(el => {
+            el.animate([{ opacity: .62 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' });
+          });
+        }
+        if (visit.trigger.el?.closest('.aden-language-switch')) {
+          document.querySelector('.aden-language-switch [aria-current="page"]')?.focus({ preventScroll: true });
+        }
+        return;
+      }
       if (!change) {
         if (!tab && !location.hash && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
         return;

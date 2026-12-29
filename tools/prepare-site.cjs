@@ -25,20 +25,35 @@ async function prepare() {
   await sharp(path.join(ROOT, 'lib/images/home-hero-original.jpg')).rotate().resize({ width: 1280 }).webp({ quality: 80 }).toFile(path.join(target, 'source/images/hero-1280.webp'));
   const search = 'source/js/tools/localSearch.js';
   replace(search, 'let isFetched = false;', 'let isFetched = false;\nlet pendingFetch = null;');
+  // A language switch keeps the theme bundle alive. Discard the old index and
+  // ignore requests that complete after another locale has taken over.
+  replace(search, 'const ensureSearchPath = () => cachedPath || resolveSearchPath();', `let searchEpoch = 0;
+const ensureSearchPath = () => {
+  if (cachedPath && cachedPath !== config.path) {
+    searchEpoch++;
+    isFetched = false;
+    cachedData = [];
+    cachedPath = null;
+    pendingFetch = null;
+  }
+  return cachedPath || resolveSearchPath();
+};`);
   replace(search, 'if (isFetched || !cachedPath)', 'if (isFetched || pendingFetch || !cachedPath)');
   replace(search, '  fetch(config.root + cachedPath)', `  const status = document.querySelector('#no-result');
   if (status) status.textContent = document.documentElement.lang.startsWith('en') ? 'Loading search…' : '正在加载搜索…';
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
+  const epoch = searchEpoch;
   pendingFetch = fetch(config.root + cachedPath, { signal: controller.signal })`);
   replace(search, '.then((response) => response.text())', '.then((response) => { if (!response.ok) throw new Error("Search unavailable"); return response.text(); })');
-  replace(search, '      isFetched = true;', '      // Mark ready only after parsing succeeds.');
+  replace(search, '      isFetched = true;', '      if (epoch !== searchEpoch) return;');
   replace(search, '      cachedData = normalizeData(cachedData);', '      cachedData = normalizeData(cachedData);\n      isFetched = true;');
   replace(search, '    })\n    .catch((error) => {', '      renderSearchResult(document.querySelector(".search-input"));\n    })\n    .catch((error) => {');
-  replace(search, '      console.error("Failed to load search data:", error);', `      console.error("Failed to load search data:", error);
+  replace(search, '      console.error("Failed to load search data:", error);', `      if (epoch !== searchEpoch) return;
+      console.error("Failed to load search data:", error);
       const currentStatus = document.querySelector('#no-result');
       if (currentStatus) currentStatus.textContent = document.documentElement.lang.startsWith('en') ? 'Search unavailable. Close and reopen to retry.' : '搜索暂不可用，请关闭后重新打开重试。';`);
-  replace(search, '    });\n};\n\nconst getSearchDom', '    }).finally(() => { clearTimeout(timeout); pendingFetch = null; });\n};\n\nconst getSearchDom');
+  replace(search, '    });\n};\n\nconst getSearchDom', '    }).finally(() => { clearTimeout(timeout); if (epoch === searchEpoch) pendingFetch = null; });\n};\n\nconst getSearchDom');
   // The site runtime focuses the input as soon as the dialog opens.
   replace(search, '  setTimeout(() => searchInputDom.focus(), 500);\n', '');
   const searchText = (zh, en) => `document.documentElement.lang.startsWith('en') ? ${JSON.stringify(en)} : ${JSON.stringify(zh)}`;

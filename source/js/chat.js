@@ -3,33 +3,8 @@
    answer starts to arrive. Page memory only: no browser storage, cookies or analytics. */
 (() => {
   'use strict';
-  const en = document.documentElement.lang.startsWith('en');
-  const t = (zh, english) => en ? english : zh;
   const ARTICLE_LIMIT = 32000; // Keep in sync with MAX_ARTICLE in worker/api/chat.mjs.
   const coarse = () => matchMedia('(pointer: coarse)').matches;
-  const errors = {
-    not_configured: t('聊天暂未开放，请稍后再来。', 'Chat is not available yet. Please check back later.'),
-    rate_limited: t('暂时达到用量限制，请稍后再试。', 'Usage limit reached for now. Please try again later.'),
-    provider_auth: t('聊天服务配置异常，请稍后再试。', 'Chat configuration needs attention. Please try again later.'),
-    provider_unavailable: t('模型暂时无法响应，请稍后再试。', 'The model is unavailable. Please try again later.'),
-    provider_connect_timeout: t('AI 服务商暂时无法连接，请稍后再试。', 'The AI provider can’t be reached right now. Please try again later.'),
-    timeout: t('等待超时，请稍后重试。', 'The request timed out. Please try again later.'),
-    interrupted: t('连接中断，已收到的内容保留在对话里。可重新发送问题。', 'Connection interrupted. Received text is kept in the conversation. You can send your question again.'),
-    invalid_request: t('对话过长或消息格式有误，请清空后重新开始。', 'The conversation is too long or invalid. Clear it to start again.')
-  };
-  const PRIVACY = t('本站不保存对话。消息会发送至 Google Gemini，数据处理以其政策为准；使用免费 API 时，输入和输出可能被用于改进 Google 产品。问天气或当地情况时，首页天气卡片按 IP 估算的城市和天气也会发送给 Gemini。AI 回答可能有误，请核对重要信息。', 'This site does not save conversations. Messages are sent to Google Gemini under its data policies; with the free API, inputs and outputs may be used to improve Google products. Questions about your weather or area also send the home-page weather card’s IP-estimated city and conditions to Gemini. AI can make mistakes; check important information.');
-  // First-use notice above the dock; the full note is under 隐私说明 in the conversation panel.
-  const PRIVACY_SHORT = t('对话不保存，消息会发送给 Google Gemini。', 'Conversations are not saved; messages go to Google Gemini.');
-  // A 429 names its wait in Retry-After when the server knows it (seconds or an HTTP date).
-  function rateLimitMessage(header) {
-    const value = (header || '').trim();
-    const seconds = /^\d+$/.test(value) ? Number(value) : Math.ceil((Date.parse(value) - Date.now()) / 1000);
-    if (!Number.isFinite(seconds) || seconds <= 0) return errors.rate_limited;
-    if (seconds < 90) return t(`请求较多，请等待 ${seconds} 秒后再试。`, `Too many requests. Try again in ${seconds} seconds.`);
-    const minutes = Math.ceil(seconds / 60);
-    return t(`暂时达到用量限制，请约 ${minutes} 分钟后再试。`, `Usage limit reached. Try again in about ${minutes} minutes.`);
-  }
-
   // The open post as the reader sees it (the translated text on English pages).
   function readArticle() {
     const body = document.querySelector('.post-page-container .article-content');
@@ -100,6 +75,31 @@
 
   window.AdenChat = true;
   window.AdenSite.register('chat', '#aden-ask', (form, scope) => {
+    const en = document.documentElement.lang.startsWith('en');
+    const t = (zh, english) => en ? english : zh;
+    const errors = {
+      not_configured: t('聊天暂未开放，请稍后再来。', 'Chat is not available yet. Please check back later.'),
+      rate_limited: t('暂时达到用量限制，请稍后再试。', 'Usage limit reached for now. Please try again later.'),
+      provider_auth: t('聊天服务配置异常，请稍后再试。', 'Chat configuration needs attention. Please try again later.'),
+      provider_unavailable: t('模型暂时无法响应，请稍后再试。', 'The model is unavailable. Please try again later.'),
+      provider_connect_timeout: t('AI 服务商暂时无法连接，请稍后再试。', 'The AI provider can’t be reached right now. Please try again later.'),
+      timeout: t('等待超时，请稍后重试。', 'The request timed out. Please try again later.'),
+      interrupted: t('连接中断，已收到的内容保留在对话里。可重新发送问题。', 'Connection interrupted. Received text is kept in the conversation. You can send your question again.'),
+      invalid_request: t('对话过长或消息格式有误，请清空后重新开始。', 'The conversation is too long or invalid. Clear it to start again.')
+    };
+    const PRIVACY = t('本站不保存对话。消息会发送至 Google Gemini，数据处理以其政策为准；使用免费 API 时，输入和输出可能被用于改进 Google 产品。问天气或当地情况时，首页天气卡片按 IP 估算的城市和天气也会发送给 Gemini。AI 回答可能有误，请核对重要信息。', 'This site does not save conversations. Messages are sent to Google Gemini under its data policies; with the free API, inputs and outputs may be used to improve Google products. Questions about your weather or area also send the home-page weather card’s IP-estimated city and conditions to Gemini. AI can make mistakes; check important information.');
+    // First-use notice above the dock; the full note is under 隐私说明 in the conversation panel.
+    const PRIVACY_SHORT = t('对话不保存，消息会发送给 Google Gemini。', 'Conversations are not saved; messages go to Google Gemini.');
+    // A 429 names its wait in Retry-After when the server knows it (seconds or an HTTP date).
+    function rateLimitMessage(header) {
+      const value = (header || '').trim();
+      const seconds = /^\d+$/.test(value) ? Number(value) : Math.ceil((Date.parse(value) - Date.now()) / 1000);
+      if (!Number.isFinite(seconds) || seconds <= 0) return errors.rate_limited;
+      if (seconds < 90) return t(`请求较多，请等待 ${seconds} 秒后再试。`, `Too many requests. Try again in ${seconds} seconds.`);
+      const minutes = Math.ceil(seconds / 60);
+      return t(`暂时达到用量限制，请约 ${minutes} 分钟后再试。`, `Usage limit reached. Try again in about ${minutes} minutes.`);
+    }
+
     const signal = scope.signal;
     const input = form.querySelector('.aden-ask-input'), send = form.querySelector('.aden-ask-send'), stop = form.querySelector('.aden-ask-stop');
     const thinking = form.querySelector('.aden-ask-thinking'), thinkingLabel = form.querySelector('.aden-ask-thinking-label');

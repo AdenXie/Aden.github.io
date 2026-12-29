@@ -71,7 +71,7 @@ function decorate($, original, english, available) {
   if (!available && !english) nav.find('[lang="en"]').attr('title', '本页译文暂未生成，查看英文首页');
   const header = $('.navbar-content').first();
   if (header.length) header.append(nav); else $('body').prepend(nav);
-  // Each language has its own script/config state, so links that cross languages (and
+  // site-runtime.js upgrades the language picker after Swup is ready. Other cross-language links (and
   // non-page resources) use normal navigation. Same-language pages keep Swup transitions;
   // same-page anchors must stay with Swup too, because the theme's APlayer bundle hijacks
   // "#..." links and cannot find headings whose ids are not ASCII.

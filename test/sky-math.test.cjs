@@ -80,6 +80,21 @@ test('view azimuth: toward the Milky Way when it is up, else the equator', async
   }
 });
 
+test('wide-screen framing offsets only a visible band; D clusters stay on the celestial sphere', async () => {
+  const m = await load();
+  const basis = m.horizonBasis(32, 114, Date.UTC(2026, 11, 29, 7));
+  const az = m.viewAzimuth(basis, 32);
+  assert.equal(m.viewAzimuth(basis, 32, { offset: 25 }), (az + 335) % 360);
+  assert.equal(m.viewAzimuth(basis, 32, { top: 0, offset: 25 }), 180);
+  const stars = m.clusterStars();
+  assert.ok(stars.length > 0);
+  assert.deepEqual(stars, m.clusterStars());
+  for (const [xyz, mag, bv] of stars) {
+    near(Math.hypot(...xyz), 1, 1e-8, 'unit direction');
+    assert.ok(Number.isFinite(mag) && Number.isFinite(bv));
+  }
+});
+
 test('stars-v1.bin decodes: Sirius brightest, counts match the header, lines in range', async () => {
   const m = await load();
   const file = fs.readFileSync(path.join(__dirname, '../source/images/sky/stars-v1.bin'));

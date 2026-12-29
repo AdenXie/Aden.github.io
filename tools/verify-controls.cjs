@@ -91,6 +91,16 @@ async function check(browser, base, width, height, lang, live) {
   if (live) {
     await page.waitForSelector('.aden-language-switch .mi-thumb');
     if (!mobile) {
+      // Both pages must retain the running scene, including its WebGL context.
+      const canvas = await page.locator('.aden-scene-canvas').elementHandle();
+      for (const lang of ['en', 'zh-CN']) {
+        await page.locator('.aden-language-switch a[lang="' + lang + '"]').click();
+        await page.waitForSelector('html[lang="' + lang + '"] .aden-language-switch [aria-current="page"][lang="' + lang + '"]');
+        assert.equal(await page.evaluate(el => el === document.querySelector('.aden-scene-canvas') &&
+          !el.getContext('webgl2').isContextLost(), canvas), true);
+        assert.equal(await page.evaluate(() => window.config.path), lang === 'en' ? 'en/search.xml' : 'search.xml');
+      }
+      await canvas.dispose();
       await read.hover({position:{x:22,y:18}});
       await page.mouse.down();
       await page.waitForFunction(() => {

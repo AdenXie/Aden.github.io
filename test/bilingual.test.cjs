@@ -33,7 +33,7 @@ test('cached English Notes become plain paragraphs without losing translated tex
   assert.deepEqual($('.article-content > p').not('.aden-translation-notice').map((_, el) => $(el).text()).get(), ['Data through 20 October.', 'Second paragraph.']);
   assert.equal($('.article-content a[href="/data/"]').text(), '20 October');
 });
-test('Swup handles same-language page links; other languages and resources reload fully', () => {
+test('generated links retain full-navigation fallback for cross-language visits and resources', () => {
   const html = '<html><head></head><body><div class="navbar-content"></div><a href="/2026/10/21/post/">post</a><a href="/en/2026/10/21/post/">en post</a><a href="/en/">en home</a><a href="/archives/?q=1#top">archives</a><a href="/atom.xml">feed</a><a href="/api/chat">api</a><a href="#section">toc</a><a href="https://example.org/">ext</a></body></html>';
   const reloads = $ => $('body > a[data-no-swup]').map((_, el) => $(el).attr('href')).get();
   const zh = cheerio.load(html);

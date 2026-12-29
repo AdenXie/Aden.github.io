@@ -137,11 +137,37 @@ export function planets(ms) {
   });
 }
 
+const GAL_TO_EQ = [[-0.0548755604, 0.4941094279, -0.867666149], [-0.8734370902, -0.44482963, -0.1980763734], [-0.4838350155, 0.7469822445, 0.4559837762]];
+
+// Decorative D clusters, separate from the catalogue. Centres are the prototype's
+// projected galactic longitude, latitude, angular radius (degrees), count and profile.
+const CLUSTERS = [
+  [-14.98, -0.53, 1.11, 610, true], [-15.88, -3.87, 0.59, 160, true],
+  [5.38, 16.37, 1.43, 300, false], [-7.16, -21.99, 0.57, 790, true],
+  [35.80, 30.14, 1.02, 92, false], [8.37, -8.90, 1.47, 410, false],
+  [5.47, -16.73, 0.76, 270, true], [9.18, 27.29, 1.32, 143, false]
+];
+
+export function clusterStars() {
+  let seed = 413;
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const stars = [];
+  for (const [lon, lat, radius, count, dense] of CLUSTERS) {
+    for (let i = 0; i < count; i++) {
+      const phi = rand() * Math.PI * 2, q = rand();
+      const r = radius * (dense ? Math.min(6, Math.sqrt(q / (1 - q))) : Math.sqrt(-2 * Math.log(q)));
+      const g = equatorial(lon + r * Math.cos(phi) / Math.cos(lat * RAD), lat + r * Math.sin(phi) * 0.83);
+      const xyz = GAL_TO_EQ.map(row => row[0] * g[0] + row[1] * g[1] + row[2] * g[2]);
+      stars.push([xyz, 3.9 + 5.8 * rand() ** 0.4, rand() * 1.05 - 0.1]);
+    }
+  }
+  return stars;
+}
+
 // Where the camera looks: the azimuth that puts the most Milky Way (weighted toward the
 // galactic centre) in view above the horizon. With the band below the horizon it faces
 // the equator (north from the southern hemisphere, south from the northern).
-const GAL_TO_EQ = [[-0.0548755604, 0.4941094279, -0.867666149], [-0.8734370902, -0.44482963, -0.1980763734], [-0.4838350155, 0.7469822445, 0.4559837762]];
-export function viewAzimuth(basis, latDeg, { halfWidth = 50, top = 60 } = {}) {
+export function viewAzimuth(basis, latDeg, { halfWidth = 50, top = 60, offset = 0 } = {}) {
   const fallback = latDeg < 0 ? 0 : 180;
   const points = [];
   for (let l = 0; l < 360; l += 3) {
@@ -160,7 +186,7 @@ export function viewAzimuth(basis, latDeg, { halfWidth = 50, top = 60 } = {}) {
     }
     if (s > score + 1e-9) { score = s; best = az; }
   }
-  return score > 1.5 ? best : fallback;
+  return score > 1.5 ? (best - offset + 360) % 360 : fallback;
 }
 
 // stars-v1.bin (tools/build-sky-data.cjs) into plain arrays of [ra, dec, ...].

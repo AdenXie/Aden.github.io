@@ -1,11 +1,12 @@
 // Home banner scene: the real sky over the visitor's country right now (China when the
-// country is unknown), always as a dark night: catalogue stars, faint constellation
+// country is unknown), always as a dark night: catalogue stars, hover-revealed constellation
 // figures, the Milky Way, the bright planets and a generic ridge line. The camera faces
-// whichever way shows the most Milky Way. No labels and no interaction beyond a slight
-// pointer parallax. Loaded by scene-loader.js; mount() returns a dispose function.
+// whichever way shows the most Milky Way.
+// Loaded by scene-loader.js; mount() returns a dispose function.
 // Data: tools/build-sky-data.cjs; credits in /images/sky/NOTICE.txt.
 import * as THREE from '/js/vendor/three-0.170.0.module.min.js';
-import { placeOf, horizonBasis, planets, viewAzimuth, decodeSky, equatorial, bvColor, PLANET_COLORS } from '/js/scenes/sky-math.js';
+import { placeOf, horizonBasis, planets, viewAzimuth, decodeSky, clusterStars, equatorial, bvColor, PLANET_COLORS } from '/js/scenes/sky-math.js';
+import { mountFigures } from '/js/scenes/sky-figures.js';
 
 const RAD = Math.PI / 180;
 const WEATHER_CACHE = 'aden-visitor-weather-v2'; // written by cyber-weather.js
@@ -79,24 +80,6 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
   const uniforms = { uTime: { value: 0 }, uDpr: { value: dpr }, uScale: { value: 1 } };
   const colorOut = '\n#include <colorspace_fragment>\n'; // a directive needs its own line
 
-  // Night sky glow in the horizon frame: near-black at the zenith, a faint cool airglow
-  // band and a warmer haze in the last few degrees.
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(2000, 64, 32), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false,
-    vertexShader: 'varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        float s = vDir.y;
-        if (s < 0.0) { gl_FragColor = vec4(vec3(0.002, 0.0025, 0.004), 1.0); ${colorOut} return; }
-        vec3 col = vec3(0.0012, 0.0018, 0.0045);
-        col += vec3(0.004, 0.008, 0.016) * exp(-max(s, 0.0) * 5.0);
-        col += vec3(0.030, 0.026, 0.026) * exp(-max(s, 0.0) * 30.0);
-        gl_FragColor = vec4(col, 1.0);
-        ${colorOut}
-      }`
-  })));
-
   // Everything fixed to the stars lives in this group; its rotation is the sky at the
   // current time and place.
   const celestial = new THREE.Group();
@@ -108,61 +91,97 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
   // Mipmaps (sampled with explicit gradients so the longitude wrap leaves no seam) keep
   // the grain of the detailed band from shimmering on narrow, high-density screens.
   for (const map of maps) {
-    map.colorSpace = THREE.SRGBColorSpace;
+    // D was graded directly in the encoded NASA WebP values.
+    map.colorSpace = THREE.NoColorSpace;
     map.generateMipmaps = true;
     map.minFilter = THREE.LinearMipmapLinearFilter;
     map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     map.wrapS = THREE.RepeatWrapping;
   }
   celestial.add(new THREE.Mesh(new THREE.SphereGeometry(1500, 96, 48), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending,
-    uniforms: { uBase: { value: maps[0] }, uBand: { value: maps[1] }, uExposure: { value: 1.25 }, uFloor: { value: 0.012 }, uSaturation: { value: 0.68 } },
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: { uBase: { value: maps[0] }, uBand: { value: maps[1] } },
     vertexShader: 'varying vec3 vEq; varying float vS; void main() { vEq = normalize(position); vS = normalize((modelMatrix * vec4(position, 1.0)).xyz).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */ `
-      uniform sampler2D uBase; uniform sampler2D uBand; uniform float uExposure; uniform float uFloor; uniform float uSaturation;
+      uniform sampler2D uBase, uBand;
       varying vec3 vEq; varying float vS;
-      ${EXTINCTION_GLSL}
+      // Match the D prototype in display RGB. The existing mip chain approximates
+      // its soft, medium and wide Gaussian scales in angular rather than screen units.
+      vec3 galaxy(sampler2D tex, vec2 uv, vec2 dx, vec2 dy) {
+        const vec3 weights = vec3(.19, .52, .29);
+        float lod = log2(float(textureSize(tex, 0).x) / 8192.0);
+        vec3 fine = textureGrad(tex, uv, dx, dy).rgb;
+        vec3 soft = textureLod(tex, uv, lod + 1.5).rgb;
+        float mid = dot(textureLod(tex, uv, lod + 5.5).rgb, weights);
+        float wide = dot(textureLod(tex, uv, lod + 7.5).rgb, weights);
+        float l = dot(soft, weights);
+        float a = mix(l, dot(fine, weights), .33) + .21 * (l - mid) + .08 * (mid - wide);
+        if (a > .76) a = .76 + .245 * tanh((a - .76) / .27);
+        float value = pow(max((a - .12) / .88, 0.), 1.49) * 201. + wide * wide * 12.;
+        vec3 detail = (soft - l) * (.68 * 215.) * smoothstep(.12, .67, a);
+        return max(vec3(0.), (value + detail) / 255.);
+      }
       // Across the longitude wrap the raw u jumps by 1; take the short way round.
       vec2 wrapGrad(vec2 d) { return vec2(d.x - floor(d.x + 0.5), d.y); }
       void main() {
         const float TAU = 6.28318530718, PI = 3.14159265359;
-        float ra = atan(vEq.y, vEq.x), dec = asin(clamp(vEq.z, -1.0, 1.0));
+        vec3 eq = normalize(vEq);
+        float ra = atan(eq.y, eq.x), dec = asin(clamp(eq.z, -1.0, 1.0));
         vec2 baseUv = vec2(0.5 - ra / TAU, 0.5 + dec / PI);
-        vec3 base = textureGrad(uBase, vec2(fract(baseUv.x), baseUv.y), wrapGrad(dFdx(baseUv)), wrapGrad(dFdy(baseUv))).rgb;
-        // The equirectangular base pinches into streaks at the celestial poles; fade its
-        // last ~20 degrees there (the band covers the Milky Way near them).
-        base *= smoothstep(0.985, 0.93, abs(vEq.z));
         // Equatorial to galactic (J2000).
-        vec3 g = vec3(dot(vec3(-0.0548755604, -0.8734370902, -0.4838350155), vEq),
-                      dot(vec3(0.4941094279, -0.4448296300, 0.7469822445), vEq),
-                      dot(vec3(-0.8676661490, -0.1980763734, 0.4559837762), vEq));
+        vec3 g = vec3(dot(vec3(-0.0548755604, -0.8734370902, -0.4838350155), eq),
+                      dot(vec3(0.4941094279, -0.4448296300, 0.7469822445), eq),
+                      dot(vec3(-0.8676661490, -0.1980763734, 0.4559837762), eq));
         float l = atan(g.y, g.x), b = degrees(asin(clamp(g.z, -1.0, 1.0)));
         vec2 bandUv = vec2(0.5 - l / TAU, (b + 46.0) / 76.0);
-        vec3 band = textureGrad(uBand, vec2(fract(bandUv.x), bandUv.y), wrapGrad(dFdx(bandUv)), wrapGrad(dFdy(bandUv))).rgb;
-        vec3 col = mix(base, band, smoothstep(-46.0, -40.0, b) * (1.0 - smoothstep(24.0, 30.0, b)));
-        // Black level: the image's faint background goes to black.
-        col = max(col - uFloor, 0.0) / (1.0 - uFloor) * uExposure;
-        // Muted colour: the dust lanes stay warm without turning orange.
-        col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, uSaturation);
-        col = extinct(col, vS) * smoothstep(-0.02, 0.06, vS);
+        // Compute derivatives before branching. Only the overlap needs both maps.
+        vec2 bx = wrapGrad(dFdx(baseUv)), by = wrapGrad(dFdy(baseUv));
+        vec2 gx = wrapGrad(dFdx(bandUv)), gy = wrapGrad(dFdy(bandUv));
+        float blend = smoothstep(-46., -40., b) * (1. - smoothstep(24., 30., b));
+        vec3 glow = vec3(0.);
+        if (blend < 1.) {
+          float pole = 1. - smoothstep(.93, .985, abs(eq.z));
+          glow = galaxy(uBase, baseUv, bx, by) * pole * (1. - blend);
+        }
+        if (blend > 0.) glow += galaxy(uBand, bandUv, gx, gy) * blend;
+
+        // D +7%: one gain for all channels, fading out at black and at the core.
+        float peak = max(glow.r, max(glow.g, glow.b));
+        glow *= 1. + .07 * smoothstep(.025, .16, peak) * (1. - smoothstep(.70, .96, peak));
+        // Couple airglow and dimming to altitude so they stay on the real horizon.
+        float air = 1. - smoothstep(-.07, .36, vS);
+        vec3 bg = mix(vec3(6., 10., 17.), vec3(44., 45., 48.), air * air) / 255.;
+        glow *= smoothstep(-.02, .28, vS);
+        vec3 col = sqrt(bg * bg + glow * glow) + .12 * glow * max(vec3(0.), 1. - glow * 2.318);
+        col = mix(vec3(.024, .031, .051), col, smoothstep(-.10, .01, vS));
         gl_FragColor = vec4(col, 1.0);
-        ${colorOut}
       }`
   })));
 
   // Stars: catalogue (to magnitude 6) and the fainter dust drawn from the Milky Way.
   // resize() trims the (shuffled) dust on screens that give the sky few pixels per degree.
   let starGeo;
+  const clusters = clusterStars();
+  const fixedCount = sky.stars.length + clusters.length;
   {
     const dust = sky.dust;
-    const n = sky.stars.length + dust.length;
+    const n = fixedCount + dust.length;
     const pos = new Float32Array(n * 3), mag = new Float32Array(n), col = new Float32Array(n * 3), phase = new Float32Array(n);
     let seed = 7;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    [...sky.stars, ...dust].forEach(([ra, dec, m, bv], i) => {
+    // Keep the catalogue and clustered stars ahead of the density-limited dust.
+    [...sky.stars, ...dust].forEach(([ra, dec, m, bv], index) => {
+      const i = index < sky.stars.length ? index : index + clusters.length;
       pos.set(equatorial(ra, dec).map(v => v * 1000), i * 3);
       mag[i] = m;
       col.set(bv === undefined ? bvColor(0.3 + rand() * 0.9) : bvColor(bv), i * 3);
+      phase[i] = rand() * 6.2832;
+    });
+    clusters.forEach(([xyz, m, bv], index) => {
+      const i = sky.stars.length + index;
+      pos.set(xyz.map(v => v * 1000), i * 3);
+      mag[i] = m;
+      col.set(bvColor(bv), i * 3);
       phase[i] = rand() * 6.2832;
     });
     const g = starGeo = new THREE.BufferGeometry();
@@ -170,21 +189,10 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
     g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1));
     g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
     g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
-    celestial.add(new THREE.Points(g, starMaterial(uniforms, true)));
+    celestial.add(new THREE.Points(g, starMaterial(uniforms, true, sky.stars.length, fixedCount)));
   }
 
-  // Constellation figures, barely there.
-  {
-    const pos = new Float32Array(sky.segments.length * 6);
-    sky.segments.forEach(([r1, d1, r2, d2], i) => pos.set([...equatorial(r1, d1), ...equatorial(r2, d2)].map(v => v * 1200), i * 6));
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    celestial.add(new THREE.LineSegments(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: 'varying float vS; void main() { vS = normalize((modelMatrix * vec4(position, 1.0)).xyz).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `varying float vS; void main() { gl_FragColor = vec4(vec3(0.62, 0.74, 0.95) * 0.016 * smoothstep(0.03, 0.2, vS), 1.0); ${colorOut} }`
-    })));
-  }
+  const updateFigures = mountFigures(container, celestial, camera, sky.segments, signal);
 
   // Planets: same sprite as the stars, no twinkle, positions refreshed with the clock.
   const planetGeo = new THREE.BufferGeometry();
@@ -198,7 +206,7 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
   celestial.add(planetPoints);
 
   // Generic ridge line: three layers of procedural hills, nearest darkest.
-  // Draw order (nothing writes depth): glow, Milky Way, figures, stars, planets, far to near hills.
+  // Draw the opaque sky, then stars, planets, figures and far-to-near hills.
   celestial.children.forEach((child, i) => { child.renderOrder = 1 + i; });
   let layer = 10;
   for (const [radius, peak, seedOffset, tint] of [[900, 4.2, 1.7, 0.010], [500, 3.4, 5.3, 0.005], [260, 2.4, 9.1, 0.0015]]) {
@@ -210,11 +218,19 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
       fragmentShader: /* glsl */ `
         varying vec3 vPos;
         float h1(float n) { return fract(sin(n) * 43758.5453); }
-        float n1(float x) { float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.0), f * f * (3.0 - 2.0 * f)); }
+        float n1(float x, float period) {
+          float i = floor(x), f = fract(x);
+          return mix(h1(mod(i, period)), h1(mod(i + 1., period)), f * f * (3. - 2. * f));
+        }
         void main() {
           float az = atan(vPos.x, -vPos.z) + ${seedOffset.toFixed(1)};
-          float ridge = 0.0, a = 0.55, f = 3.0;
-          for (int i = 0; i < 6; i++) { ridge += a * n1(az * f + float(i) * 7.3); f *= 2.15; a *= 0.5; }
+          // Integer cycles keep each octave continuous across the atan seam.
+          float ridge = 0.0, a = 0.55, f = 19.0;
+          for (int i = 0; i < 6; i++) {
+            ridge += a * n1(az / 6.2831853 * f + float(i) * 7.3, f);
+            f = round(f * 2.15);
+            a *= 0.5;
+          }
           float elev = atan(vPos.y, ${radius.toFixed(1)}) / ${RAD};
           float top = (ridge - 0.12) * ${peak.toFixed(2)};
           float edge = fwidth(elev);
@@ -240,7 +256,13 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
   }
   function aim(now = Date.now()) {
     const b = orient(targetQ, now);
-    if (lookAz === null) lookAz = viewAzimuth(b, place[0], { halfWidth: hfov() / 2 });
+    if (lookAz === null) {
+      // On wide screens the copy sits left of centre. Aim the bright band
+      // towards the right third, without rotating the sky relative to the stars.
+      const halfWidth = hfov() / 2;
+      const offset = camera.aspect > 1.1 ? Math.min(30, halfWidth * 0.52) : 0;
+      lookAz = viewAzimuth(b, place[0], { halfWidth, offset });
+    }
     planets(now).forEach((p, i) => {
       planetPos.set(equatorial(p.ra, p.dec).map(v => v * 1000), i * 3);
       planetMag[i] = p.mag;
@@ -264,7 +286,7 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
     camera.updateProjectionMatrix();
     const ratio = Math.min(1, h / camera.fov / 13.6);
     uniforms.uScale.value = Math.max(0.55, ratio) ** 0.75;
-    starGeo.setDrawRange(0, sky.stars.length + Math.round(sky.dust.length * Math.max(0.3, ratio * ratio)));
+    starGeo.setDrawRange(0, fixedCount + Math.round(sky.dust.length * Math.max(0.3, ratio * ratio)));
   }
   const sizing = new ResizeObserver(resize);
   sizing.observe(container);
@@ -324,6 +346,7 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
     const pitch = Math.atan(0.58 * Math.tan(camera.fov * RAD / 2)) / RAD;
     camera.rotation.set((pitch - look.y * 1.2) * RAD, (-yaw - look.x * 2.4) * RAD, 0);
     camera.position.set(look.x * 6, -look.y * 2, 0);
+    updateFigures(dt);
     renderer.render(scene, camera);
     if (!shown) { shown = true; container.classList.add('aden-scene-ready'); }
   }
@@ -349,7 +372,7 @@ function build(container, { fps, maxDpr, sky, maps, country, signal }) {
 
 // Point sprites sized and weighted by magnitude: a tight core plus a soft halo on the
 // bright ones; twinkle grows toward the horizon (planets do not twinkle).
-function starMaterial(uniforms, twinkle) {
+function starMaterial(uniforms, twinkle, clusterStart = 0, clusterEnd = 0) {
   return new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */ `
@@ -365,6 +388,11 @@ function starMaterial(uniforms, twinkle) {
         float size = 1.5 + 9.5 * pow(t, 1.7);
         float a = clamp(0.30 * pow(flux, 0.42), 0.05, 2.2);
         ${twinkle ? 'a *= 1.0 - (0.10 + 0.45 * (1.0 - smoothstep(0.0, 0.5, s))) * (0.5 + 0.5 * sin(uTime * (1.7 + fract(aPhase * 3.1) * 2.5) + aPhase));' : ''}
+        // The D clusters are soft points, never catalogue-sized beacons.
+        if (gl_VertexID >= ${clusterStart} && gl_VertexID < ${clusterEnd}) {
+          size = 2.8;
+          a *= 0.14;
+        }
         vColor = extinct(aColor, s) * a * smoothstep(-0.01, 0.03, s);
         vCore = 1.0 / max(size, 1.0);
         gl_PointSize = size * uScale * uDpr * (s > -0.02 ? 1.0 : 0.0);

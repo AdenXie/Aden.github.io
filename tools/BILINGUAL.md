@@ -8,6 +8,8 @@ Chinese source in `source/_posts/` remains authoritative. English pages are stat
 
 `source/js/language-preference.js` only selects a language automatically on `/` or `/index.html`. A valid `?lang=zh/en` takes priority, followed by the saved `aden-blog-language` preference and then the browser's preferred language. English browsers enter `/en/`; Chinese and other browsers enter the Chinese homepage. Explicit English, article and archive URLs are never redirected. Language links keep the current query and fragment. If localStorage is blocked, the language query carries the choice.
 
+The generated language links support full navigation as a fallback. Once Swup is ready, site-runtime.js enables in-page navigation for the language picker only. The two homepages share the running sky and background. Keep their banner content, main content, tools, image viewer and search overlay selectors in sync with homeParts. Locale changes read the target page's JSON settings before widgets mount. The search adapter resets its index when config.path changes. Run node tools/verify-controls.cjs --sky --desktop after a site build to check that the WebGL canvas survives switching both ways.
+
 ## Translation provider and limits
 
 Since 2026-10-21 the only provider is the DeepL API (`tools/lib/deepl-translation.cjs`, `POST /v2/translate`, ZH → EN-GB, `preserve_formatting`). GitHub Actions reads the repository secret `DEEPL_API_KEY`. Keys ending in `:fx` use `api-free.deepl.com`; other keys use `api.deepl.com`. The OpenRouter Nemotron client (`tools/lib/openrouter-translation.cjs`) is kept but not wired into the build; the Google `gtx` fallback has been removed. Without a key the build requests nothing and keeps cached and previous English pages.
