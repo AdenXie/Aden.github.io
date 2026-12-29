@@ -312,6 +312,32 @@ async function optimize(directory = 'public') {
       const level = Math.min(6, Math.max(4, Number(el.name.slice(1)) + 2));
       el.name = `h${level}`;
     });
+    // Keep the accessible link name without laying out a second, visually
+    // clipped copy of each title. Leave whitespace inside excerpts intact.
+    $('.home-article-item a > .seo-reader-text').each((_, span) => {
+      const link = $(span).parent();
+      link.attr('aria-label', link.text().trim().replace(/\s+/g, ' '));
+      $(span).remove();
+    });
+    $('.aden-daily--cards .home-article-content h2').remove();
+    $('.aden-daily--cards .home-article-list *').contents().filter((_, node) =>
+      node.type === 'text' && node.data.includes('\n') && !node.data.trim() && !$(node).closest('.home-article-content').length
+    ).remove();
+    // Apply to both fresh pages and cached translations. Separate native lists
+    // let the browser skip entire offscreen groups without hiding links from find.
+    $('.aden-daily--cards #home-articles').each((_, list) => {
+      const cards = $(list).children('.home-article-item').toArray();
+      let previous = $(list);
+      for (let i = 4; i < cards.length; i += 8) {
+        const batch = cards.slice(i, i + 8);
+        const group = $('<ul class="home-article-list aden-brief-batch"></ul>')
+          .attr('style', '--brief-count:' + batch.length).append(batch);
+        previous.after(group);
+        previous = group;
+      }
+    });
+    $('footer script[data-swup-reload-script]').filter((_, el) => $(el).text().includes('function odometer_init(')).remove();
+    $('footer .odometer[id^="runtime_"]').removeClass('odometer').attr('data-runtime-digit', '');
     $('script[src*="vercount"]').attr('async', '');
     const routeLink = $('.home-banner-container .aden-read-route');
     if (routeLink.length) {
@@ -350,10 +376,11 @@ async function optimize(directory = 'public') {
       if ($(el).closest('.home-banner-background').length) return;
       $(el).attr('decoding', 'async');
       if ($(el).closest('.home-article-list,.markdown-body,.article-content,.post-content').length) $(el).attr('loading', 'lazy');
-      if ($(el).closest('.home-article-thumbnail').length && $(el).attr('src') && !$(el).attr('lazyload')) {
-        const fallback = $.html(el);
-        $(el).after(`<noscript>${fallback}</noscript>`);
-        $(el).attr({ 'data-src': $(el).attr('src'), lazyload: '', src: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/%3E' });
+      // Native lazy loading avoids the extra observer, placeholder and
+      // noscript copy per thumbnail. Normalize older translated snapshots too.
+      if ($(el).closest('.home-article-thumbnail').length && $(el).attr('data-src')) {
+        $(el).attr('src', $(el).attr('data-src')).removeAttr('data-src lazyload');
+        $(el).next('noscript').remove();
       }
     });
     for (const el of $('img[src^="/"]').toArray()) {

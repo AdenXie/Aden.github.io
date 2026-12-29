@@ -205,6 +205,10 @@ Run `node tools/verify-controls.cjs` after `npm run build:site`. Add `--sky` for
 - **Primary Signal Buttons**: High-emphasis actions (`button-primary`) such as the active page indicator, Ask AI send action, and 404 return action use solid signal yellow (`#f2e94e`) with `#070a0f` ink.
 - The desktop navigation indicator, language switch, daily views, FX ranges and world time views share spring motion and their native link or button semantics.
 
+### Page transitions
+
+The navigation order determines horizontal direction. Articles enter from below and returning lists settle from above. The home sky settles toward its natural scale without lateral travel. Keep the header and visible dock stationary. The outgoing viewport fades over 190 ms while the incoming viewport settles over the shared 320 ms release duration. Both motions start together. Use only transform and opacity, respect reduced motion and leave language switches on their own persistent sky path.
+
 ## Do's and Don'ts
 
 - Do maintain `44px` minimum interactive touch heights (or invisible pseudo-element hit area expansion on compact header pills).

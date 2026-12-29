@@ -20,6 +20,9 @@ async function prepare() {
   }
   fs.mkdirSync(target, { recursive: true });
   fs.cpSync(upstream, target, { recursive: true, filter: source => !source.split(path.sep).includes('.git') });
+  // site-runtime owns route motion, including interrupted visits.
+  replace('layout/components/swup.ejs', "    'libs/SwupSlideTheme.min.js',\n", '');
+  replace('layout/components/swup.ejs', '            new SwupSlideTheme({\n                mainElement: ".main-content-body",\n            }),\n', '');
   const sharp = require('sharp');
   fs.mkdirSync(path.join(target, 'source/images'), { recursive: true });
   await sharp(path.join(ROOT, 'lib/images/home-hero-original.jpg')).rotate().resize({ width: 1280 }).webp({ quality: 80 }).toFile(path.join(target, 'source/images/hero-1280.webp'));

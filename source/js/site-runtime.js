@@ -3,11 +3,11 @@
   'use strict';
   if (window.AdenSite) return;
   const widgets = new Map(), scripts = new Map();
-  let tabSlideDone = Promise.resolve();
+  let pageMotionDone = Promise.resolve();
   function afterPaint(callback, signal) {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (signal.aborted) return;
-      tabSlideDone.then(() => {
+      pageMotionDone.then(() => {
         if (signal.aborted) return;
         if (window.requestIdleCallback) requestIdleCallback(() => { if (!signal.aborted) callback(); }, { timeout: 1200 });
         else setTimeout(() => { if (!signal.aborted) callback(); }, 0);
@@ -85,7 +85,10 @@
   // images that load before this listener simply show as before.
   document.addEventListener('load', event => {
     const img = event.target;
-    if (img instanceof HTMLImageElement && img.dataset.src && img.src === new URL(img.dataset.src, location.href).href) img.classList.add('aden-image-in');
+    if (!(img instanceof HTMLImageElement)) return;
+    if (img.closest('.home-article-thumbnail') || (img.dataset.src && img.src === new URL(img.dataset.src, location.href).href)) {
+      img.classList.add('aden-image-in');
+    }
   }, true);
   function springAnimate({ from = 0, to = 1, velocity = 0, response = 0.32, damping = 0.8, onUpdate, onDone } = {}) {
     const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -127,21 +130,44 @@
   window.addEventListener('pageshow', mountAll);
   window.addEventListener('pagehide', () => widgets.forEach(destroy));
   const briefView = url => new URL(url, location.href).pathname.match(/^\/(en\/)?daily\/(list\/)?$/);
-  const slideBrief = (offset, entering) => {
-    const daily = document.querySelector('.aden-daily');
-    const pane = daily?.querySelector(':scope > :is(.home-content-container, .archive-container)');
-    if (!pane?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rest = { transform: 'translateX(0)', opacity: 1 };
-    const edge = { transform: `translateX(${offset}px)`, opacity: .35 };
-    daily.classList.add('aden-daily-sliding');
-    const animation = pane.animate(entering ? [edge, rest] : [rest, edge], {
-      duration: entering ? 180 : 100,
-      easing: entering ? 'ease-out' : 'ease-in'
-    });
-    return animation.finished.catch(() => {}).finally(() => daily.classList.remove('aden-daily-sliding'));
-  };
   let animateNavPillTo = null;
-  let cancelTabEnter = null;
+  let transition;
+  function stopMotion() {
+    transition?.skipTransition();
+    transition = null;
+    pageMotionDone = Promise.resolve();
+  }
+  // Keep the old viewport intact while the incoming DOM is built and laid out.
+  // Swup continues its scroll and page hooks without waiting for the visual fade.
+  async function swapPage(motion, swap) {
+    if (!motion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return swap();
+    const { direction, brief, type } = motion;
+    if (!document.startViewTransition || brief) {
+      swap();
+      const selector = brief
+        ? '.aden-daily > :is(.home-content-container, .archive-container)'
+        : '.main-content-body, .home-banner-container';
+      const effects = [];
+      for (const el of document.querySelectorAll(selector)) {
+        if (!el.animate) continue;
+        const offset = type === 'home' ? 'scale(1.025)'
+          : direction ? `translateX(${direction * 16}px)`
+          : type === 'return' ? 'translateY(-10px)' : 'translateY(14px)';
+        effects.push(el.animate([{ opacity: .65, transform: offset }, { opacity: 1, transform: 'none' }],
+          { duration: 210, easing: 'ease-out' }));
+      }
+      pageMotionDone = Promise.all(effects.map(a => a.finished.catch(() => {})));
+      return;
+    }
+    const typed = window.CSS?.supports?.('selector(:active-view-transition-type(forward))');
+    const active = transition = document.startViewTransition(typed ? { update: swap, types: [type] } : swap);
+    active.ready.catch(() => {}); // A later click can interrupt capture.
+    pageMotionDone = active.finished.catch(() => {}).then(() => {
+      if (transition !== active) return;
+      transition = null;
+    });
+    await active.updateCallbackDone;
+  }
   const normalizeTabPath = url => {
     let p = new URL(url, location.href).pathname.replace(/\/index\.html$/, '/').replace(/^\/en(?=\/|$)/, '') || '/';
     p = p.replace(/^\/daily\/list\/?$/, '/daily/');
@@ -156,95 +182,6 @@
       if (normalizeTabPath(raw) === path) return { index: i, link: links[i] };
     }
     return { index: -1, link: null };
-  };
-  const slideTabPage = (offset, entering) => {
-    const root = document.documentElement;
-    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      root.classList.remove('aden-tab-sliding');
-      return Promise.resolve();
-    }
-    cancelTabEnter?.();
-    cancelTabEnter = null;
-    const targets = [document.querySelector('.main-content-body'), document.querySelector('.home-banner-container')].filter(Boolean);
-    if (!targets.length) {
-      if (entering) root.classList.remove('aden-tab-sliding');
-      return Promise.resolve();
-    }
-    if (!entering) {
-      const animatable = targets.filter(el => typeof el.animate === 'function');
-      if (!animatable.length) return Promise.resolve();
-      root.classList.add('aden-tab-sliding');
-      for (const el of animatable) el.style.willChange = 'transform, opacity';
-      const animations = animatable.map(el => el.animate(
-        [{ transform: 'translate3d(0, 0, 0)', opacity: 1 }, { transform: `translate3d(${offset}px, 0, 0)`, opacity: 0 }],
-        { duration: 130, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' }
-      ));
-      return Promise.all(animations.map(a => a.finished.catch(() => {})));
-    }
-    if (typeof requestAnimationFrame !== 'function') {
-      root.classList.remove('aden-tab-sliding');
-      return Promise.resolve();
-    }
-    root.classList.add('aden-tab-sliding');
-    const clearStyles = () => {
-      for (const el of targets) {
-        el.style.transform = '';
-        el.style.opacity = '';
-        el.style.willChange = '';
-      }
-      root.classList.remove('aden-tab-sliding');
-    };
-    for (const el of targets) {
-      el.style.opacity = '0';
-      el.style.transform = `translate3d(${offset}px, 0, 0) scale(0.992)`;
-      el.style.willChange = 'transform, opacity';
-    }
-    let cancelled = false;
-    let raf1 = 0;
-    let raf2 = 0;
-    let stopSpring = null;
-    let resolveEnter = null;
-    cancelTabEnter = () => {
-      cancelled = true;
-      if (raf1 && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf1);
-      if (raf2 && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf2);
-      stopSpring?.();
-      clearStyles();
-      cancelTabEnter = null;
-      tabSlideDone = Promise.resolve();
-      resolveEnter?.();
-    };
-    return new Promise(resolve => {
-      resolveEnter = resolve;
-      const finish = () => {
-        if (!cancelled) clearStyles();
-        cancelTabEnter = null;
-        tabSlideDone = Promise.resolve();
-        resolve();
-      };
-      raf1 = requestAnimationFrame(() => {
-        if (cancelled) return resolve();
-        raf2 = requestAnimationFrame(() => {
-          if (cancelled) return resolve();
-          stopSpring = springAnimate({
-            from: 0,
-            to: 1,
-            onUpdate(p) {
-              const x = offset * (1 - p);
-              const s = 0.992 + 0.008 * p;
-              const opacity = Math.min(1, Math.max(0, p * 1.8));
-              const tf = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${s.toFixed(4)})`;
-              const op = opacity.toFixed(3);
-              for (const el of targets) {
-                el.style.transform = tf;
-                el.style.opacity = op;
-              }
-            },
-            onDone: finish
-          });
-        });
-      });
-    });
   };
   // Keep ordinary links (including the generated no-Swup fallback) until the
   // navigation runtime is ready. Only the explicit language switch opts in.
@@ -287,8 +224,15 @@
     bound = swup;
     enableLanguageSwitch();
     const locales = new WeakSet();
-    const briefSwitches = new WeakMap();
-    const tabSwitches = new WeakMap();
+    const motions = new WeakMap();
+    // Swup shares its current visit across concurrent fetches. Pair each
+    // request with its initiating visit and silently abort stale responses.
+    const loads = new WeakMap();
+    let current;
+    swup.hooks.before('page:load', (visit, args) => loads.set(args, visit));
+    swup.hooks.on('page:load', (_, args) => {
+      if (loads.get(args) !== current) throw undefined;
+    });
     const widgetPersistKey = widget => {
       const host = widget.root?.closest?.('[data-swup-persist]');
       const key = host?.getAttribute?.('data-swup-persist');
@@ -305,27 +249,29 @@
       return keys;
     };
     swup.hooks.before('visit:start', visit => {
+      current = visit;
+      stopMotion();
+      visit.animation.animate = false;
       const english = /^\/en(?:\/|$)/.test(new URL(visit.to.url, location.href).pathname);
       if (english !== document.documentElement.lang.startsWith('en')) {
         locales.add(visit);
-        visit.animation.animate = false;
         if (normalizeTabPath(visit.from.url) === normalizeTabPath(visit.to.url)) visit.scroll.reset = false;
         return;
       }
       const from = briefView(visit.from.url), to = briefView(visit.to.url);
       if (from && to && from[1] === to[1] && from[2] !== to[2]) {
-        visit.animation.animate = false;
         visit.scroll.reset = false;
-        briefSwitches.set(visit, { direction: to[2] ? 1 : -1, focus: !!visit.trigger.el?.closest('.aden-daily-views') });
+        motions.set(visit, { brief: true, direction: to[2] ? 1 : -1, focus: !!visit.trigger.el?.closest('.aden-daily-views') });
         return;
       }
       const fromTab = findTab(visit.from.url), toTab = findTab(visit.to.url);
-      if (fromTab.index >= 0 && toTab.index >= 0 && fromTab.index !== toTab.index) {
-        const direction = toTab.index > fromTab.index ? 1 : -1;
-        visit.animation.animate = false;
-        animateNavPillTo?.(toTab.link);
-        tabSwitches.set(visit, { direction, exitPromise: slideTabPage(-36 * direction, false) });
-      }
+      const direction = fromTab.index < 0 || toTab.index < 0 ? 0 : Math.sign(toTab.index - fromTab.index);
+      if (toTab.link) animateNavPillTo?.(toTab.link);
+      // Use the actual route, including history visits and localized URLs.
+      const type = normalizeTabPath(visit.to.url) === '/' ? 'home'
+        : direction > 0 ? 'forward' : direction < 0 ? 'back'
+        : toTab.index >= 0 ? 'return' : 'detail';
+      motions.set(visit, { direction, type });
     });
     const fallbackToFullNavigation = visit => {
       const target = new URL((visit.to?.url || '/') + (visit.to?.hash || ''), location.href);
@@ -338,7 +284,9 @@
       }
       location.replace(target.href);
     };
-    swup.hooks.before('content:replace', async (visit, { page }) => {
+    swup.hooks.replace('content:replace', (visit, args, replace) => swapPage(motions.get(visit), () => {
+      if (current !== visit) throw undefined;
+      const { page } = args;
       if (locales.has(visit)) {
         try {
           applyLocale(page?.html);
@@ -351,12 +299,9 @@
           throw undefined;
         }
       }
-      const change = briefSwitches.get(visit);
-      const tab = tabSwitches.get(visit);
-      if (change) await slideBrief(-24 * change.direction, false);
-      else if (tab) await tab.exitPromise;
       let incomingPersisted = null;
       widgets.forEach(widget => {
+        if (widget.root && widget.root === document.body) return;
         const key = widgetPersistKey(widget);
         if (key) {
           incomingPersisted ||= persistedKeysIn(page?.html);
@@ -364,18 +309,11 @@
         }
         destroy(widget);
       });
-    });
-    swup.hooks.on('visit:end', () => {
-      if (!cancelTabEnter) document.documentElement.classList.remove('aden-tab-sliding');
-    });
+      return replace(visit, args);
+    }));
     swup.hooks.on('page:view', visit => {
       enableLanguageSwitch();
-      const change = briefSwitches.get(visit);
-      const tab = tabSwitches.get(visit);
-      if (!change && tab) {
-        if (!location.hash && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
-        tabSlideDone = slideTabPage(44 * tab.direction, true);
-      }
+      const change = motions.get(visit);
       mountAll();
       if (locales.has(visit)) {
         if (!(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
@@ -388,12 +326,11 @@
         }
         return;
       }
-      if (!change) {
-        if (!tab && !location.hash && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+      if (!change?.brief) {
+        if (!visit.history?.popstate && !location.hash && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
       if (change.focus) document.querySelector('.aden-daily-views [aria-current="page"]')?.focus({ preventScroll: true });
-      slideBrief(24 * change.direction, true);
     });
   };
   bind(window.swup);
@@ -508,7 +445,7 @@
   // Every page carries only this button; the chat panel, its styles and the first
   // /api/chat request load when a visitor opens it (or follows an old /chat/ link).
   // Overlay only the document scrollbar. Nested scrollers retain their native bars.
-  register('page-scrollbar', '.page-container', (page, { signal }) => {
+  register('page-scrollbar', 'body', (page, { signal }) => {
     if (!window.ResizeObserver || !window.PointerEvent || !document.scrollingElement) return;
     const root = document.documentElement;
     const rail = document.createElement('div');
@@ -570,6 +507,23 @@
       root.classList.remove('aden-overlay-scroll');
       rail.remove();
     };
+  });
+
+  // The theme updates plain text every second. Only attach its rolling digits
+  // near the viewport, outside the synchronous content replacement.
+  register('footer-clock', '.main-content-footer', (footer, scope) => {
+    if (!window.Odometer) return;
+    const init = () => footer.querySelectorAll('[data-runtime-digit]').forEach(el => {
+      if (!el.odometer) new window.Odometer({ el, value: Number(el.textContent), format: '( ddd).dd', duration: 200 });
+    });
+    if (!window.IntersectionObserver) return scope.afterPaint(init);
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting) || scope.signal.aborted) return;
+      observer.disconnect();
+      init();
+    }, { rootMargin: '360px' });
+    observer.observe(footer);
+    return () => observer.disconnect();
   });
 
   // Ask AI in the dock. The field works before the chat script arrives: the first focus loads the chat's
@@ -734,6 +688,7 @@
     }
     if (!pill) return;
     let cancelPill = null;
+    let pending = null;
     const findActive = () => {
       const explicit = list.querySelector('.navbar-item > a.active');
       if (explicit) return explicit;
@@ -745,8 +700,9 @@
         } catch { return false; }
       });
     };
-    const updatePill = (animate = true, overrideActive = null) => {
-      const active = overrideActive || findActive();
+    const updatePill = (animate = true) => {
+      const active = pending || findActive();
+      cancelPill?.();
       if (!active || !active.offsetWidth) {
         pill.style.opacity = '0';
         return;
@@ -754,7 +710,6 @@
       const li = active.closest('.navbar-item');
       const target = { left: (li ? li.offsetLeft : 0) + active.offsetLeft - 5, width: active.offsetWidth + 10 };
       if (!animate || !lastNavPill) {
-        cancelPill?.();
         pill.style.transform = `translate3d(${target.left}px, -50%, 0)`;
         pill.style.width = `${target.width}px`;
         pill.style.opacity = '1';
@@ -767,7 +722,6 @@
         pill.style.opacity = '1';
         return;
       }
-      cancelPill?.();
       const from = { ...lastNavPill };
       cancelPill = springAnimate({
         from: 0, to: 1, onUpdate(p, v) {
@@ -786,12 +740,14 @@
         }
       });
     };
-    const triggerPill = targetEl => updatePill(true, targetEl);
+    const triggerPill = targetEl => { pending = targetEl; updatePill(); };
     animateNavPillTo = triggerPill;
     const observer = new MutationObserver(() => updatePill(true));
     observer.observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('resize', () => updatePill(false), { signal: scope.signal });
-    document.fonts?.ready?.then(() => { if (!scope.signal.aborted) updatePill(false); });
+    if (document.fonts?.status === 'loading') {
+      document.fonts.ready.then(() => { if (!scope.signal.aborted) updatePill(); });
+    }
     updatePill(Boolean(lastNavPill));
     return () => {
       if (animateNavPillTo === triggerPill) animateNavPillTo = null;

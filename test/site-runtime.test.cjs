@@ -182,6 +182,7 @@ function createLocaleHarness() {
     classes: { clear() { classesCleared++; } },
     hooks: {
       before(name, fn) { beforeHooks.set(name, fn); },
+      replace(name, fn) { beforeHooks.set(name, (visit, args, swap = () => {}) => fn(visit, args, swap)); },
       on(name, fn) { onHooks.set(name, fn); },
     },
   };
@@ -405,5 +406,65 @@ test('missing or malformed #aden-site-config forces real reload even after Swup 
     assert.equal(h.document.documentElement.lang, 'zh-CN');
     assert.equal(h.window.config.path, 'search.xml');
     assert.equal(widgetDestroyed, 0, 'widgets must not tear down before full-page fallback');
+  }
+});
+
+test('route snapshots protect the old page and discard superseded loads and captures', async () => {
+  const { beforeHooks, onHooks, document, window } = createLocaleHarness();
+  window.matchMedia = () => ({ matches: false });
+  const start = url => {
+    const visit = { from: { url: '/' }, to: { url }, animation: {}, trigger: {} };
+    const args = {};
+    beforeHooks.get('visit:start')(visit);
+    beforeHooks.get('page:load')(visit, args);
+    return { visit, args };
+  };
+  let capture, skipped = 0, swaps = 0;
+  document.documentElement.setAttribute = document.documentElement.removeAttribute = () => {};
+  document.startViewTransition = callback => {
+    const updateCallbackDone = new Promise(resolve => { capture = resolve; }).then(callback);
+    return { updateCallbackDone, ready: updateCallbackDone, finished: updateCallbackDone,
+      skipTransition() { skipped++; } };
+  };
+  const stale = start('/archives/');
+  const next = start('/categories/');
+  assert.equal(capture, undefined);
+  assert.throws(() => onHooks.get('page:load')(next.visit, stale.args), error => error === undefined);
+  onHooks.get('page:load')(next.visit, next.args);
+  const replace = beforeHooks.get('content:replace');
+  const leaving = replace(next.visit, {}, () => swaps++);
+  assert.equal(swaps, 0);
+  const last = start('/tags/');
+  assert.equal(skipped, 1);
+  capture();
+  await assert.rejects(leaving, error => error === undefined);
+  assert.equal(swaps, 0);
+  window.matchMedia = () => ({ matches: true });
+  await replace(last.visit, {}, () => swaps++);
+  assert.equal(swaps, 1, 'reduced motion swaps immediately');
+});
+
+test('route direction follows menu order, detail depth and localized home, including history visits', async () => {
+  const { beforeHooks, document, window } = createLocaleHarness();
+  window.matchMedia = () => ({ matches: false });
+  window.CSS = { supports: () => true };
+  const types = [];
+  document.startViewTransition = options => {
+    types.push(...options.types);
+    options.update();
+    return { ready: Promise.resolve(), finished: Promise.resolve(), updateCallbackDone: Promise.resolve() };
+  };
+  for (const prefix of ['', '/en']) {
+    document.documentElement.lang = prefix ? 'en' : 'zh-CN';
+    const links = ['/', '/daily/', '/tags/'].map(path => ({ getAttribute: () => prefix + path }));
+    document.querySelectorAll = selector => selector.includes('.navbar-list') ? links : [];
+    const paths = ['/', '/daily/', '/tags/', '/daily/', '/2026/12/29/brief/', '/daily/', '/'];
+    for (let i = 1; i < paths.length; i++) {
+      const visit = { from: { url: prefix + paths[i - 1] }, to: { url: prefix + paths[i] },
+        animation: {}, history: { popstate: i === 5 }, trigger: {} };
+      beforeHooks.get('visit:start')(visit);
+      await beforeHooks.get('content:replace')(visit, {});
+    }
+    assert.deepEqual(types.splice(0), ['forward', 'forward', 'back', 'detail', 'return', 'home']);
   }
 });

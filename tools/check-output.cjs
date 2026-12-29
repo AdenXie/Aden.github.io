@@ -184,7 +184,12 @@ function checkOutput(directory = 'public') {
         const total = Number($(card).find('.aden-category-number').text());
         const detail = cheerio.load(fs.readFileSync(path.join(root, decodeURI(href), 'index.html'), 'utf8'));
         // The daily category links to the brief cards (the home card markup), every other one to an archive-style list.
-        const listed = detail('.aden-archive-entry').length || detail('#home-articles > .home-article-item').length;
+        const briefs = detail('.aden-daily--cards .home-article-list > .home-article-item');
+        const listed = detail('.aden-archive-entry').length || briefs.length;
+        if (briefs.length) {
+          const urls = briefs.find('.home-article-title a[href]').map((_, link) => detail(link).attr('href')).get();
+          assert.equal(new Set(urls).size, total, `${file}: ${href} has a unique title link for each brief`);
+        }
         assert.equal(listed, total, `${file}: ${href} lists every post`);
       }
     }

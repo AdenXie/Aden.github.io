@@ -1,30 +1,51 @@
 /* Site navigation and search. The theme keeps routing, breakpoints and drawer positioning. */
-html.aden-tab-sliding,
-html.aden-tab-sliding body {
-  overflow-x: clip;
-}
+/* Contain the horizontal route motion without creating a new scroll owner. */
+.main-content-container { overflow-x: clip; }
 
-html.aden-tab-sliding .transition-fade,
-html.aden-tab-sliding .transition-fade-up,
-html.aden-tab-sliding .transition-fade-down,
-html.aden-tab-sliding .swup-transition-main {
-  transition: none !important;
+/* Route motion runs on viewport snapshots, never on the full article or
+   the WebGL canvas. Keep controls at their live positions during the swap. */
+.main-content-header { view-transition-name: route-header; }
+.right-side-tools-container:not(.hide) { view-transition-name: route-dock; }
+html::view-transition { pointer-events: none; }
+html::view-transition-group(root),
+html::view-transition-group(route-header),
+html::view-transition-group(route-dock),
+html::view-transition-new(route-header),
+html::view-transition-new(route-dock) {
+  animation: none;
+  mix-blend-mode: normal;
 }
+html::view-transition-old(route-header),
+html::view-transition-old(route-dock) { display: none; }
 
-html.swup-enabled .transition-fade,
-html.swup-enabled .transition-fade-up,
-html.swup-enabled .transition-fade-down {
-  transition: transform 180ms var(--aden-ease-out), opacity 160ms var(--aden-ease-out);
+/* New pixels stay opaque. The incoming scale covers the half-width/height
+   of its offset, so no edge of the viewport is exposed during translation. */
+html::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: route-arrive var(--mi-release) cubic-bezier(.2,.8,.22,1) both;
 }
-
-html.swup-enabled.is-animating .transition-fade-up {
-  transform: translateY(8px);
-  opacity: 0;
+html::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: route-leave 190ms cubic-bezier(.3,0,.35,1) both;
 }
-
-html.swup-enabled.is-animating .transition-fade-down {
-  transform: translateY(-8px);
-  opacity: 0;
+html:active-view-transition-type(forward)::view-transition-new(root) { --route-x: 2%; }
+html:active-view-transition-type(back)::view-transition-new(root) { --route-x: -2%; }
+html:active-view-transition-type(forward)::view-transition-old(root) { --route-x: -3%; }
+html:active-view-transition-type(back)::view-transition-old(root) { --route-x: 3%; }
+html:active-view-transition-type(detail)::view-transition-new(root) { --route-y: 2%; }
+html:active-view-transition-type(detail)::view-transition-old(root) { --route-scale: 1.035; }
+html:active-view-transition-type(return)::view-transition-new(root) { --route-y: -1.5%; }
+html:active-view-transition-type(return)::view-transition-old(root) { --route-y: 4%; }
+html:active-view-transition-type(home)::view-transition-new(root) { --route-scale: 1.065; }
+html:active-view-transition-type(home)::view-transition-old(root) { --route-y: 3%; }
+@keyframes route-arrive {
+  from { transform: translate(var(--route-x,0),var(--route-y,0)) scale(var(--route-scale,1.042)); }
+  to { transform: none; }
+}
+@keyframes route-leave {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate(var(--route-x,0),var(--route-y,0)) scale(var(--route-scale,1)); }
 }
 
 .navbar-container .right .desktop .navbar-list {
@@ -44,7 +65,6 @@ html.swup-enabled.is-animating .transition-fade-down {
   pointer-events: none;
   transform: translate3d(0, -50%, 0);
   opacity: 0;
-  transition: opacity 160ms var(--aden-ease-out);
 }
 
 .navbar-list > .navbar-item {
@@ -66,7 +86,6 @@ html .navbar-container .navbar-list > .navbar-item > a {
   border-radius: var(--aden-control-radius);
 }
 
-.navbar-list > .navbar-item > a:hover,
 .aden-drawer-link:hover {
   background-color: var(--mi-field);
 }

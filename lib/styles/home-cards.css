@@ -761,7 +761,6 @@
 
 /* Daily brief section (scripts/brief-split.js, lib/views/daily.ejs): /daily/ reuses
    the home card list, /daily/list/ the archive timeline. */
-.aden-daily-sliding { overflow-x: clip; }
 
 .aden-daily-header {
   display: flex;
@@ -808,14 +807,16 @@
   margin: 0;
 }
 
+.aden-brief-batch {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(var(--brief-count) * 310px);
+}
+@media (max-width: 767px) {
+  .aden-brief-batch { contain-intrinsic-block-size: auto calc(var(--brief-count) * 460px); }
+}
 .aden-daily .home-article-item {
   content-visibility: auto;
   contain-intrinsic-size: auto 260px;
-}
-
-/* Every brief opens with a "今日主线" heading; the card shows only its paragraph. */
-.aden-daily .home-article-content h2 {
-  display: none;
 }
 
 .aden-daily .home-article-content p {
