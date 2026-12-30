@@ -29,14 +29,11 @@ Aden's Space 创建于 2021 年，并在 2026 年完成了一次全面重建。�
 
 ## 技术与部署
 
-本站使用 [Hexo](https://hexo.io/) 和 [Redefine](https://github.com/EvanNotFound/hexo-theme-redefine) 构建，并针对双语页面、动态卡片和加载性能进行了定制：
+本站使用 [Hexo](https://hexo.io/) 和 [Redefine](https://github.com/EvanNotFound/hexo-theme-redefine) 构建，并针对双语切换、原生交互、动态卡片和加载性能进行了深度定制：
 
-- `source` 分支保存文章、配置、测试和构建工具；
-- `main` 分支保存自动生成的静态网站，即当前分支；
-- GitHub Actions 负责测试、构建、部署及工作日汇率快照更新；
-- GitHub Pages 与 Vercel 托管成品站，Vercel Functions 提供天气和汇率读取接口。
-
-`main` 分支内容由发布流程生成，请不要直接修改。需要查看源码或参与维护，请切换到 [`source` 分支](https://github.com/AdenXie/Aden.github.io/tree/source)。
+- GitHub Actions 负责自动化测试、双语构建、边缘部署及工作日汇率快照采集；
+- Cloudflare Workers 托管全站静态资源与边缘接口（天气、汇率快照读取及 AI 问答）；
+- 当前 `main` 分支为仓库说明与许可门面，由发布流程自动同步，请勿直接修改。
 
 ## 许可说明
 
