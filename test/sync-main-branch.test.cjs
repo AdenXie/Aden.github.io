@@ -22,7 +22,7 @@ function listFiles(dir, base = dir) {
     .sort();
 }
 
-test('syncMainBranch replaces legacy static output with the 6 storefront files and stays idempotent', (t) => {
+test('syncMainBranch replaces legacy static output with the storefront files and stays idempotent', (t) => {
   const target = makeTempDir('aden-main-sync-');
   t.after(() => fs.rmSync(target, { recursive: true, force: true }));
 
@@ -50,8 +50,13 @@ test('syncMainBranch replaces legacy static output with the 6 storefront files a
     'LICENSE',
     'LICENSE-CONTENT.md',
     'LICENSES/CC-BY-NC-SA-4.0.txt',
-    'README.md'
+    'README.md',
+    'assets/banner.svg'
   ]);
+  assert.equal(
+    fs.readFileSync(path.join(target, 'assets/banner.svg'), 'utf8'),
+    fs.readFileSync(path.resolve(__dirname, '../lib/readme-banner.svg'), 'utf8')
+  );
   assert.equal(
     fs.readFileSync(path.join(target, 'README.md'), 'utf8'),
     fs.readFileSync(path.resolve(__dirname, '../lib/README.main.md'), 'utf8')
@@ -83,6 +88,7 @@ test('syncMainBranch preserves existing main workflow bytes when source workflow
   fs.mkdirSync(path.join(source, 'source'), { recursive: true });
   fs.mkdirSync(path.join(source, '.github/workflows'), { recursive: true });
   fs.writeFileSync(path.join(source, 'lib/README.main.md'), '# Storefront\n');
+  fs.writeFileSync(path.join(source, 'lib/readme-banner.svg'), '<svg/>\n');
   fs.writeFileSync(path.join(source, 'LICENSE'), 'GPL-3.0\n');
   fs.writeFileSync(path.join(source, 'LICENSE-CONTENT.md'), 'CC BY-NC-SA 4.0\n');
   fs.writeFileSync(path.join(source, 'LICENSES/CC-BY-NC-SA-4.0.txt'), 'Legal code\n');

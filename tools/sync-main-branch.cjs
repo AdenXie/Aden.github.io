@@ -35,6 +35,8 @@ function syncMainBranch(targetDir, options = {}) {
   }
 
   fs.copyFileSync(path.join(sourceRoot, 'lib/README.main.md'), path.join(targetRoot, 'README.md'));
+  fs.mkdirSync(path.join(targetRoot, 'assets'), { recursive: true });
+  fs.copyFileSync(path.join(sourceRoot, 'lib/readme-banner.svg'), path.join(targetRoot, 'assets/banner.svg'));
   for (const file of ['LICENSE', 'LICENSE-CONTENT.md']) {
     fs.copyFileSync(path.join(sourceRoot, file), path.join(targetRoot, file));
   }
