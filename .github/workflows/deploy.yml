@@ -18,6 +18,9 @@ on:
       - _config.redefine.yml
       - package.json
       - package-lock.json
+      - LICENSE
+      - LICENSE-CONTENT.md
+      - LICENSES/**
       - .github/workflows/deploy.yml
       - .github/workflows/exchange-rates.yml
   workflow_dispatch:
@@ -125,14 +128,21 @@ jobs:
             fi
           fi
 
-      - name: Publish generated site to main
+      - name: Sync main branch storefront
         env:
-          DEPLOY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config --global url."https://x-access-token:${DEPLOY_TOKEN}@github.com/".insteadOf "https://github.com/"
-          npm run deploy
+          git clone --depth 1 --branch main https://github.com/AdenXie/Aden.github.io.git .main-branch
+          node tools/sync-main-branch.cjs .main-branch
+          git -C .main-branch add -A
+          if ! git -C .main-branch diff --cached --quiet; then
+            git -C .main-branch config user.name "github-actions[bot]"
+            git -C .main-branch config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C .main-branch commit -m "chore: sync main branch storefront"
+            gh auth setup-git
+            git -C .main-branch push origin main
+          fi
+          rm -rf .main-branch
 
       - name: Deploy to Cloudflare Workers
         env:

@@ -2,7 +2,7 @@
 
 这是 `blog.adenxie.com.cn` 的 Hexo 源码，使用 Redefine 主题。15 篇历史文章已从原 GitHub Pages 成品站恢复为 Markdown，并保留原网址、发布日期、标签、正文和图片。
 
-站点成品保存在 GitHub 仓库的 `main` 分支，供 GitHub Pages 和 Vercel 同步部署；自定义域名目前指向 Vercel。源码保存在 `source` 分支。
+站点生产环境由 Cloudflare Workers 托管（含静态页面与 `/api/*` 边缘接口）；仓库默认分支 `main` 仅保留站点介绍与许可门面文件，不再存放编译后的 HTML 静态产物。完整源码保存在 `source` 分支。
 
 ## 本地预览
 
@@ -26,7 +26,7 @@ git commit -m "更新文章"
 git push origin source
 ```
 
-推送到 `source` 分支后，仓库现有的 Hexo 部署工作流会构建站点并更新 `main` 分支；GitHub Pages 与 Vercel 随后同步正式站。此工作流只负责构建和部署，不会自动生成文章。
+推送到 `source` 分支后，GitHub Actions 部署工作流会运行测试、构建双语站点并直接发布到 Cloudflare Workers；若门面说明或许可文件有更新，工作流也会自动增量同步到 `main` 分支。此工作流只负责构建和部署，不会自动生成文章。
 
 生产构建只有一个入口：`npm run build:site`。它依次准备主题适配层、清理输出、构建中文与英文界面、读取翻译缓存生成双语页面、优化资源并检查引用。GitHub Actions 使用同一个入口；`npm run release` 会在构建成功后执行部署。单独的 `build`、`build:english` 保留供调试，不能代替生产构建。
 
@@ -35,7 +35,7 @@ git push origin source
 ## 维护位置
 
 - `source/_posts`：文章；`source/api`：天气及汇率接口，接口约定未变。
-- `lib/README.main.md`：成品分支首页说明；生产构建会把它复制为 `main` 分支的 `README.md`，不要直接修改生成文件。
+- `lib/README.main.md`：`main` 门面分支首页说明；部署工作流在文件变化时将它增量同步为 `main` 分支的 `README.md`，不要直接在 `main` 上修改。
 - `lib/styles/fonts.css`：MiSans 官方网页字体声明快照；`base.css`：颜色、字体、导航和首页基础外观；`home-cards.css`：天气及汇率卡片；`pages.css`：正文样式及响应式规则；`cyber.css`：科技风格组件。五份样式按此顺序合并。不要在生成的 `public/css` 中改样式。
 - `source/js/site-runtime.js`：组件挂载、销毁、可见时钟、可取消延迟及评论按需加载。各组件保留自己的数据校验、缓存期限和错误文案。
 - `tools/prepare-site.cjs`、`lib/theme`：针对 Redefine 2.9.0 的小范围适配。上游安装包不修改，生成的 `themes/redefine` 不入库。升级主题需先审阅差异、调整适配代码及 `lib/theme-adapter-checksums.json`，再测试；校验失败不能直接绕过。
@@ -65,7 +65,7 @@ node tools/benchmark.cjs public after
 - 英文首页的一言短句取自 [Hitokoto 语句包 v1.0.1438](https://github.com/hitokoto-osc/sentences-bundle/tree/v1.0.1438)，按 [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) 提供。[筛选后的数据](https://github.com/AdenXie/Aden.github.io/blob/source/lib/theme/hitokoto-en.json) 保留原句、编号和部分英文署名，删去其他字段。中文首页通过一言接口实时获取。
 - **第三方素材与依赖：** 保留原有版权与许可，不纳入上述原创内容授权。内容许可的非商业限制不适用于 GPL 代码。
 
-完整适用范围、署名方式和例外见 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。生成的 `main` 分支也会附带这些声明及完整许可文本。
+完整适用范围、署名方式和例外见 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。`main` 门面分支与线上静态站点均同步附带这些声明及完整许可文本。
 
 ## 写新文章
 

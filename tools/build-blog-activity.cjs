@@ -44,19 +44,26 @@ async function buildBlogActivity(root) {
   const posts = articleCommits(root, new Date(Date.parse(start) - dayMs).toISOString());
   let prs = null;
   let prsAsOf = null;
-  try {
-    if (!process.env.BLOG_ACTIVITY_GITHUB_TOKEN) throw new Error('GitHub token absent');
-    prs = await mergedPulls(process.env.BLOG_ACTIVITY_GITHUB_TOKEN, start);
-    prsAsOf = now.toISOString();
-  } catch (error) {
-    console.warn(`Blog activity PR snapshot unavailable: ${error.message}`);
+  if (process.env.BLOG_ACTIVITY_GITHUB_TOKEN) {
     try {
-      const previous = JSON.parse(git(root, ['show', 'origin/main:about/activity.json']));
-      if (Array.isArray(previous.prs) && previous.prsAsOf) {
-        prs = previous.prs;
-        prsAsOf = previous.prsAsOf;
-      }
-    } catch { /* First build without a PR snapshot. */ }
+      prs = await mergedPulls(process.env.BLOG_ACTIVITY_GITHUB_TOKEN, start);
+      prsAsOf = now.toISOString();
+    } catch (error) {
+      console.warn(`Blog activity PR snapshot unavailable: ${error.message}`);
+      try {
+        const fallback = await fetch('https://blog.adenxie.com.cn/about/activity.json', {
+          signal: AbortSignal.timeout(3000),
+          headers: { Accept: 'application/json' }
+        });
+        if (fallback.ok) {
+          const previous = await fallback.json();
+          if (Array.isArray(previous.prs) && previous.prsAsOf) {
+            prs = previous.prs;
+            prsAsOf = previous.prsAsOf;
+          }
+        }
+      } catch { /* Keep prs null when neither GitHub API nor live snapshot is reachable. */ }
+    }
   }
   const inWindow = event => event.date >= start && event.date <= end;
   fs.writeFileSync(path.join(root, 'public/about/activity.json'),

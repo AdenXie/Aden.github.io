@@ -7,8 +7,8 @@ const { postFiles, readPosts } = require('./build-latest-posts.cjs');
 const { splitBriefPrefix } = require('./lib/brief-prefix.cjs');
 function checkOutput(directory = 'public') {
   const root = path.resolve(directory);
-  assert(fs.existsSync(path.join(root, 'README.md')), 'Missing generated main-branch README');
-  for (const file of ['_headers', '_redirects', '.assetsignore']) assert(fs.existsSync(path.join(root, file)), `Missing Cloudflare static asset file: ${file}`);
+  for (const file of ['_headers', '_redirects']) assert(fs.existsSync(path.join(root, file)), `Missing Cloudflare static asset file: ${file}`);
+  assert(!fs.existsSync(path.join(root, '.github')), 'Repository workflows must not be copied into public/.github');
   assert(!fs.existsSync(path.join(root, 'vercel.json')), 'Retired vercel.json was generated');
   assert(!fs.existsSync(path.join(root, 'api')), 'Worker API code must not be published into public/api');
   for (const file of ['LICENSE', 'LICENSE-CONTENT.md', 'LICENSES/CC-BY-NC-SA-4.0.txt']) assert(fs.existsSync(path.join(root, file)), `Missing licence document: ${file}`);

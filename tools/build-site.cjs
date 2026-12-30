@@ -25,21 +25,10 @@ async function main() {
   buildLatestPosts(path.join(ROOT, 'public'));
   buildTerminalIndex(path.join(ROOT, 'public'));
   await buildBlogActivity(ROOT);
-  fs.copyFileSync(path.join(ROOT, 'lib/README.main.md'), path.join(ROOT, 'public/README.md'));
   for (const file of ['LICENSE', 'LICENSE-CONTENT.md']) fs.copyFileSync(path.join(ROOT, file), path.join(ROOT, 'public', file));
   fs.cpSync(path.join(ROOT, 'LICENSES'), path.join(ROOT, 'public/LICENSES'), { recursive: true });
   // Records the built commit SHA so post-deploy checks can confirm production serves this release.
   fs.writeFileSync(path.join(ROOT, 'public/build-id.txt'), `${process.env.GITHUB_SHA || 'local'}\n`);
-  // The exchange-rate collector runs from the default branch (source), where it lives in
-  // .github/workflows. main still carries an identical copy from before source became the
-  // default: the CI token may push it unchanged but cannot create, change or delete a
-  // workflow, so it is copied on every build. Change both through an authorized GitHub
-  // user first (see docs/exchange-recovery.md).
-  const workflows = path.join(ROOT, 'public/.github/workflows');
-  fs.mkdirSync(workflows, { recursive: true });
-  fs.copyFileSync(path.join(ROOT, '.github/workflows/exchange-rates.yml'), path.join(workflows, 'exchange-rates.yml'));
-  // Exclude repository-only workflow files from Cloudflare Workers static asset uploads.
-  fs.writeFileSync(path.join(ROOT, 'public/.assetsignore'), '.github\n.github/**\n');
   // Vendor files carry their version in the file name (js/vendor/three-<version>.module.min.js).
   fs.writeFileSync(path.join(ROOT, 'public/_headers'), [
     '/js/vendor/*',
